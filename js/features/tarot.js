@@ -1,7 +1,15 @@
 import * as TH from '../data/tarot-data.js';
 import * as EN from '../data/tarot-data.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
-import { shuffle, pick, wait, escapeHtml } from '../util.js';
+import { wait, escapeHtml } from '../util.js';
+
+// สับไพ่ด้วยตัวสุ่มที่ส่งเข้ามา (มีโปรไฟล์ = สำรับเดิมทั้งวัน)
+const shuffleWith = (arr, rand) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+import { rngFor, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { cardSVG, backSVG } from '../tarot-art.js';
 
@@ -28,7 +36,8 @@ function mount(el) {
   const cardTitle = c => (isEn() ? c.name : `${c.th} (${c.name})`);
 
   function setup() {
-    const deck = shuffle(cards);
+    const rand = rngFor('tarot');
+    const deck = shuffleWith(cards, rand);
     const chosen = [];
 
     el.innerHTML = `
@@ -74,7 +83,7 @@ function mount(el) {
     });
 
     function showReading(chosen) {
-      const cat = pick(catSays);
+      const cat = catSays[Math.floor(rand() * catSays.length)];
       reading.innerHTML = `
         ${chosen.map((c, i) => `
           <article class="has-art">
@@ -86,7 +95,7 @@ function mount(el) {
               <p>${escapeHtml(c[positions[i].key])}</p>
             </div>
           </article>`).join('')}
-        <article class="summary"><p>${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(cat)}</p></article>
+        <article class="summary"><p>${escapeHtml(kaokaiSays())} ${escapeHtml(cat)}</p></article>
         <div class="actions">
           <button class="btn" type="button" data-save></button>
           <button class="btn-quiet" type="button" data-again>${tr('สับไพ่ใหม่', 'Shuffle again')}</button>
@@ -96,11 +105,11 @@ function mount(el) {
 
       reading.querySelector('[data-again]').addEventListener('click', () => { setup(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
       bindShare(reading.querySelector('[data-save]'), reading.querySelector('.save-status'), () => ({
-        heading: tr('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot'),
+        heading: forName('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot'),
         title: tr('ไพ่ 3 ใบของคุณ', 'Your 3 cards'),
         images: chosen.map(c => cardSVG(c)),
         rows: chosen.map((c, i) => ({ label: positions[i].label, text: `${c.th}: ${c.theme}` })),
-        note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${tr(cat, cat.split(/(?<=[.!?])\s+/)[0])}`,
+        note: `${kaokaiSays()} ${tr(cat, cat.split(/(?<=[.!?])\s+/)[0])}`,
         compact: tr(false, true),
         imageSize: tr(undefined, [170, 272]), // อังกฤษยาวกว่า ย่อไพ่ลงนิดให้ข้อความพอ
       }), 'tarot-kaokai.png', tr(`เปิดไพ่ยิปซีกับน้องก้าวก่าย ได้ ${chosen.map(c => c.th).join(', ')}`, `My Christmas tarot with Kaokai: ${chosen.map(c => c.name).join(', ')}`));

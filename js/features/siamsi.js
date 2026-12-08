@@ -2,6 +2,7 @@ import * as TH from '../data/siamsi-data.js';
 import * as EN from '../data/siamsi-data.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
 import { thaiNum, wait, escapeHtml } from '../util.js';
+import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 
 const icon = `
@@ -17,10 +18,10 @@ const icon = `
   <circle cx="46" cy="74" r="10" fill="none" stroke="#E6B54A" stroke-width="3"/>
 </svg>`;
 
-// เลขมงคล 3 ตัว 3 ชุด สุ่มใหม่ทุกครั้งที่เขย่า ไม่ซ้ำกัน (เอาใจสายหวย)
-function luckyNumbers(count = 3) {
-  const set = new Set();
-  while (set.size < count) set.add(String(Math.floor(Math.random() * 1000)).padStart(3, '0'));
+// เลขมงคล 3 ตัว 3 ชุด ไม่ซ้ำกัน (เอาใจสายหวย) ถ้ามีวันเกิด ชุดแรกมาจากวันเกิด
+function luckyNumbers(rand, first, count = 3) {
+  const set = new Set(first ? [first] : []);
+  while (set.size < count) set.add(String(Math.floor(rand() * 1000)).padStart(3, '0'));
   return [...set];
 }
 
@@ -41,7 +42,7 @@ function slipHtml(f, no, levelColors, nums) {
       <span class="chip"><span class="swatch" style="background:${f.color.hex}"></span>${tr('สีมงคล', 'Lucky colour')} ${escapeHtml(f.color.name)}</span>
       <span class="chip chip-nums">${tr('เลขมงคล', 'Lucky numbers')} ${nums.map(n => `<b>${n}</b>`).join(' ')}</span>
     </div>
-    <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(f.cat)}</p>`;
+    <p class="slip-cat">${escapeHtml(kaokaiSays())} ${escapeHtml(f.cat)}</p>`;
 }
 
 // รูปแชร์มีที่จำกัด ตัดเอาเฉพาะวลีแรกๆ (ภาษาไทยเว้นวรรคระหว่างประโยค) ไม่ให้เกินราว max ตัวอักษร
@@ -85,9 +86,13 @@ function mount(el) {
     result.innerHTML = '';
     stick.classList.remove('is-out');
 
-    const no = 1 + Math.floor(Math.random() * fortunes.length);
+    // มีโปรไฟล์: ใบประจำวันของคนนั้น เขย่ากี่ทีก็ได้ใบเดิม
+    const rand = rngFor('siamsi');
+    const profile = getProfile();
+    const no = 1 + Math.floor(rand() * fortunes.length);
     const f = fortunes[no - 1];
-    const nums = luckyNumbers();
+    const fromBirth = birthNumber(profile?.birth);
+    const nums = luckyNumbers(rand, fromBirth);
 
     if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
     shrine.classList.add('is-shaking');
@@ -101,6 +106,7 @@ function mount(el) {
 
     result.innerHTML = `
       <article class="slip is-open">${slipHtml(f, no, levelColors, nums)}</article>
+      ${profile ? `<p class="hint personal-hint">${escapeHtml(tr(`ใบประจำวันนี้ของ${profile.name} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name}'s stick for today. It stays the same until tomorrow.`))}${fromBirth ? ' ' + escapeHtml(tr(`เลข ${fromBirth} มาจากวันเกิด`, `${fromBirth} comes from your birthday.`)) : ''}</p>` : ''}
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
@@ -113,7 +119,7 @@ function mount(el) {
       shake();
     });
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-        heading: tr('เซียมซีซานต้า', 'Santa Fortune Sticks'),
+        heading: forName('เซียมซีซานต้า', 'Santa Fortune Sticks'),
         title: `${tr('ใบที่', 'No.')} ${thaiNum(no)}`,
         badge: f.level,
         verse: f.verse,
@@ -126,7 +132,7 @@ function mount(el) {
             ? [{ label: 'Lucky', text: `${f.color.name}, ${nums.join('  ')}` }]
             : [{ label: 'สีมงคล', text: f.color.name }, { label: 'เลขมงคล', text: nums.join('   ') }]),
         ],
-        note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${isEn() ? brief(f.cat) : f.cat}`,
+        note: `${isEn() ? 'Kaokai says:' : kaokaiSays()} ${isEn() ? brief(f.cat) : f.cat}`, // อังกฤษ: ชื่ออยู่บนป้ายแล้ว ประหยัดที่
         compact: true,
     }), `siamsi-kaokai-${no}.png`, tr(`ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย เลขมงคล ${nums.join(' ')}`, `I got fortune stick No. ${no} (${f.level}) from Kaokai. Lucky numbers: ${nums.join(' ')}`));
 

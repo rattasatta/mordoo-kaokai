@@ -83,13 +83,16 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   // plaque
   ctx.textAlign = 'center';
   ctx.font = `64px ${DISPLAY}`;
+  // หัวป้ายมีชื่อคนต่อท้ายได้ ยาวเกินก็ย่อตัวอักษรลง
+  let hs = 64;
+  while (ctx.measureText(heading).width > W - 240 && hs > 34) ctx.font = `${--hs}px ${DISPLAY}`;
   const plaqueW = Math.min(ctx.measureText(heading).width + 120, W - 120);
   const px = (W - plaqueW) / 2;
   roundRect(ctx, px - 10, 60, plaqueW + 20, 140, 26); ctx.fillStyle = C.gold; ctx.fill();
   roundRect(ctx, px, 70, plaqueW, 120, 20);
   const pg = ctx.createLinearGradient(0, 70, 0, 190); pg.addColorStop(0, '#C9232F'); pg.addColorStop(1, C.lacquerDeep);
   ctx.fillStyle = pg; ctx.fill();
-  ctx.fillStyle = C.goldSoft; ctx.fillText(heading, W / 2, 152);
+  ctx.fillStyle = C.goldSoft; ctx.fillText(heading, W / 2, 130 + hs * 0.34);
 
   // paper panel
   const panelX = 80, panelY = 250, panelW = W - 160, panelH = 940;

@@ -1,5 +1,7 @@
 import { features, comingSoon } from './features/index.js';
 import { tr, lang, setLang, siteName } from './i18n.js';
+import { getProfile, setProfile, clearProfile } from './profile.js';
+import { escapeHtml, todayKey } from './util.js';
 
 const app = document.getElementById('app');
 const back = document.querySelector('.back');
@@ -20,6 +22,45 @@ function renderChrome() {
   document.querySelector('.foot p').textContent = tr('เสี่ยงทายเพื่อความสนุก ใช้วิจารณญาณในการตัดสินใจนะเหมียว', 'Fortunes are just for fun. Use your own judgement, meow.');
 }
 
+// การ์ดโปรไฟล์บนหน้าแรก: ใส่ชื่อเล่น + วันเกิด แล้วทุกฟีเจอร์จะดูดวงเฉพาะคนนั้น
+const fmtBirth = (b) => new Date(b + 'T00:00').toLocaleDateString(tr('th-TH', 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
+
+function profileHtml(editing) {
+  const p = getProfile();
+  if (p && !editing) {
+    return `
+      <div class="profile-card is-set">
+        <p class="profile-who">${tr('ดวงของ', 'Fortunes for')} <b>${escapeHtml(p.name)}</b>${p.birth ? `<span>${tr('เกิด', 'born')} ${fmtBirth(p.birth)}</span>` : ''}</p>
+        <div class="profile-actions">
+          <button type="button" class="link-btn" data-edit>${tr('แก้ไข', 'Edit')}</button>
+          <button type="button" class="link-btn" data-clear>${tr('ลบข้อมูล', 'Remove')}</button>
+        </div>
+      </div>`;
+  }
+  return `
+    <details class="profile-card"${editing ? ' open' : ''}>
+      <summary>${tr('ให้น้องก้าวก่ายดูดวงเฉพาะคุณ', 'Let Kaokai read your own fortune')}</summary>
+      <form class="profile-form">
+        <label>${tr('ชื่อเล่น', 'Nickname')} <input name="name" maxlength="12" required autocomplete="nickname" value="${escapeHtml(p?.name || '')}"></label>
+        <label>${tr('วันเกิด (ไม่ใส่ก็ได้)', 'Birthday (optional)')} <input type="date" name="birth" min="1920-01-01" max="${todayKey()}" value="${p?.birth || ''}"></label>
+        <button class="btn" type="submit">${tr('ดูดวงของฉัน', 'Read my fortune')}</button>
+        <p class="profile-note">${tr('เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน คนเดิมเปิดวันเดียวกันจะได้คำทำนายเดิม', 'Saved on this device only, never sent anywhere. Same person, same day, same fortune.')}</p>
+      </form>
+    </details>`;
+}
+
+function bindProfile(slot, editing = false) {
+  slot.innerHTML = profileHtml(editing);
+  slot.querySelector('.profile-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    setProfile({ name: f.get('name'), birth: f.get('birth') });
+    bindProfile(slot);
+  });
+  slot.querySelector('[data-edit]')?.addEventListener('click', () => { bindProfile(slot, true); slot.querySelector('input')?.focus(); });
+  slot.querySelector('[data-clear]')?.addEventListener('click', () => { clearProfile(); bindProfile(slot); });
+}
+
 function renderHome() {
   back.hidden = true;
   document.title = `${siteName()} — ${tr('เสี่ยงทายรับคริสต์มาส', 'Christmas fortunes')}`;
@@ -29,6 +70,7 @@ function renderHome() {
         <h1>${siteName()}</h1>
       </div>
       <p class="lede">${tr('<span>คริสต์มาสนี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตถึงปี 2570</span>', '<span>This Christmas, let Kaokai meddle with your fortune.</span> <span>Pick something from the fortune table and think of 2027.</span>')}</p>
+      <div class="profile-slot"></div>
       <img class="mascot" src="character/kaokai-santa.svg" alt="${tr('น้องก้าวก่ายแต่งชุดซานต้า ถือกระบอกเซียมซี', 'Kaokai the cat in a Santa suit, holding a fortune-stick cup')}" width="260" height="312">
       <nav class="fortune-table" aria-label="${tr('เลือกวิธีเสี่ยงทาย', 'Choose a fortune')}">
         ${features.map(f => `
@@ -47,6 +89,7 @@ function renderHome() {
           </div>`).join('')}
       </nav>
     </section>`;
+  bindProfile(app.querySelector('.profile-slot'));
 }
 
 function route() {

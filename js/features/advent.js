@@ -2,6 +2,7 @@ import * as TH from '../data/advent-data.js';
 import * as EN from '../data/advent-data.en.js';
 import { tr, byLang } from '../i18n.js';
 import { escapeHtml, store, thaiNum, wait, dayColor } from '../util.js';
+import { forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 
 const icon = `<svg viewBox="0 0 92 112">
@@ -66,12 +67,12 @@ function mount(el) {
       <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>`;
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: tr('ปฏิทินดวง 24 วัน', 'Advent Fortunes'),
+      heading: forName('ปฏิทินดวง 24 วัน', 'Advent Fortunes'),
       title: dec(n),
       badge: dayLabel(color),
       verse: e.title,
       rows: [{ label: tr('ดวงวันนี้', 'Today'), text: e.text }, { label: tr('ควรทำ', 'Do'), text: e.good }, { label: tr('สีวันนี้', 'Colour'), text: color.name }],
-      note: tr('ก้าวก่ายบอกว่า: พรุ่งนี้มาเปิดช่องต่อไปนะเหมียว', 'Kaokai says: come back tomorrow for the next door, meow.'),
+      note: `${kaokaiSays()} ${tr('พรุ่งนี้มาเปิดช่องต่อไปนะเหมียว', 'come back tomorrow for the next door, meow.')}`,
     }), `advent-kaokai-${n}.png`, tr(`ดวงวันที่ ${n} ธันวาคม จากน้องก้าวก่าย: ${e.title}`, `My fortune for ${n} December from Kaokai: ${e.title}`));
     result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

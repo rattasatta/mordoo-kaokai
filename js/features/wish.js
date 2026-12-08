@@ -1,4 +1,5 @@
 import { escapeHtml, store, pick } from '../util.js';
+import { forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { tr, byLang } from '../i18n.js';
 
@@ -114,7 +115,7 @@ function mount(el) {
         <div class="slip-head"><div class="slip-no">${tr('คำอธิษฐาน', 'My wish')}</div><span class="orb-big" style="--orb:${ORNAMENTS[w.c].hex}"></span></div>
         <p class="slip-verse">${escapeHtml(w.t)}</p>
         <p class="wish-when">${tr('แขวนเมื่อ', 'Hung on')} ${when}</p>
-        <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(bless)}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${escapeHtml(bless)}</p>
       </article>
       <div class="actions">
         <button class="btn" type="button" data-save></button>
@@ -122,11 +123,11 @@ function mount(el) {
       </div>
       <p class="hint save-status" role="status"></p>`;
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: tr('ต้นไม้ขอพร', 'Wishing Tree'),
+      heading: forName('ต้นไม้ขอพร', 'Wishing Tree'),
       title: tr('คำอธิษฐานของฉัน', 'My wish'),
       verse: w.t,
       rows: [{ label: tr('แขวนเมื่อ', 'Hung on'), text: when }],
-      note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${bless}`,
+      note: `${kaokaiSays()} ${bless}`,
     }), 'wish-kaokai.png', tr('แขวนคำอธิษฐานบนต้นไม้ขอพรของน้องก้าวก่ายแล้ว', 'I hung a wish on Kaokai\'s wishing tree'));
     result.querySelector('[data-remove]').addEventListener('click', () => {
       wishes.splice(i, 1);

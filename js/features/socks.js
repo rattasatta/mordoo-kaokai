@@ -2,6 +2,7 @@ import * as TH from '../data/socks-data.js';
 import * as EN from '../data/socks-data.en.js';
 import { tr, byLang } from '../i18n.js';
 import { escapeHtml, todayKey, store, wait, thaiNum } from '../util.js';
+import { rngFor, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { giftSVG } from '../gift-art.js';
 
@@ -45,7 +46,7 @@ function resultHtml(g, art, sockNo, fresh) {
       <p class="slip-verse">${tr('ในถุงเท้ามี', 'In your stocking:')} ${escapeHtml(g.gift)}</p>
       <p>${escapeHtml(g.text)}</p>
       <dl><dt>${tr('ทำวันนี้', 'Do today')}</dt><dd>${escapeHtml(g.tip)}</dd></dl>
-      <p class="slip-cat">${tr('ก้าวก่ายบอกว่า: เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่ ของจะเปลี่ยนเหมียว', 'Kaokai says: one stocking a day. Come back tomorrow for a new gift, meow.')}</p>
+      <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่ ของจะเปลี่ยนเหมียว', 'one stocking a day. Come back tomorrow for a new gift, meow.')}</p>
     </article>
     <div class="actions"><button class="btn" type="button" data-save></button></div>
     <p class="hint save-status" role="status"></p>`;
@@ -80,12 +81,12 @@ function mount(el) {
     socks.forEach((s, i) => { s.disabled = true; s.classList.toggle('is-picked', i === state.idx); });
     result.innerHTML = resultHtml(g, artFor(state.g), state.idx + 1, fresh);
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: tr('ถุงเท้าเสี่ยงโชค', 'Lucky Stockings'),
+      heading: forName('ถุงเท้าเสี่ยงโชค', 'Lucky Stockings'),
       title: tr(`ได้ ${g.gift}`, g.gift),
       images: [artFor(state.g)],
       imageSize: [180, 180],
       rows: [{ label: tr('วันนี้', 'Today'), text: g.text }, { label: tr('ทำวันนี้', 'Do today'), text: g.tip }],
-      note: tr('ก้าวก่ายบอกว่า: พรุ่งนี้มาเปิดใบใหม่นะเหมียว', 'Kaokai says: come back tomorrow for a new one, meow.'),
+      note: `${kaokaiSays()} ${tr('พรุ่งนี้มาเปิดใบใหม่นะเหมียว', 'come back tomorrow for a new one, meow.')}`,
     }), 'socks-kaokai.png', tr(`วันนี้ถุงเท้าเสี่ยงโชคของน้องก้าวก่ายให้ ${g.gift}`, `Kaokai's lucky stocking gave me: ${g.gift}`));
   }
 
@@ -95,7 +96,7 @@ function mount(el) {
     const btn = e.target.closest('.sock');
     if (!btn || btn.disabled) return;
     const idx = +btn.dataset.i;
-    const state = { date: today, idx, g: Math.floor(Math.random() * gifts.length) };
+    const state = { date: today, idx, g: Math.floor(rngFor(`socks-${idx}`)() * gifts.length) };
     store.set('socks', state);
     socks.forEach(s => { s.disabled = true; });
     btn.classList.add('is-shaking');

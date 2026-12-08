@@ -2,6 +2,7 @@ import * as TH from '../data/color-data.js';
 import * as EN from '../data/color-data.en.js';
 import { tr, byLang } from '../i18n.js';
 import { escapeHtml, store } from '../util.js';
+import { getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { cat } from '../tarot-art.js';
 
@@ -76,12 +77,12 @@ function mount(el) {
           <dt>${tr('สีที่ควรเลี่ยง', 'Avoid')}</dt><dd>${d.avoid.map(swatch).join(' ')}</dd>
           <dt>${tr('ของขวัญนำโชค', 'Lucky gift')}</dt><dd>${escapeHtml(d.gift)}</dd>
         </dl>
-        <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(d.tip)}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${escapeHtml(d.tip)}</p>
       </article>
       <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>`;
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: tr('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours'),
+      heading: forName('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours'),
       title: bornOn(d.label),
       rows: [
         { label: tr('สีหลัก', 'Main'), text: d.luck.name },
@@ -90,7 +91,7 @@ function mount(el) {
         { label: tr('ควรเลี่ยง', 'Avoid'), text: d.avoid.map(c => c.name).join(tr(' ', ', ')) },
         { label: tr('ของขวัญ', 'Gift'), text: d.gift },
       ],
-      note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${d.tip}`,
+      note: `${kaokaiSays()} ${d.tip}`,
     }), `color-kaokai-${d.key}.png`, tr(`สีชุดปาร์ตี้คริสต์มาสของคนเกิดวัน${d.label} จากน้องก้าวก่าย`, `Kaokai's Christmas party colours for people born on a ${d.label}`));
     if (scroll) result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -112,7 +113,14 @@ function mount(el) {
     show(key);
   });
 
+  // มีวันเกิดในโปรไฟล์ แต่ยังไม่เคยเลือกวัน: หาวันให้เลย และเติมช่องวันเกิดไว้
+  const birth = getProfile()?.birth;
+  if (birth) el.querySelector('input[name=bd]').value = birth;
   if (last) show(last, false);
+  else if (birth) {
+    const [y, m, d] = birth.split('-').map(Number);
+    show(dayKeys[new Date(y, m - 1, d).getDay()], false);
+  }
 }
 
 export default { id: 'color', name: () => tr('สีมงคลชุดปาร์ตี้', 'Lucky party colours'), blurb: () => tr('ใส่สีอะไรไปปาร์ตี้ให้ปัง', 'What to wear to shine'), icon, mount };
