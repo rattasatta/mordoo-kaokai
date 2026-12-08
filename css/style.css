@@ -471,3 +471,4 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.personal-hint { margin-top: 16px; font-size: var(--t-sm); }

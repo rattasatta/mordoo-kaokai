@@ -18,11 +18,26 @@ const icon = `
   <circle cx="46" cy="74" r="10" fill="none" stroke="#E6B54A" stroke-width="3"/>
 </svg>`;
 
-// เลขมงคล 3 ตัว 3 ชุด ไม่ซ้ำกัน (เอาใจสายหวย) ถ้ามีวันเกิด ชุดแรกมาจากวันเกิด
-function luckyNumbers(rand, first, count = 3) {
-  const set = new Set(first ? [first] : []);
-  while (set.size < count) set.add(String(Math.floor(rand() * 1000)).padStart(3, '0'));
-  return [...set];
+// เลขมงคล 3 ตัว 3 ชุด ไม่ซ้ำกัน (เอาใจสายหวย)
+//  ชุด 1 เลขของใบ: หลักร้อย = หลักหน่วยของเลขใบ, สองหลักท้าย = เลขประจำใบในคำทำนาย
+//  ชุด 2 วันเกิด + เลขใบ (ไม่มีวันเกิดก็สุ่ม)
+//  ชุด 3 สุ่มประจำวัน
+const pad3 = n => String(((n % 1000) + 1000) % 1000).padStart(3, '0');
+function luckyNumbers(rand, f, no, birthNum) {
+  const fromSlip = pad3((no % 10) * 100 + (f.number % 100));
+  const fromBirth = birthNum ? pad3(+birthNum + no) : null;
+  const set = new Set([fromSlip, ...(fromBirth ? [fromBirth] : [])]);
+  while (set.size < 3) set.add(pad3(Math.floor(rand() * 1000)));
+  return { nums: [...set], fromSlip, fromBirth: fromBirth !== fromSlip ? fromBirth : null };
+}
+
+// บอกที่มาของเลข ใต้ใบเซียมซี
+function numbersNote(no, n, profile) {
+  const parts = [];
+  if (profile) parts.push(tr(`ใบประจำวันนี้ของ${profile.name} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name}'s stick for today. It stays the same until tomorrow.`));
+  parts.push(tr(`เลข ${n.fromSlip} มาจากใบที่ ${thaiNum(no)}`, `${n.fromSlip} comes from stick No. ${no}.`));
+  if (n.fromBirth) parts.push(tr(`เลข ${n.fromBirth} มาจากวันเกิดรวมกับเลขใบ`, `${n.fromBirth} mixes your birthday with the stick.`));
+  return parts.join(' ');
 }
 
 function slipHtml(f, no, levelColors, nums) {
@@ -91,8 +106,8 @@ function mount(el) {
     const profile = getProfile();
     const no = 1 + Math.floor(rand() * fortunes.length);
     const f = fortunes[no - 1];
-    const fromBirth = birthNumber(profile?.birth);
-    const nums = luckyNumbers(rand, fromBirth);
+    const lucky = luckyNumbers(rand, f, no, birthNumber(profile?.birth));
+    const nums = lucky.nums;
 
     if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
     shrine.classList.add('is-shaking');
@@ -106,7 +121,7 @@ function mount(el) {
 
     result.innerHTML = `
       <article class="slip is-open">${slipHtml(f, no, levelColors, nums)}</article>
-      ${profile ? `<p class="hint personal-hint">${escapeHtml(tr(`ใบประจำวันนี้ของ${profile.name} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name}'s stick for today. It stays the same until tomorrow.`))}${fromBirth ? ' ' + escapeHtml(tr(`เลข ${fromBirth} มาจากวันเกิด`, `${fromBirth} comes from your birthday.`)) : ''}</p>` : ''}
+      <p class="hint personal-hint">${escapeHtml(numbersNote(no, lucky, profile))}</p>
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
