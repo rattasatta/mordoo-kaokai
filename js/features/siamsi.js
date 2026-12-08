@@ -4,7 +4,7 @@ import * as LOVE_TH from '../data/siamsi-love.js';
 import * as LOVE_EN from '../data/siamsi-love.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
 import { thaiNum, wait, escapeHtml } from '../util.js';
-import { rngFor, birthNumber, getProfile, isPersonal, forName, kaokaiSays } from '../profile.js';
+import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 
 const icon = `
@@ -31,13 +31,6 @@ function luckyNumbers(rand, f, no, birthNum) {
   const set = new Set([fromSlip, ...(fromBirth ? [fromBirth] : [])]);
   while (set.size < 3) set.add(pad3(Math.floor(rand() * 1000)));
   return { nums: [...set], fromSlip, fromBirth: fromBirth !== fromSlip ? fromBirth : null };
-}
-
-// มีโปรไฟล์: บอกว่าเป็นใบประจำวัน (ไม่บอกที่มาของเลขมงคล)
-function dailyNote(profile) {
-  if (!isPersonal()) return '';
-  const who = profile.name || tr('คุณ', 'your');
-  return tr(`ใบประจำวันนี้ของ${who} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name ? `${who}'s` : who} stick for today. It stays the same until tomorrow.`);
 }
 
 // เรื่องที่ตั้งจิตถาม เรื่องนั้นขึ้นก่อนและเด่นกว่า
@@ -151,7 +144,6 @@ function mount(el) {
 
     result.innerHTML = `
       <article class="slip is-open">${slipHtml(f, no, levelColors, nums, focus, texts)}</article>
-      ${dailyNote(profile) ? `<p class="hint personal-hint">${escapeHtml(dailyNote(profile))}</p>` : ''}
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>

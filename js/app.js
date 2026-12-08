@@ -79,7 +79,7 @@ function profileHtml(editing) {
         </fieldset>
         <div class="profile-meter"></div>
         <button class="btn" type="submit">${tr('บันทึกดวงของฉัน', 'Save my profile')}</button>
-        <p class="profile-note">${tr('เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน คนเดิมเปิดวันเดียวกันจะได้คำทำนายเดิม', 'Saved on this device only, never sent anywhere. Same person, same day, same fortune.')}</p>
+        <p class="profile-note">${tr('เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน', 'Saved on this device only, never sent anywhere.')}</p>
       </form>
     </details>`;
 }

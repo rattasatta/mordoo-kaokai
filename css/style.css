@@ -490,7 +490,6 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-.personal-hint { margin-top: 16px; font-size: var(--t-sm); }
 /* pick a topic before shaking */
 .focus-pick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 18px auto 0; max-width: 420px; }
 .focus-label { width: 100%; font-size: var(--t-sm); color: rgba(255,252,245,.75); }
