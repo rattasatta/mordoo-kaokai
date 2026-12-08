@@ -17,6 +17,11 @@
       <stop offset="0.5" stop-color="#97d6b8"/>
       <stop offset="1" stop-color="#4c9a7d"/>
     </radialGradient>
+    <radialGradient id="pupil" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#3a3530"/>
+      <stop offset="0.7" stop-color="#16120f"/>
+      <stop offset="1" stop-color="#0b0908"/>
+    </radialGradient>
     <radialGradient id="fur" cx="50%" cy="32%" r="72%">
       <stop offset="0" stop-color="#f1cc98"/>
       <stop offset="1" stop-color="#d49b5f"/>
@@ -98,16 +103,18 @@
     <g class="eye">
       <circle cx="146" cy="222" r="40" fill="#34352a"/>
       <circle cx="146" cy="222" r="37" fill="url(#iris)"/>
-      <ellipse cx="146" cy="227" rx="16" ry="23" fill="#1b1b19"/>
-      <circle cx="159" cy="207" r="11" fill="#fff"/>
-      <circle cx="133" cy="238" r="5" fill="#fff" opacity="0.85"/>
+      <circle cx="146" cy="225" r="28" fill="url(#pupil)"/>
+      <circle cx="156" cy="211" r="11" fill="#fff"/>
+      <circle cx="135" cy="238" r="5.5" fill="#fff" opacity="0.9"/>
+      <circle cx="163" cy="231" r="2.5" fill="#fff" opacity="0.7"/>
     </g>
     <g class="eye">
       <circle cx="254" cy="222" r="40" fill="#34352a"/>
       <circle cx="254" cy="222" r="37" fill="url(#iris)"/>
-      <ellipse cx="254" cy="227" rx="16" ry="23" fill="#1b1b19"/>
-      <circle cx="267" cy="207" r="11" fill="#fff"/>
-      <circle cx="241" cy="238" r="5" fill="#fff" opacity="0.85"/>
+      <circle cx="254" cy="225" r="28" fill="url(#pupil)"/>
+      <circle cx="264" cy="211" r="11" fill="#fff"/>
+      <circle cx="243" cy="238" r="5.5" fill="#fff" opacity="0.9"/>
+      <circle cx="271" cy="231" r="2.5" fill="#fff" opacity="0.7"/>
     </g>
 
     <!-- rosy cheeks -->

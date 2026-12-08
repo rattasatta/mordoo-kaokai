@@ -13,8 +13,8 @@ function eyes(kind) {
     if (kind === 'happy') return `<path d="M${x - 8} -27 Q${x} -36 ${x + 8} -27" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     const py = kind === 'up' ? -34 : -29;
     return `<circle cx="${x}" cy="-30" r="10.5" fill="#34352a"/><circle cx="${x}" cy="-30" r="9.5" fill="#8FD3B4"/>
-      <ellipse cx="${x}" cy="${py}" rx="4.5" ry="6.5" fill="#1b1b19"/>
-      <circle cx="${x + 3.5}" cy="${py - 4}" r="3" fill="#fff"/><circle cx="${x - 3.5}" cy="${py + 4}" r="1.4" fill="#fff"/>`;
+      <circle cx="${x}" cy="${py + 0.5}" r="6.6" fill="#1b1b19"/>
+      <circle cx="${x + 2.6}" cy="${py - 3}" r="3" fill="#fff"/><circle cx="${x - 3}" cy="${py + 3.6}" r="1.5" fill="#fff"/>`;
   };
   return one(-14) + one(14);
 }
