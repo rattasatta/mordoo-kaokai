@@ -127,15 +127,15 @@ html[lang=en] .plaque h1 { font-size: clamp(1.1rem, 5.4vw, var(--t-xl)); }
   filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
 }
 
-/* fortune-teller's table: tools stand on a velvet tablecloth with a gold fringe */
+/* fortune-tellers' row: each tool sits on its own little draped table */
 .fortune-table {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 34px 0;
-  margin: 4px -4px 0;
+  gap: 58px 18px;
+  margin: 4px 0 30px;
 }
 @media (min-width: 640px) {
-  .fortune-table { grid-template-columns: repeat(3, 1fr); }
+  .fortune-table { grid-template-columns: repeat(3, 1fr); gap: 62px 26px; }
 }
 
 .offering {
@@ -143,21 +143,36 @@ html[lang=en] .plaque h1 { font-size: clamp(1.1rem, 5.4vw, var(--t-xl)); }
   isolation: isolate;
   display: flex; flex-direction: column; align-items: center;
   text-decoration: none;
-  padding: 0 8px 22px;
+  padding: 0 10px 24px;
 }
-/* each cell carries its own piece of cloth, so the table always sits under the tools */
+/* velvet cloth with a gold edge and soft folds */
 .offering::before {
   content: ""; position: absolute; z-index: -1;
   top: 106px; left: 0; right: 0; bottom: 0;
+  border-radius: 14px 14px 6px 6px;
   background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 26px),
-    linear-gradient(var(--gold) 0 3px, #6A1F3E 3px, #3B0F26 100%);
-  box-shadow: 0 16px 24px rgba(0,0,0,.45);
+    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 22px),
+    linear-gradient(#7A2549, #3B0F26);
+  box-shadow: inset 0 4px 0 var(--gold), inset 0 -2px 0 rgba(0,0,0,.25), 0 12px 18px rgba(0,0,0,.4);
 }
+/* gold bead fringe hanging off the cloth */
 .offering::after {
   content: ""; position: absolute; z-index: -1;
-  left: 0; right: 0; bottom: -9px; height: 10px;
+  left: 8px; right: 8px; bottom: -9px; height: 10px;
   background: radial-gradient(circle at 7px 1px, var(--gold) 0 4px, transparent 4.5px) 0 0 / 14px 10px repeat-x;
+}
+/* two wooden legs and a shadow on the floor */
+.table-legs {
+  position: absolute; z-index: -2;
+  left: 16%; right: 16%; bottom: -34px; height: 36px;
+  background:
+    linear-gradient(90deg, #8A5232, var(--wood) 60%, #4A2716) left top / 11px 100% no-repeat,
+    linear-gradient(90deg, #8A5232, var(--wood) 60%, #4A2716) right top / 11px 100% no-repeat;
+}
+.table-legs::after {
+  content: ""; position: absolute; z-index: -1;
+  left: -14%; right: -14%; bottom: -8px; height: 14px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.45), transparent 70%);
 }
 .offering-icon { display: block; width: 92px; height: 112px; transition: transform .25s ease; }
 .offering-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -165,7 +180,7 @@ html[lang=en] .plaque h1 { font-size: clamp(1.1rem, 5.4vw, var(--t-xl)); }
 .offering-blurb { font-size: var(--t-sm); color: rgba(255, 252, 245, 0.7); line-height: 1.5; }
 a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { transform: translateY(-6px); }
 .offering.is-soon { color: rgba(255, 252, 245, 0.35); }
-.offering.is-soon::before, .offering.is-soon::after { opacity: 0.4; }
+.offering.is-soon::before, .offering.is-soon::after, .offering.is-soon .table-legs { opacity: 0.4; }
 .offering.is-soon .offering-icon { padding: 34px 14px 0; }
 .offering.is-soon .offering-name { color: rgba(255, 252, 245, 0.45); }
 .offering.is-soon .offering-blurb { color: rgba(255, 252, 245, 0.35); }

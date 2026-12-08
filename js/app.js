@@ -36,12 +36,14 @@ function renderHome() {
             <span class="offering-icon" aria-hidden="true">${f.icon}</span>
             <span class="offering-name">${f.name()}</span>
             <span class="offering-blurb">${f.blurb()}</span>
+            <span class="table-legs" aria-hidden="true"></span>
           </a>`).join('')}
         ${comingSoon.map(name => `
           <div class="offering is-soon" aria-disabled="true">
             <span class="offering-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="16" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 5"/></svg></span>
             <span class="offering-name">${name}</span>
             <span class="offering-blurb">${tr('เร็วๆ นี้', 'Coming soon')}</span>
+            <span class="table-legs" aria-hidden="true"></span>
           </div>`).join('')}
       </nav>
     </section>`;
