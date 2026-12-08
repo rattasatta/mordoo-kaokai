@@ -1,4 +1,6 @@
-import { birthDays, dayKeys } from '../data/color-data.js';
+import * as TH from '../data/color-data.js';
+import * as EN from '../data/color-data.en.js';
+import { tr, byLang } from '../i18n.js';
 import { escapeHtml, store } from '../util.js';
 import { bindShare } from '../share.js';
 import { cat } from '../tarot-art.js';
@@ -22,7 +24,7 @@ function outfitCat(d) {
     <path d="M-4 -58 L12 -100 L24 -54 Z" fill="${d.charm.hex}" stroke="#FFFAF2" stroke-width="1.5"/>
     <circle cx="12" cy="-101" r="5.5" fill="#FFFAF2"/>
     <g fill="#FFFAF2"><circle cx="9" cy="-80" r="2"/><circle cx="15" cy="-68" r="2"/><circle cx="6" cy="-64" r="2"/></g>`;
-  return `<svg viewBox="0 0 200 260" role="img" aria-label="น้องก้าวก่ายในชุดปาร์ตี้สี${d.luck.name}">
+  return `<svg viewBox="0 0 200 260" role="img" aria-label="${tr(`น้องก้าวก่ายในชุดปาร์ตี้สี${d.luck.name}`, `Kaokai in a ${d.luck.name} party outfit`)}">
     <ellipse cx="100" cy="242" rx="70" ry="12" fill="rgba(0,0,0,.25)"/>
     ${cat({ x: 100, y: 172, s: 1.55, eye: 'happy', outfit, front: hat })}
   </svg>`;
@@ -30,21 +32,25 @@ function outfitCat(d) {
 
 const swatch = (c) => `<span class="chip"><span class="swatch" style="background:${c.hex}"></span>${c.name}</span>`;
 
+// "คนเกิดวันจันทร์" / "Born on a Monday"
+const bornOn = label => tr(`คนเกิดวัน${label}`, `Born on a ${label}`);
+
 function mount(el) {
+  const { birthDays, dayKeys } = byLang(TH, EN);
   const last = store.get('birthday', null);
 
   el.innerHTML = `
-    <h1>สีมงคลชุดปาร์ตี้</h1>
-    <p class="hint">บอกน้องก้าวก่ายว่าคุณเกิดวันอะไร แล้วจะแนะนำสีชุดไปปาร์ตี้คริสต์มาสให้ปังทั้งคืน</p>
-    <div class="daypick" role="group" aria-label="เลือกวันเกิด">
+    <h1>${tr('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours')}</h1>
+    <p class="hint">${tr('บอกน้องก้าวก่ายว่าคุณเกิดวันอะไร แล้วจะแนะนำสีชุดไปปาร์ตี้คริสต์มาสให้ปังทั้งคืน', 'Tell Kaokai which day of the week you were born, and get outfit colours that make your Christmas party shine.')}</p>
+    <div class="daypick" role="group" aria-label="${tr('เลือกวันเกิด', 'Choose your birth day')}">
       ${birthDays.map(d => `<button class="daychip" type="button" data-k="${d.key}" aria-pressed="false"><span class="dot" style="background:${d.dot}"></span>${d.label}</button>`).join('')}
     </div>
     <details class="birth-calc">
-      <summary>จำไม่ได้ว่าเกิดวันอะไร</summary>
+      <summary>${tr('จำไม่ได้ว่าเกิดวันอะไร', 'Not sure which day you were born?')}</summary>
       <div class="birth-row">
-        <label>วันเกิด <input type="date" name="bd" min="1920-01-01" max="2026-12-31"></label>
-        <label class="check"><input type="checkbox" name="night"> เกิดหลัง 18.00 น.</label>
-        <button class="btn-quiet" type="button" data-calc>หาวันเกิด</button>
+        <label>${tr('วันเกิด', 'Birth date')} <input type="date" name="bd" min="1920-01-01" max="2026-12-31"></label>
+        <label class="check"><input type="checkbox" name="night"> ${tr('เกิดหลัง 18.00 น.', 'Born after 6 pm')}</label>
+        <button class="btn-quiet" type="button" data-calc>${tr('หาวันเกิด', 'Find my day')}</button>
       </div>
       <p class="hint calc-msg" role="status"></p>
     </details>
@@ -60,32 +66,32 @@ function mount(el) {
     result.innerHTML = `
       <article class="slip is-open outfit">
         <div class="slip-head">
-          <div class="slip-no">คนเกิดวัน${escapeHtml(d.label)}</div>
+          <div class="slip-no">${escapeHtml(bornOn(d.label))}</div>
         </div>
         <div class="outfit-art">${outfitCat(d)}</div>
         <dl>
-          <dt>สีหลักของชุด</dt><dd>${swatch(d.luck)} เสริมดวงทั้งคืน</dd>
-          <dt>สีเสริมเสน่ห์</dt><dd>${swatch(d.charm)} ใส่เป็นหมวก ผ้าพันคอ หรือเครื่องประดับ</dd>
-          <dt>สีเรียกทรัพย์</dt><dd>${swatch(d.wealth)} กระเป๋าหรือกล่องของขวัญ</dd>
-          <dt>สีที่ควรเลี่ยง</dt><dd>${d.avoid.map(swatch).join(' ')}</dd>
-          <dt>ของขวัญนำโชค</dt><dd>${escapeHtml(d.gift)}</dd>
+          <dt>${tr('สีหลักของชุด', 'Main colour')}</dt><dd>${swatch(d.luck)} ${tr('เสริมดวงทั้งคืน', 'Lucky all night')}</dd>
+          <dt>${tr('สีเสริมเสน่ห์', 'Charm colour')}</dt><dd>${swatch(d.charm)} ${tr('ใส่เป็นหมวก ผ้าพันคอ หรือเครื่องประดับ', 'As a hat, scarf or jewellery')}</dd>
+          <dt>${tr('สีเรียกทรัพย์', 'Wealth colour')}</dt><dd>${swatch(d.wealth)} ${tr('กระเป๋าหรือกล่องของขวัญ', 'A bag or gift box')}</dd>
+          <dt>${tr('สีที่ควรเลี่ยง', 'Avoid')}</dt><dd>${d.avoid.map(swatch).join(' ')}</dd>
+          <dt>${tr('ของขวัญนำโชค', 'Lucky gift')}</dt><dd>${escapeHtml(d.gift)}</dd>
         </dl>
-        <p class="slip-cat">ก้าวก่ายบอกว่า: ${escapeHtml(d.tip)}</p>
+        <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(d.tip)}</p>
       </article>
-      <div class="actions"><button class="btn" type="button" data-save>บันทึกรูปไปแชร์</button></div>
+      <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>`;
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: 'สีมงคลชุดปาร์ตี้',
-      title: `คนเกิดวัน${d.label}`,
+      heading: tr('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours'),
+      title: bornOn(d.label),
       rows: [
-        { label: 'สีหลัก', text: d.luck.name },
-        { label: 'เสริมเสน่ห์', text: d.charm.name },
-        { label: 'เรียกทรัพย์', text: d.wealth.name },
-        { label: 'ควรเลี่ยง', text: d.avoid.map(c => c.name).join(' ') },
-        { label: 'ของขวัญ', text: d.gift },
+        { label: tr('สีหลัก', 'Main'), text: d.luck.name },
+        { label: tr('เสริมเสน่ห์', 'Charm'), text: d.charm.name },
+        { label: tr('เรียกทรัพย์', 'Wealth'), text: d.wealth.name },
+        { label: tr('ควรเลี่ยง', 'Avoid'), text: d.avoid.map(c => c.name).join(tr(' ', ', ')) },
+        { label: tr('ของขวัญ', 'Gift'), text: d.gift },
       ],
-      note: `ก้าวก่ายบอกว่า: ${d.tip}`,
-    }), `color-kaokai-${d.key}.png`, `สีชุดปาร์ตี้คริสต์มาสของคนเกิดวัน${d.label} จากน้องก้าวก่าย`);
+      note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${d.tip}`,
+    }), `color-kaokai-${d.key}.png`, tr(`สีชุดปาร์ตี้คริสต์มาสของคนเกิดวัน${d.label} จากน้องก้าวก่าย`, `Kaokai's Christmas party colours for people born on a ${d.label}`));
     if (scroll) result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -97,16 +103,16 @@ function mount(el) {
   el.querySelector('[data-calc]').addEventListener('click', () => {
     const v = el.querySelector('input[name=bd]').value;
     const msg = el.querySelector('.calc-msg');
-    if (!v) { msg.textContent = 'ใส่วันเดือนปีเกิดก่อน แล้วกดหาวันเกิดอีกครั้ง'; return; }
+    if (!v) { msg.textContent = tr('ใส่วันเดือนปีเกิดก่อน แล้วกดหาวันเกิดอีกครั้ง', 'Enter your birth date first, then tap Find my day again.'); return; }
     const [y, m, d] = v.split('-').map(Number);
     let key = dayKeys[new Date(y, m - 1, d).getDay()];
     if (key === 'wed' && el.querySelector('input[name=night]').checked) key = 'wedn';
     const label = birthDays.find(b => b.key === key).label;
-    msg.textContent = `คุณเกิดวัน${label}`;
+    msg.textContent = tr(`คุณเกิดวัน${label}`, `You were born on a ${label}`);
     show(key);
   });
 
   if (last) show(last, false);
 }
 
-export default { id: 'color', name: 'สีมงคลชุดปาร์ตี้', blurb: 'ใส่สีอะไรไปปาร์ตี้ให้ปัง', icon, mount };
+export default { id: 'color', name: () => tr('สีมงคลชุดปาร์ตี้', 'Lucky party colours'), blurb: () => tr('ใส่สีอะไรไปปาร์ตี้ให้ปัง', 'What to wear to shine'), icon, mount };

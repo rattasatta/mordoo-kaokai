@@ -1,6 +1,8 @@
 // สร้างรูปผลลัพธ์ขนาด 1080x1350 (สัดส่วนโพสต์ IG/Facebook) แล้วแชร์หรือบันทึก
 // ใช้ร่วมกันได้ทุกฟีเจอร์: renderCard({ heading, title, badge, verse, rows, note })
 
+import { tr, lang, siteName } from './i18n.js';
+
 const W = 1080, H = 1350;
 const C = {
   pine: '#0F2B23', pineDeep: '#091C17', lacquer: '#B81D2B', lacquerDeep: '#861422',
@@ -114,7 +116,11 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.fillStyle = C.lacquer; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = C.paper; ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = C.paper; ctx.textAlign = 'center'; ctx.font = `40px ${DISPLAY}`;
-    ctx.fillText(badge, 0, 14);
+    // ย่อตัวอักษรให้พอดีวงกลม (คำภาษาอังกฤษยาวกว่า)
+    const bw = ctx.measureText(badge).width;
+    const bs = bw > 116 ? Math.max(24, Math.floor(40 * 116 / bw)) : 40;
+    ctx.font = `${bs}px ${DISPLAY}`;
+    ctx.fillText(badge, 0, bs * 0.35);
     ctx.restore();
   }
 
@@ -139,7 +145,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
 
   if (verse) {
     const big = rows.length <= 1;
-    const vs = big ? 60 : 44;
+    const vs = big ? 60 : compact ? 38 : 44;
     ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = `${vs}px ${DISPLAY}`;
     if (big) y += 60;
     for (const line of wrap(ctx, verse, textW)) { y += 30; ctx.fillText(line, W / 2, y + 20); y += vs + 2; }
@@ -157,18 +163,32 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     noteTop = panelY + panelH - 70 - (noteLines.length - 1) * 50;
   }
 
-  const rowFont = compact ? 34 : 38, rowLine = compact ? 49 : 56;
-  for (const { label, text } of rows) {
-    ctx.font = `500 ${rowFont}px ${BODY}`;
-    const labelW = Math.max(ctx.measureText(label).width + 26, 170);
-    ctx.font = `300 ${rowFont}px ${BODY}`;
-    const lines = wrap(ctx, text, textW - labelW);
-    if (y + 20 + (lines.length - 1) * rowLine > noteTop - 70) break;
-    ctx.font = `500 ${rowFont}px ${BODY}`; ctx.fillStyle = C.lacquerDeep;
-    ctx.fillText(label, left, y + 20);
-    ctx.font = `300 ${rowFont}px ${BODY}`; ctx.fillStyle = C.ink;
-    lines.forEach((l, i) => ctx.fillText(l, left + labelW, y + 20 + i * rowLine));
-    y += lines.length * rowLine + (mascotOnTop ? 12 : 22);
+  // ย่อขนาดตัวอักษรทีละขั้นจนทุกแถวลงพอดี (ข้อความอังกฤษยาวกว่าไทย)
+  const gapAfter = mascotOnTop ? 12 : 22;
+  const layout = (font, partial = false) => {
+    const lineH = Math.round(font * 1.45);
+    let yy = y; const out = [];
+    for (const { label, text } of rows) {
+      ctx.font = `500 ${font}px ${BODY}`;
+      const labelW = Math.max(ctx.measureText(label).width + 26, font * 4.5);
+      ctx.font = `300 ${font}px ${BODY}`;
+      const lines = wrap(ctx, text, textW - labelW);
+      if (yy + 20 + (lines.length - 1) * lineH > noteTop - 70) { if (partial) break; return null; }
+      out.push({ label, labelW, lines, y: yy });
+      yy += lines.length * lineH + gapAfter;
+    }
+    return { font, lineH, out };
+  };
+  let rowFont = compact ? 34 : 38, plan = layout(rowFont);
+  while (!plan && rowFont > 25) plan = layout(--rowFont);
+  if (!plan) plan = layout(rowFont, true); // ยังไม่พอจริงๆ ก็วาดเท่าที่ลง
+  {
+    for (const r of plan.out) {
+      ctx.font = `500 ${plan.font}px ${BODY}`; ctx.fillStyle = C.lacquerDeep;
+      ctx.fillText(r.label, left, r.y + 20);
+      ctx.font = `300 ${plan.font}px ${BODY}`; ctx.fillStyle = C.ink;
+      r.lines.forEach((l, i) => ctx.fillText(l, left + r.labelW, r.y + 20 + i * plan.lineH));
+    }
   }
 
   if (noteLines.length) {
@@ -186,7 +206,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   }
 
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,252,245,0.75)'; ctx.font = `300 32px ${BODY}`;
-  ctx.fillText('เสี่ยงทายกับน้องก้าวก่ายได้ที่ สำนักก้าวก่าย', W / 2, H - 60);
+  ctx.fillText(tr('เสี่ยงทายกับน้องก้าวก่ายได้ที่ ', 'Get your fortune from Kaokai at ') + siteName(), W / 2, H - 60);
 
   return canvas;
 }
@@ -196,8 +216,8 @@ const canShareFiles = (() => {
   try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; }
 })();
 
-// ลิงก์ของหน้าฟีเจอร์ปัจจุบัน (ไม่เอา query)
-const pageUrl = () => `${location.origin}${location.pathname}${location.hash}`;
+// ลิงก์ของหน้าฟีเจอร์ปัจจุบัน ถ้าเป็นภาษาอังกฤษแนบ ?lang=en ให้คนเปิดได้ภาษาเดียวกัน
+const pageUrl = () => `${location.origin}${location.pathname}${lang === 'en' ? '?lang=en' : ''}${location.hash}`;
 
 // แถวปุ่มแชร์ลิงก์ไปโซเชียล
 function socialRow(text) {
@@ -205,18 +225,18 @@ function socialRow(text) {
   const t = encodeURIComponent(text);
   const u = encodeURIComponent(url);
   return `
-    <div class="social" aria-label="แชร์ลิงก์">
+    <div class="social" aria-label="${tr('แชร์ลิงก์', 'Share link')}">
       <a class="social-btn is-line" href="https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}" target="_blank" rel="noopener">LINE</a>
       <a class="social-btn is-fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
       <a class="social-btn is-x" href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
-      <button class="social-btn is-copy" type="button" data-copy="${url.replace(/"/g, '&quot;')}">คัดลอกลิงก์</button>
+      <button class="social-btn is-copy" type="button" data-copy="${url.replace(/"/g, '&quot;')}">${tr('คัดลอกลิงก์', 'Copy link')}</button>
     </div>`;
 }
 
 // ผูกปุ่มแชร์รูป: สร้างรูปแล้วแชร์/ดาวน์โหลด พร้อมแถวปุ่มแชร์ลิงก์ไปโซเชียล
 export function bindShare(button, statusEl, getArgs, filename, text) {
   const shareText = typeof text === 'function' ? text() : text;
-  button.textContent = canShareFiles ? 'แชร์รูป' : 'บันทึกรูป';
+  button.textContent = canShareFiles ? tr('แชร์รูป', 'Share image') : tr('บันทึกรูป', 'Save image');
   const actions = button.closest('.actions') || button;
   actions.insertAdjacentHTML('afterend', socialRow(shareText));
   const row = actions.nextElementSibling;
@@ -224,18 +244,18 @@ export function bindShare(button, statusEl, getArgs, filename, text) {
     const b = e.currentTarget;
     try {
       await navigator.clipboard.writeText(`${shareText}\n${b.dataset.copy}`);
-      statusEl.textContent = 'คัดลอกลิงก์แล้ว วางในแชทหรือโพสต์ได้เลย';
+      statusEl.textContent = tr('คัดลอกลิงก์แล้ว วางในแชทหรือโพสต์ได้เลย', 'Link copied. Paste it in a chat or post.');
     } catch {
-      statusEl.textContent = `คัดลอกไม่ได้ ลองคัดลอกลิงก์นี้เอง: ${b.dataset.copy}`;
+      statusEl.textContent = `${tr('คัดลอกไม่ได้ ลองคัดลอกลิงก์นี้เอง:', 'Could not copy. Copy this link yourself:')} ${b.dataset.copy}`;
     }
   });
 
   button.addEventListener('click', async () => {
     button.disabled = true;
-    statusEl.textContent = 'กำลังสร้างรูป';
+    statusEl.textContent = tr('กำลังสร้างรูป', 'Making your image');
     const canvas = await renderCard(getArgs());
     const r = await shareCanvas(canvas, filename, shareText);
-    statusEl.textContent = r === 'downloaded' ? 'บันทึกรูปแล้ว เอาไปโพสต์หรือส่งในแชทได้เลย' : r === 'shared' ? 'แชร์แล้ว' : '';
+    statusEl.textContent = r === 'downloaded' ? tr('บันทึกรูปแล้ว เอาไปโพสต์หรือส่งในแชทได้เลย', 'Image saved. Post it or send it in a chat.') : r === 'shared' ? tr('แชร์แล้ว', 'Shared') : '';
     button.disabled = false;
   });
 }

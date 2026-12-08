@@ -1,4 +1,6 @@
-import { gifts, sockColors } from '../data/socks-data.js';
+import * as TH from '../data/socks-data.js';
+import * as EN from '../data/socks-data.en.js';
+import { tr, byLang } from '../i18n.js';
 import { escapeHtml, todayKey, store, wait, thaiNum } from '../util.js';
 import { bindShare } from '../share.js';
 import { giftSVG } from '../gift-art.js';
@@ -32,38 +34,41 @@ const icon = `<svg viewBox="0 0 92 112">
   </g>
 </svg>`;
 
-function resultHtml(g, sockNo, fresh) {
+function resultHtml(g, art, sockNo, fresh) {
   return `
     <article class="slip is-open">
       <div class="slip-head">
-        <div class="slip-no">ใบที่ ${thaiNum(sockNo)}</div>
+        <div class="slip-no">${tr('ใบที่', 'Sock')} ${thaiNum(sockNo)}</div>
         <div class="slip-level">${escapeHtml(g.area)}</div>
       </div>
-      <div class="gift-art${fresh ? ' is-new' : ''}">${giftSVG(g.gift)}</div>
-      <p class="slip-verse">ในถุงเท้ามี ${escapeHtml(g.gift)}</p>
+      <div class="gift-art${fresh ? ' is-new' : ''}">${art}</div>
+      <p class="slip-verse">${tr('ในถุงเท้ามี', 'In your stocking:')} ${escapeHtml(g.gift)}</p>
       <p>${escapeHtml(g.text)}</p>
-      <dl><dt>ทำวันนี้</dt><dd>${escapeHtml(g.tip)}</dd></dl>
-      <p class="slip-cat">ก้าวก่ายบอกว่า: เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่ ของจะเปลี่ยนเหมียว</p>
+      <dl><dt>${tr('ทำวันนี้', 'Do today')}</dt><dd>${escapeHtml(g.tip)}</dd></dl>
+      <p class="slip-cat">${tr('ก้าวก่ายบอกว่า: เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่ ของจะเปลี่ยนเหมียว', 'Kaokai says: one stocking a day. Come back tomorrow for a new gift, meow.')}</p>
     </article>
-    <div class="actions"><button class="btn" type="button" data-save>บันทึกรูปไปแชร์</button></div>
+    <div class="actions"><button class="btn" type="button" data-save></button></div>
     <p class="hint save-status" role="status"></p>`;
 }
 
 function mount(el) {
+  const { gifts, sockColors } = byLang(TH, EN);
+  // รูปของขวัญอ้างด้วยชื่อไทย ลำดับเดียวกันทั้งสองภาษา
+  const artFor = i => giftSVG(TH.gifts[i].gift);
   const today = todayKey();
   const saved = store.get('socks', null);
   const opened = saved && saved.date === today ? saved : null;
 
   el.innerHTML = `
-    <h1>ถุงเท้าเสี่ยงโชค</h1>
-    <p class="hint">ถุงเท้า 12 ใบแขวนรออยู่ เลือกมา 1 ใบ แล้วดูว่าวันนี้จักรวาลใส่อะไรไว้ให้คุณ</p>
+    <h1>${tr('ถุงเท้าเสี่ยงโชค', 'Lucky Stockings')}</h1>
+    <p class="hint">${tr('ถุงเท้า 12 ใบแขวนรออยู่ เลือกมา 1 ใบ แล้วดูว่าวันนี้จักรวาลใส่อะไรไว้ให้คุณ', '12 stockings are hanging here. Pick one and see what the universe left for you today.')}</p>
     <div class="mantel">
       ${sockColors.map((c, i) => `
-        <button class="sock" type="button" data-i="${i}" aria-label="ถุงเท้าใบที่ ${i + 1}" ${opened ? 'disabled' : ''}>
+        <button class="sock" type="button" data-i="${i}" aria-label="${tr('ถุงเท้าใบที่', 'Stocking')} ${i + 1}" ${opened ? 'disabled' : ''}>
           ${stocking(c, PATTERNS[i % 4], i)}
         </button>`).join('')}
     </div>
-    <p class="hint sock-status" role="status">${opened ? 'วันนี้เปิดไปแล้ว พรุ่งนี้มาเปิดใบใหม่ได้' : 'แตะถุงเท้าที่ถูกใจ'}</p>
+    <p class="hint sock-status" role="status">${opened ? tr('วันนี้เปิดไปแล้ว พรุ่งนี้มาเปิดใบใหม่ได้', 'You opened one today. Come back tomorrow for another.') : tr('แตะถุงเท้าที่ถูกใจ', 'Tap the stocking you like')}</p>
     <div class="result" aria-live="polite"></div>`;
 
   const result = el.querySelector('.result');
@@ -73,15 +78,15 @@ function mount(el) {
   function show(state, fresh = false) {
     const g = gifts[state.g];
     socks.forEach((s, i) => { s.disabled = true; s.classList.toggle('is-picked', i === state.idx); });
-    result.innerHTML = resultHtml(g, state.idx + 1, fresh);
+    result.innerHTML = resultHtml(g, artFor(state.g), state.idx + 1, fresh);
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: 'ถุงเท้าเสี่ยงโชค',
-      title: `ได้ ${g.gift}`,
-      images: [giftSVG(g.gift)],
+      heading: tr('ถุงเท้าเสี่ยงโชค', 'Lucky Stockings'),
+      title: tr(`ได้ ${g.gift}`, g.gift),
+      images: [artFor(state.g)],
       imageSize: [180, 180],
-      rows: [{ label: 'วันนี้', text: g.text }, { label: 'ทำวันนี้', text: g.tip }],
-      note: 'ก้าวก่ายบอกว่า: พรุ่งนี้มาเปิดใบใหม่นะเหมียว',
-    }), 'socks-kaokai.png', `วันนี้ถุงเท้าเสี่ยงโชคของน้องก้าวก่ายให้ ${g.gift}`);
+      rows: [{ label: tr('วันนี้', 'Today'), text: g.text }, { label: tr('ทำวันนี้', 'Do today'), text: g.tip }],
+      note: tr('ก้าวก่ายบอกว่า: พรุ่งนี้มาเปิดใบใหม่นะเหมียว', 'Kaokai says: come back tomorrow for a new one, meow.'),
+    }), 'socks-kaokai.png', tr(`วันนี้ถุงเท้าเสี่ยงโชคของน้องก้าวก่ายให้ ${g.gift}`, `Kaokai's lucky stocking gave me: ${g.gift}`));
   }
 
   if (opened) show(opened);
@@ -94,13 +99,13 @@ function mount(el) {
     store.set('socks', state);
     socks.forEach(s => { s.disabled = true; });
     btn.classList.add('is-shaking');
-    status.textContent = 'น้องก้าวก่ายกำลังล้วงถุงเท้า';
+    status.textContent = tr('น้องก้าวก่ายกำลังล้วงถุงเท้า', 'Kaokai is digging into the stocking');
     await wait(900);
     btn.classList.remove('is-shaking');
-    status.textContent = 'วันนี้เปิดไปแล้ว พรุ่งนี้มาเปิดใบใหม่ได้';
+    status.textContent = tr('วันนี้เปิดไปแล้ว พรุ่งนี้มาเปิดใบใหม่ได้', 'You opened one today. Come back tomorrow for another.');
     show(state, true);
     result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
 
-export default { id: 'socks', name: 'ถุงเท้าเสี่ยงโชค', blurb: 'เปิดได้วันละใบ', icon, mount };
+export default { id: 'socks', name: () => tr('ถุงเท้าเสี่ยงโชค', 'Lucky stockings'), blurb: () => tr('เปิดได้วันละใบ', 'Open one a day'), icon, mount };

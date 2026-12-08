@@ -1,4 +1,6 @@
-import { fortunes, levelColors } from '../data/siamsi-data.js';
+import * as TH from '../data/siamsi-data.js';
+import * as EN from '../data/siamsi-data.en.js';
+import { tr, byLang, isEn } from '../i18n.js';
 import { thaiNum, wait, escapeHtml } from '../util.js';
 import { bindShare } from '../share.js';
 
@@ -15,28 +17,29 @@ const icon = `
   <circle cx="46" cy="74" r="10" fill="none" stroke="#E6B54A" stroke-width="3"/>
 </svg>`;
 
-function slipHtml(f, no) {
+function slipHtml(f, no, levelColors) {
   return `
     <div class="slip-head">
-      <div class="slip-no">ใบที่ ${thaiNum(no)}</div>
+      <div class="slip-no">${tr('ใบที่', 'No.')} ${thaiNum(no)}</div>
       <div class="slip-level" style="background:${levelColors[f.level]};box-shadow:0 0 0 2px ${levelColors[f.level]}">${f.level}</div>
     </div>
     <p class="slip-verse">${escapeHtml(f.verse).replace('\n', '<br>')}</p>
     <dl>
-      <dt>ความรัก</dt><dd>${escapeHtml(f.love)}</dd>
-      <dt>การงาน</dt><dd>${escapeHtml(f.work)}</dd>
-      <dt>การเงิน</dt><dd>${escapeHtml(f.money)}</dd>
-      <dt>สุขภาพ</dt><dd>${escapeHtml(f.health)}</dd>
+      <dt>${tr('ความรัก', 'Love')}</dt><dd>${escapeHtml(f.love)}</dd>
+      <dt>${tr('การงาน', 'Work')}</dt><dd>${escapeHtml(f.work)}</dd>
+      <dt>${tr('การเงิน', 'Money')}</dt><dd>${escapeHtml(f.money)}</dd>
+      <dt>${tr('สุขภาพ', 'Health')}</dt><dd>${escapeHtml(f.health)}</dd>
     </dl>
     <div class="slip-lucky">
-      <span class="chip"><span class="swatch" style="background:${f.color.hex}"></span>สีมงคล ${escapeHtml(f.color.name)}</span>
-      <span class="chip">เลขมงคล ${f.number}</span>
+      <span class="chip"><span class="swatch" style="background:${f.color.hex}"></span>${tr('สีมงคล', 'Lucky colour')} ${escapeHtml(f.color.name)}</span>
+      <span class="chip">${tr('เลขมงคล', 'Lucky number')} ${f.number}</span>
     </div>
-    <p class="slip-cat">ก้าวก่ายบอกว่า: ${escapeHtml(f.cat)}</p>`;
+    <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(f.cat)}</p>`;
 }
 
 // รูปแชร์มีที่จำกัด ตัดเอาเฉพาะวลีแรกๆ (ภาษาไทยเว้นวรรคระหว่างประโยค) ไม่ให้เกินราว max ตัวอักษร
 function brief(text, max = 40) {
+  if (isEn()) return text.split(/(?<=[.!?])\s+/)[0]; // ภาษาอังกฤษเอาประโยคแรก
   const parts = text.split(' ');
   let out = parts[0];
   for (const p of parts.slice(1)) {
@@ -47,15 +50,16 @@ function brief(text, max = 40) {
 }
 
 function mount(el) {
+  const { fortunes, levelColors } = byLang(TH, EN);
   el.innerHTML = `
-    <h1>เซียมซีซานต้า</h1>
-    <p class="hint">ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือจับมือถือเขย่าแรงๆ รัวๆ สักสองสามวิ</p>
+    <h1>${tr('เซียมซีซานต้า', 'Santa Fortune Sticks')}</h1>
+    <p class="hint">${tr('ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือจับมือถือเขย่าแรงๆ รัวๆ สักสองสามวิ', 'Think of a question about the new year, then tap shake, or shake your phone hard for a couple of seconds.')}</p>
     <div class="shrine">
-      <img src="character/kaokai-santa.svg" alt="น้องก้าวก่ายถือกระบอกเซียมซี" width="280" height="336">
+      <img src="character/kaokai-santa.svg" alt="${tr('น้องก้าวก่ายถือกระบอกเซียมซี', 'Kaokai holding a cup of fortune sticks')}" width="280" height="336">
       <div class="stick" aria-hidden="true"><span></span></div>
     </div>
-    <div class="shake-meter" hidden><span class="shake-meter-label">เขย่าแรงๆ อีก!</span><span class="shake-meter-bar"><i></i></span></div>
-    <div class="actions"><button class="btn" type="button" data-shake>เขย่าเซียมซี</button></div>
+    <div class="shake-meter" hidden><span class="shake-meter-label">${tr('เขย่าแรงๆ อีก!', 'Keep shaking!')}</span><span class="shake-meter-bar"><i></i></span></div>
+    <div class="actions"><button class="btn" type="button" data-shake>${tr('เขย่าเซียมซี', 'Shake the sticks')}</button></div>
     <div class="result" aria-live="polite"></div>`;
 
   const shrine = el.querySelector('.shrine');
@@ -88,10 +92,10 @@ function mount(el) {
     await wait(1000);
 
     result.innerHTML = `
-      <article class="slip is-open">${slipHtml(f, no)}</article>
+      <article class="slip is-open">${slipHtml(f, no, levelColors)}</article>
       <div class="actions">
-        <button class="btn" type="button" data-save>บันทึกรูปไปแชร์</button>
-        <button class="btn-quiet" type="button" data-again>เขย่าอีกครั้ง</button>
+        <button class="btn" type="button" data-save></button>
+        <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
       </div>
       <p class="save-status" role="status"></p>`;
     result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -101,21 +105,21 @@ function mount(el) {
       shake();
     });
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-        heading: 'เซียมซีซานต้า',
-        title: `ใบที่ ${thaiNum(no)}`,
+        heading: tr('เซียมซีซานต้า', 'Santa Fortune Sticks'),
+        title: `${tr('ใบที่', 'No.')} ${thaiNum(no)}`,
         badge: f.level,
         verse: f.verse,
         rows: [
-          { label: 'ความรัก', text: brief(f.love) },
-          { label: 'การงาน', text: brief(f.work) },
-          { label: 'การเงิน', text: brief(f.money) },
-          { label: 'สีมงคล', text: `${f.color.name}  เลขมงคล ${f.number}` },
+          { label: tr('ความรัก', 'Love'), text: brief(f.love) },
+          { label: tr('การงาน', 'Work'), text: brief(f.work) },
+          { label: tr('การเงิน', 'Money'), text: brief(f.money) },
+          { label: tr('สีมงคล', 'Lucky'), text: `${f.color.name}  ${tr('เลขมงคล', 'number')} ${f.number}` },
         ],
-        note: `ก้าวก่ายบอกว่า: ${f.cat}`,
+        note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${isEn() ? brief(f.cat) : f.cat}`,
         compact: true,
-    }), `siamsi-kaokai-${no}.png`, `ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย ${f.verse.replace('\n', ' ')}`);
+    }), `siamsi-kaokai-${no}.png`, tr(`ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย ${f.verse.replace('\n', ' ')}`, `I got fortune stick No. ${no} (${f.level}) from Kaokai: ${f.verse.replace('\n', ' / ')}`));
 
-    btn.textContent = 'เขย่าอีกครั้ง';
+    btn.textContent = tr('เขย่าอีกครั้ง', 'Shake again');
     btn.disabled = false;
     busy = false;
   }
@@ -183,8 +187,8 @@ function mount(el) {
 
 export default {
   id: 'siamsi',
-  name: 'เซียมซี',
-  blurb: 'เขย่าหาคำทำนายปีใหม่',
+  name: () => tr('เซียมซี', 'Fortune sticks'),
+  blurb: () => tr('เขย่าหาคำทำนายปีใหม่', 'Shake for a new year fortune'),
   icon,
   mount,
 };

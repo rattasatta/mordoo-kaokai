@@ -202,7 +202,7 @@ export function cardSVG(card) {
   <text x="100" y="26.5" font-family="Chonburi, serif" font-size="${romans[n].length > 3 ? 8.5 : 11}" fill="${RED_DEEP}" text-anchor="middle">${romans[n]}</text>
   <path d="M16 278 L184 278 L176 291 L184 304 L16 304 L24 291 Z" fill="${RED}"/>
   <path d="M16 278 L184 278 L176 291 L184 304 L16 304 L24 291 Z" fill="none" stroke="${GOLD}" stroke-width="1.5"/>
-  <text x="100" y="296" font-family="Chonburi, 'Leelawadee UI', serif" font-size="${card.th.length > 12 ? 10 : 12.5}" fill="#F2D58C" text-anchor="middle">${card.th}</text>
+  <text x="100" y="296" font-family="Chonburi, 'Leelawadee UI', serif" font-size="${card.th.length > 15 ? 9 : card.th.length > 12 ? 10 : 12.5}" fill="#F2D58C" text-anchor="middle">${card.th}</text>
   ${[[18, 18], [182, 18], [18, 268], [182, 268]].map(([x, y]) => `<path d="M${x} ${y - 4} L${x + 4} ${y} L${x} ${y + 4} L${x - 4} ${y} Z" fill="${GOLD}"/>`).join('')}
 </svg>`;
 }
