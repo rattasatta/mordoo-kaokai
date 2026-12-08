@@ -158,8 +158,8 @@ html[lang=en] .plaque h1 { font-size: clamp(1.1rem, 5.4vw, var(--t-xl)); }
 /* gold bead fringe hanging off the cloth */
 .offering::after {
   content: ""; position: absolute; z-index: -1;
-  left: 8px; right: 8px; bottom: -9px; height: 10px;
-  background: radial-gradient(circle at 7px 1px, var(--gold) 0 4px, transparent 4.5px) 0 0 / 14px 10px repeat-x;
+  left: 10px; right: 10px; bottom: -9px; height: 10px;
+  background: radial-gradient(circle at 50% 1px, var(--gold) 0 4px, transparent 4.5px) 0 0 / 14px 10px round no-repeat;
 }
 /* two wooden legs and a shadow on the floor */
 .table-legs {
