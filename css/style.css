@@ -126,7 +126,7 @@ a { color: inherit; }
   margin: 4px -4px 0;
 }
 @media (min-width: 640px) {
-  .fortune-table { grid-template-columns: repeat(4, 1fr); }
+  .fortune-table { grid-template-columns: repeat(3, 1fr); }
 }
 
 .offering {
@@ -298,6 +298,116 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .reading .pos { font-size: var(--t-sm); font-weight: 500; color: rgba(43,27,18,.6); margin: 0; }
 .reading p { margin: 6px 0 0; }
 .reading .summary { border-left-color: var(--gold); background: #FBF1DA; }
+
+/* ---------- social share ---------- */
+.social { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+.social-btn {
+  font: inherit; font-size: var(--t-sm); font-weight: 500; line-height: 1;
+  display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px;
+  text-decoration: none; cursor: pointer; border: 0; color: #fff;
+}
+.social-btn.is-line { background: #06C755; }
+.social-btn.is-fb { background: #1877F2; }
+.social-btn.is-x { background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.social-btn.is-copy { background: rgba(255,252,245,.1); box-shadow: inset 0 0 0 1.5px rgba(255,252,245,.45); color: var(--snow); }
+.social-btn:hover { filter: brightness(1.1); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- lucky socks ---------- */
+.mantel {
+  position: relative;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 10px;
+  max-width: 440px; margin: 26px auto 0; padding: 0 6px;
+}
+.mantel::before { content: ""; position: absolute; left: -10px; right: -10px; top: 0; height: 2px; background: var(--gold); box-shadow: 0 152px 0 var(--gold), 0 304px 0 var(--gold); opacity: .6; }
+@media (min-width: 640px) { .mantel { grid-template-columns: repeat(6, 1fr); max-width: 600px; } .mantel::before { box-shadow: 0 152px 0 var(--gold); } }
+.sock { padding: 0; border: 0; background: none; cursor: pointer; height: 126px; transform-origin: top center; transition: transform .2s ease, opacity .3s ease; }
+.sock svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.sock:hover:not(:disabled) { transform: rotate(-6deg); }
+.sock:disabled { cursor: default; opacity: .3; }
+.sock.is-picked { opacity: 1; }
+.sock.is-shaking { animation: swing .3s ease-in-out 3; opacity: 1; }
+@keyframes swing { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+
+/* ---------- advent calendar ---------- */
+.advent {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  max-width: 440px; margin: 24px auto 0; padding: 12px;
+  background: #1F4E3D; border: 3px solid var(--gold); border-radius: 12px;
+  box-shadow: 0 18px 36px rgba(0,0,0,.4);
+  perspective: 800px;
+}
+.door {
+  position: relative; aspect-ratio: 1; border-radius: 6px; cursor: pointer;
+  font: inherit; color: var(--gold-soft);
+  background: var(--door); border: 2px solid rgba(230,181,74,.7);
+  display: grid; place-items: center;
+  transform-origin: left center; transition: transform .6s ease;
+}
+.door-num { font-family: var(--display); font-size: clamp(1rem, 5vw, 1.4rem); line-height: 1; }
+.door.is-big .door-num { color: var(--lacquer-deep); }
+.door.is-locked { opacity: .45; cursor: not-allowed; }
+.door.is-locked::after { content: ""; position: absolute; bottom: 6px; width: 10px; height: 8px; border-radius: 2px; background: currentColor; opacity: .7; box-shadow: 0 -5px 0 -2px transparent; }
+.door.is-ready { box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(230,181,74,.55); }
+.door.is-opening { transform: rotateY(-70deg); }
+.door.is-opened { background: var(--paper); color: var(--lacquer-deep); border-color: var(--gold); }
+.door.is-opened::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--lacquer); }
+.door.is-nope { animation: nope .35s ease; }
+@keyframes nope { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ---------- party colors ---------- */
+.daypick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 520px; margin: 22px auto 0; }
+.daychip {
+  font: inherit; font-size: var(--t-sm); color: var(--snow); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 16px; border-radius: 999px;
+  background: rgba(255,252,245,.06); border: 1.5px solid rgba(255,252,245,.3);
+}
+.daychip .dot { width: 12px; height: 12px; border-radius: 50%; }
+.daychip[aria-pressed="true"] { border-color: var(--gold); background: rgba(230,181,74,.18); color: var(--gold-soft); }
+.birth-calc { max-width: 520px; margin: 16px auto 0; text-align: center; }
+.birth-calc summary { cursor: pointer; color: var(--gold-soft); font-size: var(--t-sm); }
+.birth-row { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; align-items: center; margin-top: 12px; font-size: var(--t-sm); }
+.birth-row input[type=date] { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,252,245,.4); background: rgba(255,252,245,.1); color: var(--snow); color-scheme: dark; }
+.birth-row .check { display: inline-flex; gap: 6px; align-items: center; }
+.outfit-art { width: min(220px, 60%); margin: 4px auto 0; }
+.outfit-art svg { width: 100%; height: auto; display: block; }
+.slip.outfit dl { grid-template-columns: 1fr; gap: 2px; }
+.slip.outfit dd { margin-bottom: 10px; }
+.slip.outfit dd .chip { margin-right: 4px; }
+
+/* ---------- wish tree ---------- */
+.tree-wrap { position: relative; width: min(320px, 82vw); margin: 18px auto 0; }
+.tree-wrap svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 24px rgba(0,0,0,.4)); }
+.ornaments { position: absolute; inset: 0; }
+.orb {
+  position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0;
+  border-radius: 50%; border: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 12%, transparent 13%), var(--orb);
+  box-shadow: 0 3px 6px rgba(0,0,0,.4), 0 0 12px color-mix(in srgb, var(--orb) 60%, transparent);
+}
+.orb::before { content: ""; position: absolute; left: 50%; top: -5px; width: 6px; height: 5px; margin-left: -3px; background: var(--gold); border-radius: 1px; }
+.orb:hover { transform: scale(1.15); }
+.orb.is-new { animation: hang .7s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes hang { from { transform: translateY(-60px) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.orb-big { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 12%, transparent 13%), var(--orb); }
+.wish-form { max-width: 440px; margin: 22px auto 0; text-align: left; }
+.wish-form label[for] { display: block; font-weight: 500; color: var(--gold-soft); margin-bottom: 6px; }
+.wish-form textarea {
+  width: 100%; font: inherit; font-weight: 300; color: var(--ink); resize: vertical;
+  background: var(--paper); border: 2px solid var(--gold); border-radius: 10px; padding: 10px 14px;
+}
+.wish-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.ornament-pick { display: flex; gap: 10px; }
+.orb-opt { position: relative; cursor: pointer; }
+.orb-opt input { position: absolute; opacity: 0; }
+.orb-opt span:first-of-type { display: block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.orb-opt input:checked + span { border-color: var(--snow); box-shadow: 0 0 0 2px var(--gold); }
+.orb-opt input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 3px; }
+.count { font-size: var(--t-sm); color: rgba(255,252,245,.6); }
+.wish-when { font-size: var(--t-sm); color: rgba(43,27,18,.6); text-align: center; margin: 0; }
+.privacy { margin-top: 18px; font-size: var(--t-sm); opacity: .7; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -10,8 +10,12 @@
 
 import siamsi from './siamsi.js';
 import tarot from './tarot.js';
+import socks from './socks.js';
+import advent from './advent.js';
+import color from './color.js';
+import wish from './wish.js';
 
-export const features = [siamsi, tarot];
+export const features = [siamsi, tarot, socks, advent, color, wish];
 
 // ช่องว่างบนโต๊ะหมอดู ไว้บอกว่ามีของใหม่กำลังมา (ลบหรือแก้ได้ตามใจ)
-export const comingSoon = ['สีมงคลชุดปาร์ตี้', 'ถุงเท้าเสี่ยงโชค'];
+export const comingSoon = [];

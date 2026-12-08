@@ -19,7 +19,7 @@ function eyes(kind) {
   return one(-14) + one(14);
 }
 
-function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', body = true, back = '', front = '', flip = false }) {
+export function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', body = true, back = '', outfit = '', front = '', flip = false }) {
   const { fur, light, dark } = colors;
   return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
     ${back}
@@ -28,6 +28,7 @@ function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', body = 
       <path d="M46 6 C46 0 44 -2 41 -4" stroke="#5a4636" stroke-width="9" fill="none" stroke-linecap="round"/>
       <ellipse cx="0" cy="18" rx="28" ry="25" fill="${fur}"/>
       <ellipse cx="0" cy="24" rx="15" ry="17" fill="#FBF3E6"/>
+      ${outfit}
       <ellipse cx="-11" cy="41" rx="9" ry="6" fill="${light}"/><ellipse cx="11" cy="41" rx="9" ry="6" fill="${light}"/>` : ''}
     <path d="M-31 -42 Q-35 -68 -23 -74 Q-10 -66 -6 -55 Z" fill="${fur}"/>
     <path d="M-27 -47 Q-29 -63 -22 -67 Q-14 -61 -12 -54 Z" fill="#F4BCB4"/>

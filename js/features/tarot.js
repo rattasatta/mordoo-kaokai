@@ -1,6 +1,6 @@
 import { cards, positions, catSays } from '../data/tarot-data.js';
 import { shuffle, pick, wait, escapeHtml } from '../util.js';
-import { renderCard, shareCanvas } from '../share.js';
+import { bindShare } from '../share.js';
 import { cardSVG, backSVG } from '../tarot-art.js';
 
 const icon = `
@@ -89,20 +89,13 @@ function mount(el) {
       reading.querySelector('article').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       reading.querySelector('[data-again]').addEventListener('click', () => { setup(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-      reading.querySelector('[data-save]').addEventListener('click', async (e) => {
-        const b = e.currentTarget; const st = reading.querySelector('.save-status');
-        b.disabled = true; st.textContent = 'กำลังสร้างรูป';
-        const canvas = await renderCard({
-          heading: 'ไพ่ยิปซีคริสต์มาส',
-          title: 'ไพ่ 3 ใบของคุณ',
-          images: chosen.map(c => cardSVG(c)),
-          rows: chosen.map((c, i) => ({ label: positions[i].label, text: `${c.th}: ${c.theme}` })),
-          note: `ก้าวก่ายบอกว่า: ${cat}`,
-        });
-        const r = await shareCanvas(canvas, 'tarot-kaokai.png', `เปิดไพ่ยิปซีกับน้องก้าวก่าย ได้ ${chosen.map(c => c.th).join(', ')}`);
-        st.textContent = r === 'downloaded' ? 'บันทึกรูปแล้ว เอาไปแชร์ได้เลย' : r === 'shared' ? 'แชร์แล้ว' : '';
-        b.disabled = false;
-      });
+      bindShare(reading.querySelector('[data-save]'), reading.querySelector('.save-status'), () => ({
+        heading: 'ไพ่ยิปซีคริสต์มาส',
+        title: 'ไพ่ 3 ใบของคุณ',
+        images: chosen.map(c => cardSVG(c)),
+        rows: chosen.map((c, i) => ({ label: positions[i].label, text: `${c.th}: ${c.theme}` })),
+        note: `ก้าวก่ายบอกว่า: ${cat}`,
+      }), 'tarot-kaokai.png', `เปิดไพ่ยิปซีกับน้องก้าวก่าย ได้ ${chosen.map(c => c.th).join(', ')}`);
     }
   }
 

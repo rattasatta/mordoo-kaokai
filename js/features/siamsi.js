@@ -1,6 +1,6 @@
 import { fortunes, levelColors } from '../data/siamsi-data.js';
 import { thaiNum, wait, escapeHtml } from '../util.js';
-import { renderCard, shareCanvas } from '../share.js';
+import { bindShare } from '../share.js';
 
 const icon = `
 <svg viewBox="0 0 92 112">
@@ -86,10 +86,7 @@ function mount(el) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       shake();
     });
-    result.querySelector('[data-save]').addEventListener('click', async (e) => {
-      const b = e.currentTarget; const status = result.querySelector('.save-status');
-      b.disabled = true; status.textContent = 'กำลังสร้างรูป';
-      const canvas = await renderCard({
+    bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
         heading: 'เซียมซีซานต้า',
         title: `ใบที่ ${thaiNum(no)}`,
         badge: f.level,
@@ -101,11 +98,7 @@ function mount(el) {
           { label: 'สีมงคล', text: `${f.color.name}  เลขมงคล ${f.number}` },
         ],
         note: `ก้าวก่ายบอกว่า: ${f.cat}`,
-      });
-      const r = await shareCanvas(canvas, `siamsi-kaokai-${no}.png`, `ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย`);
-      status.textContent = r === 'downloaded' ? 'บันทึกรูปแล้ว เอาไปแชร์ได้เลย' : r === 'shared' ? 'แชร์แล้ว' : '';
-      b.disabled = false;
-    });
+    }), `siamsi-kaokai-${no}.png`, `ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย ${f.verse.replace('\n', ' ')}`);
 
     btn.textContent = 'เขย่าอีกครั้ง';
     btn.disabled = false;

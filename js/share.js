@@ -138,8 +138,12 @@ export async function renderCard({ heading, title, badge, verse, images = [], ro
   }
 
   if (verse) {
-    ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = `44px ${DISPLAY}`;
-    for (const line of wrap(ctx, verse, textW)) { y += 30; ctx.fillText(line, W / 2, y + 20); y += 46; }
+    const big = rows.length <= 1;
+    const vs = big ? 60 : 44;
+    ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = `${vs}px ${DISPLAY}`;
+    if (big) y += 60;
+    for (const line of wrap(ctx, verse, textW)) { y += 30; ctx.fillText(line, W / 2, y + 20); y += vs + 2; }
+    if (big) y += 50;
     y += 30;
     ctx.textAlign = 'left';
   }
@@ -185,6 +189,55 @@ export async function renderCard({ heading, title, badge, verse, images = [], ro
   ctx.fillText('เสี่ยงทายกับน้องก้าวก่ายได้ที่ สำนักน้องก้าวก่าย', W / 2, H - 60);
 
   return canvas;
+}
+
+// มือถือส่วนใหญ่แชร์ไฟล์รูปผ่านเมนูแชร์ของเครื่องได้ (LINE, IG, Facebook ฯลฯ) ส่วนคอมจะดาวน์โหลดแทน
+const canShareFiles = (() => {
+  try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; }
+})();
+
+// ลิงก์ของหน้าฟีเจอร์ปัจจุบัน (ไม่เอา query)
+const pageUrl = () => `${location.origin}${location.pathname}${location.hash}`;
+
+// แถวปุ่มแชร์ลิงก์ไปโซเชียล
+function socialRow(text) {
+  const url = pageUrl();
+  const t = encodeURIComponent(text);
+  const u = encodeURIComponent(url);
+  return `
+    <div class="social" aria-label="แชร์ลิงก์">
+      <a class="social-btn is-line" href="https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}" target="_blank" rel="noopener">LINE</a>
+      <a class="social-btn is-fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
+      <a class="social-btn is-x" href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
+      <button class="social-btn is-copy" type="button" data-copy="${url.replace(/"/g, '&quot;')}">คัดลอกลิงก์</button>
+    </div>`;
+}
+
+// ผูกปุ่มแชร์รูป: สร้างรูปแล้วแชร์/ดาวน์โหลด พร้อมแถวปุ่มแชร์ลิงก์ไปโซเชียล
+export function bindShare(button, statusEl, getArgs, filename, text) {
+  const shareText = typeof text === 'function' ? text() : text;
+  button.textContent = canShareFiles ? 'แชร์รูป' : 'บันทึกรูป';
+  const actions = button.closest('.actions') || button;
+  actions.insertAdjacentHTML('afterend', socialRow(shareText));
+  const row = actions.nextElementSibling;
+  row.querySelector('[data-copy]').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n${b.dataset.copy}`);
+      statusEl.textContent = 'คัดลอกลิงก์แล้ว วางในแชทหรือโพสต์ได้เลย';
+    } catch {
+      statusEl.textContent = `คัดลอกไม่ได้ ลองคัดลอกลิงก์นี้เอง: ${b.dataset.copy}`;
+    }
+  });
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    statusEl.textContent = 'กำลังสร้างรูป';
+    const canvas = await renderCard(getArgs());
+    const r = await shareCanvas(canvas, filename, shareText);
+    statusEl.textContent = r === 'downloaded' ? 'บันทึกรูปแล้ว เอาไปโพสต์หรือส่งในแชทได้เลย' : r === 'shared' ? 'แชร์แล้ว' : '';
+    button.disabled = false;
+  });
 }
 
 export async function shareCanvas(canvas, filename, text) {
