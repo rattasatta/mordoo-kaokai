@@ -6,11 +6,11 @@ let cleanup = null;
 
 function renderHome() {
   back.hidden = true;
-  document.title = 'สำนักน้องก้าวก่าย — เสี่ยงทายรับคริสต์มาส';
+  document.title = 'สำนักก้าวก่าย — เสี่ยงทายรับคริสต์มาส';
   app.innerHTML = `
     <section class="home">
       <div class="plaque">
-        <h1>สำนักน้องก้าวก่าย</h1>
+        <h1>สำนักก้าวก่าย</h1>
       </div>
       <p class="lede"><span>คริสต์มาสนี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตถึงปี 2570</span></p>
       <img class="mascot" src="character/kaokai-santa.svg" alt="น้องก้าวก่ายแต่งชุดซานต้า ถือกระบอกเซียมซี" width="260" height="312">
@@ -38,7 +38,7 @@ function route() {
   window.scrollTo(0, 0);
   if (!feature) { renderHome(); return; }
   back.hidden = false;
-  document.title = `${feature.name} — สำนักน้องก้าวก่าย`;
+  document.title = `${feature.name} — สำนักก้าวก่าย`;
   app.innerHTML = '';
   const el = document.createElement('section');
   el.className = `feature feature-${feature.id}`;

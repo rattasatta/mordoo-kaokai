@@ -186,7 +186,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   }
 
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,252,245,0.75)'; ctx.font = `300 32px ${BODY}`;
-  ctx.fillText('เสี่ยงทายกับน้องก้าวก่ายได้ที่ สำนักน้องก้าวก่าย', W / 2, H - 60);
+  ctx.fillText('เสี่ยงทายกับน้องก้าวก่ายได้ที่ สำนักก้าวก่าย', W / 2, H - 60);
 
   return canvas;
 }
