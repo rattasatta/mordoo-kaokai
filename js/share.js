@@ -58,7 +58,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], rows = [], note }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -123,7 +123,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], ro
 
   if (images.length) {
     const imgs = await Promise.all(images.map(svgImage));
-    const cw = 190, ch = 304, gap = 30;
+    const [cw, ch] = imageSize, gap = 30;
     const total = imgs.length * cw + (imgs.length - 1) * gap;
     let ix = (W - total) / 2;
     for (const im of imgs) {

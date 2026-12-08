@@ -333,6 +333,14 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .sock:disabled { cursor: default; opacity: .3; }
 .sock.is-picked { opacity: 1; }
 .sock.is-shaking { animation: swing .3s ease-in-out 3; opacity: 1; }
+.gift-art { width: min(170px, 46vw); margin: 4px auto 0; }
+.gift-art svg { display: block; width: 100%; height: auto; }
+.gift-art.is-new svg { animation: gift-pop .7s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes gift-pop {
+  0% { transform: translateY(-40px) scale(.3) rotate(-25deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
 @keyframes swing { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 
 /* ---------- advent calendar ---------- */

@@ -1,6 +1,7 @@
 import { gifts, sockColors } from '../data/socks-data.js';
 import { escapeHtml, todayKey, store, wait, thaiNum } from '../util.js';
 import { bindShare } from '../share.js';
+import { giftSVG } from '../gift-art.js';
 
 const PATTERNS = ['stripes', 'dots', 'star', 'zigzag'];
 
@@ -31,13 +32,14 @@ const icon = `<svg viewBox="0 0 92 112">
   </g>
 </svg>`;
 
-function resultHtml(g, sockNo) {
+function resultHtml(g, sockNo, fresh) {
   return `
     <article class="slip is-open">
       <div class="slip-head">
         <div class="slip-no">ใบที่ ${thaiNum(sockNo)}</div>
         <div class="slip-level">${escapeHtml(g.area)}</div>
       </div>
+      <div class="gift-art${fresh ? ' is-new' : ''}">${giftSVG(g.gift)}</div>
       <p class="slip-verse">ในถุงเท้ามี ${escapeHtml(g.gift)}</p>
       <p>${escapeHtml(g.text)}</p>
       <dl><dt>ทำวันนี้</dt><dd>${escapeHtml(g.tip)}</dd></dl>
@@ -68,14 +70,15 @@ function mount(el) {
   const status = el.querySelector('.sock-status');
   const socks = el.querySelectorAll('.sock');
 
-  function show(state) {
+  function show(state, fresh = false) {
     const g = gifts[state.g];
     socks.forEach((s, i) => { s.disabled = true; s.classList.toggle('is-picked', i === state.idx); });
-    result.innerHTML = resultHtml(g, state.idx + 1);
+    result.innerHTML = resultHtml(g, state.idx + 1, fresh);
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
       heading: 'ถุงเท้าเสี่ยงโชค',
       title: `ได้ ${g.gift}`,
-      badge: g.area,
+      images: [giftSVG(g.gift)],
+      imageSize: [220, 220],
       rows: [{ label: 'วันนี้', text: g.text }, { label: 'ทำวันนี้', text: g.tip }],
       note: 'ก้าวก่ายบอกว่า: เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่เหมียว',
     }), 'socks-kaokai.png', `วันนี้ถุงเท้าเสี่ยงโชคของน้องก้าวก่ายให้ ${g.gift}`);
@@ -95,7 +98,7 @@ function mount(el) {
     await wait(900);
     btn.classList.remove('is-shaking');
     status.textContent = 'วันนี้เปิดไปแล้ว พรุ่งนี้มาเปิดใบใหม่ได้';
-    show(state);
+    show(state, true);
     result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
