@@ -1,0 +1,206 @@
+// สร้างรูปผลลัพธ์ขนาด 1080x1350 (สัดส่วนโพสต์ IG/Facebook) แล้วแชร์หรือบันทึก
+// ใช้ร่วมกันได้ทุกฟีเจอร์: renderCard({ heading, title, badge, verse, rows, note })
+
+const W = 1080, H = 1350;
+const C = {
+  pine: '#0F2B23', pineDeep: '#091C17', lacquer: '#B81D2B', lacquerDeep: '#861422',
+  gold: '#E6B54A', goldSoft: '#F2D58C', paper: '#F3E2BE', ink: '#2B1B12', snow: '#FFFCF5',
+};
+const DISPLAY = '"Chonburi", "Leelawadee UI", "Thonburi", serif';
+const BODY = '"Mitr", "Leelawadee UI", "Thonburi", sans-serif';
+
+let mascotPromise;
+function mascot() {
+  mascotPromise ||= new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = 'character/kaokai-santa.svg';
+  });
+  return mascotPromise;
+}
+
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+
+function wrap(ctx, text, maxWidth) {
+  const lines = [];
+  for (const para of String(text).split('\n')) {
+    const words = segmenter ? [...segmenter.segment(para)].map(s => s.segment) : [...para];
+    let line = '';
+    for (const w of words) {
+      const test = line + w;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line.trimEnd());
+        line = w.trimStart();
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const svgImage = (svg) => new Promise((resolve) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => resolve(null);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+});
+
+export async function renderCard({ heading, title, badge, verse, images = [], rows = [], note }) {
+  await document.fonts.ready;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // background: pine night + candle glow + snow
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, C.pine); bg.addColorStop(1, C.pineDeep);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 240, 10, W / 2, 240, 600);
+  glow.addColorStop(0, 'rgba(230,181,74,0.22)'); glow.addColorStop(1, 'rgba(230,181,74,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,252,245,0.5)';
+  for (let i = 0; i < 70; i++) {
+    ctx.beginPath();
+    ctx.arc((i * 397) % W, (i * 613) % H, 2 + (i % 4), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // plaque
+  ctx.textAlign = 'center';
+  ctx.font = `64px ${DISPLAY}`;
+  const plaqueW = Math.min(ctx.measureText(heading).width + 120, W - 120);
+  const px = (W - plaqueW) / 2;
+  roundRect(ctx, px - 10, 60, plaqueW + 20, 140, 26); ctx.fillStyle = C.gold; ctx.fill();
+  roundRect(ctx, px, 70, plaqueW, 120, 20);
+  const pg = ctx.createLinearGradient(0, 70, 0, 190); pg.addColorStop(0, '#C9232F'); pg.addColorStop(1, C.lacquerDeep);
+  ctx.fillStyle = pg; ctx.fill();
+  ctx.fillStyle = C.goldSoft; ctx.fillText(heading, W / 2, 152);
+
+  // paper panel
+  const panelX = 80, panelY = 250, panelW = W - 160, panelH = 940;
+  const mascotOnTop = images.length > 0;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  roundRect(ctx, panelX, panelY, panelW, panelH, 10); ctx.fillStyle = C.paper; ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(184,29,43,0.55)';
+  ctx.fillRect(panelX + 28, panelY + 24, 4, panelH - 48);
+  ctx.fillRect(panelX + panelW - 32, panelY + 24, 4, panelH - 48);
+
+  const left = panelX + 70, textW = panelW - 140;
+  let y = panelY + 100;
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = C.lacquerDeep;
+  ctx.font = `68px ${DISPLAY}`;
+  for (const line of wrap(ctx, title, textW - (badge || mascotOnTop ? 200 : 0))) { ctx.fillText(line, left, y); y += 84; }
+
+  if (badge) {
+    const bx = panelX + panelW - 140, by = panelY + 110;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.14);
+    ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.fillStyle = C.lacquer; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = C.paper; ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.paper; ctx.textAlign = 'center'; ctx.font = `40px ${DISPLAY}`;
+    ctx.fillText(badge, 0, 14);
+    ctx.restore();
+  }
+
+  y = Math.max(y, panelY + 210);
+  ctx.fillStyle = 'rgba(43,27,18,0.18)'; ctx.fillRect(left, y - 30, textW, 3);
+
+  if (images.length) {
+    const imgs = await Promise.all(images.map(svgImage));
+    const cw = 190, ch = 304, gap = 30;
+    const total = imgs.length * cw + (imgs.length - 1) * gap;
+    let ix = (W - total) / 2;
+    for (const im of imgs) {
+      if (im) {
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+        ctx.drawImage(im, ix, y - 6, cw, ch);
+        ctx.restore();
+      }
+      ix += cw + gap;
+    }
+    y += ch + 44;
+  }
+
+  if (verse) {
+    ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = `44px ${DISPLAY}`;
+    for (const line of wrap(ctx, verse, textW)) { y += 30; ctx.fillText(line, W / 2, y + 20); y += 46; }
+    y += 30;
+    ctx.textAlign = 'left';
+  }
+
+  // note sits bottom-left beside the mascot; rows fill the space above it
+  let noteLines = [];
+  let noteTop = panelY + panelH - 40;
+  if (note) {
+    ctx.font = `400 34px ${BODY}`;
+    noteLines = wrap(ctx, note, mascotOnTop ? textW : textW - 250);
+    noteTop = panelY + panelH - 70 - (noteLines.length - 1) * 50;
+  }
+
+  const rowFont = 38, rowLine = 56;
+  for (const { label, text } of rows) {
+    ctx.font = `500 ${rowFont}px ${BODY}`;
+    const labelW = Math.max(ctx.measureText(label).width + 26, 170);
+    ctx.font = `300 ${rowFont}px ${BODY}`;
+    const lines = wrap(ctx, text, textW - labelW);
+    if (y + 20 + (lines.length - 1) * rowLine > noteTop - 70) break;
+    ctx.font = `500 ${rowFont}px ${BODY}`; ctx.fillStyle = C.lacquerDeep;
+    ctx.fillText(label, left, y + 20);
+    ctx.font = `300 ${rowFont}px ${BODY}`; ctx.fillStyle = C.ink;
+    lines.forEach((l, i) => ctx.fillText(l, left + labelW, y + 20 + i * rowLine));
+    y += lines.length * rowLine + (mascotOnTop ? 12 : 22);
+  }
+
+  if (noteLines.length) {
+    ctx.font = `400 34px ${BODY}`; ctx.fillStyle = C.ink;
+    ctx.fillStyle = 'rgba(43,27,18,0.2)'; ctx.fillRect(left, noteTop - 58, mascotOnTop ? textW : textW - 250, 3);
+    ctx.fillStyle = C.ink;
+    let ny = noteTop;
+    for (const l of noteLines) { ctx.fillText(l, left, ny); ny += 50; }
+  }
+
+  const img = await mascot();
+  if (img) {
+    if (mascotOnTop) ctx.drawImage(img, panelX + panelW - 210, panelY + 14, 160, 192);
+    else ctx.drawImage(img, panelX + panelW - 270, panelY + panelH - 310, 260, 312);
+  }
+
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,252,245,0.75)'; ctx.font = `300 32px ${BODY}`;
+  ctx.fillText('เสี่ยงทายกับน้องก้าวก่ายได้ที่ สำนักน้องก้าวก่าย', W / 2, H - 60);
+
+  return canvas;
+}
+
+export async function shareCanvas(canvas, filename, text) {
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const file = new File([blob], filename, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text });
+      return 'shared';
+    } catch (e) {
+      if (e.name === 'AbortError') return 'cancelled';
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return 'downloaded';
+}

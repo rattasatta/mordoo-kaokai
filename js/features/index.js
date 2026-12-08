@@ -1,0 +1,17 @@
+// ทะเบียนฟีเจอร์ของสำนักน้องก้าวก่าย
+// เพิ่มฟีเจอร์ใหม่: สร้างไฟล์ใน js/features/ ที่ export default { id, name, blurb, icon, mount }
+// แล้ว import และใส่ไว้ในอาร์เรย์ด้านล่าง ลำดับในอาร์เรย์ = ลำดับบนโต๊ะหมอดู
+//
+//   id     : ใช้เป็น URL (#id)
+//   name   : ชื่อที่โชว์บนโต๊ะหมอดู
+//   blurb  : คำอธิบายสั้นๆ หนึ่งบรรทัด
+//   icon   : SVG string ของ "ของบนโต๊ะหมอดู"
+//   mount(el, ctx) : วาดหน้าฟีเจอร์ลงใน el, return ฟังก์ชัน cleanup (ถ้ามี)
+
+import siamsi from './siamsi.js';
+import tarot from './tarot.js';
+
+export const features = [siamsi, tarot];
+
+// ช่องว่างบนโต๊ะหมอดู ไว้บอกว่ามีของใหม่กำลังมา (ลบหรือแก้ได้ตามใจ)
+export const comingSoon = ['สีมงคลชุดปาร์ตี้', 'ถุงเท้าเสี่ยงโชค'];
