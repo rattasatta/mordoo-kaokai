@@ -33,16 +33,11 @@ function luckyNumbers(rand, f, no, birthNum) {
   return { nums: [...set], fromSlip, fromBirth: fromBirth !== fromSlip ? fromBirth : null };
 }
 
-// บอกที่มาของเลข ใต้ใบเซียมซี
-function numbersNote(no, n, profile) {
-  const parts = [];
-  if (isPersonal()) {
-    const who = profile.name || tr('คุณ', 'your');
-    parts.push(tr(`ใบประจำวันนี้ของ${who} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name ? `${who}'s` : who} stick for today. It stays the same until tomorrow.`));
-  }
-  parts.push(tr(`เลข ${n.fromSlip} มาจากใบที่ ${thaiNum(no)}`, `${n.fromSlip} comes from stick No. ${no}.`));
-  if (n.fromBirth) parts.push(tr(`เลข ${n.fromBirth} มาจากวันเกิดรวมกับเลขใบ`, `${n.fromBirth} mixes your birthday with the stick.`));
-  return parts.join(' ');
+// มีโปรไฟล์: บอกว่าเป็นใบประจำวัน (ไม่บอกที่มาของเลขมงคล)
+function dailyNote(profile) {
+  if (!isPersonal()) return '';
+  const who = profile.name || tr('คุณ', 'your');
+  return tr(`ใบประจำวันนี้ของ${who} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name ? `${who}'s` : who} stick for today. It stays the same until tomorrow.`);
 }
 
 // เรื่องที่ตั้งจิตถาม เรื่องนั้นขึ้นก่อนและเด่นกว่า
@@ -156,7 +151,7 @@ function mount(el) {
 
     result.innerHTML = `
       <article class="slip is-open">${slipHtml(f, no, levelColors, nums, focus, texts)}</article>
-      <p class="hint personal-hint">${escapeHtml(numbersNote(no, lucky, profile))}</p>
+      ${dailyNote(profile) ? `<p class="hint personal-hint">${escapeHtml(dailyNote(profile))}</p>` : ''}
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
