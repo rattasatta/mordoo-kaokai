@@ -38,11 +38,12 @@ function slipHtml(f, no) {
 function mount(el) {
   el.innerHTML = `
     <h1>เซียมซีซานต้า</h1>
-    <p class="hint">ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือเขย่ามือถือแรงๆ ก็ได้</p>
+    <p class="hint">ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือจับมือถือเขย่าแรงๆ รัวๆ สักสองสามวิ</p>
     <div class="shrine">
       <img src="character/kaokai-santa.svg" alt="น้องก้าวก่ายถือกระบอกเซียมซี" width="280" height="336">
       <div class="stick" aria-hidden="true"><span></span></div>
     </div>
+    <div class="shake-meter" hidden><span class="shake-meter-label">เขย่าแรงๆ อีก!</span><span class="shake-meter-bar"><i></i></span></div>
     <div class="actions"><button class="btn" type="button" data-shake>เขย่าเซียมซี</button></div>
     <div class="result" aria-live="polite"></div>`;
 
@@ -50,6 +51,8 @@ function mount(el) {
   const stick = el.querySelector('.stick');
   const btn = el.querySelector('[data-shake]');
   const result = el.querySelector('.result');
+  const meter = el.querySelector('.shake-meter');
+  const meterFill = meter.querySelector('i');
   let busy = false;
   let motionAsked = false;
 
@@ -114,13 +117,51 @@ function mount(el) {
     shake();
   }
 
-  let last = 0;
+  // ต้องเขย่าแรงๆ ต่อเนื่องหลายจังหวะ ไม่ใช่แค่ขยับมือถือทีเดียว
+  const PEAK = 17;        // m/s² ความเร่ง (ไม่รวมแรงโน้มถ่วง) ที่นับเป็น 1 จังหวะเขย่า
+  const NEED = 7;         // จำนวนจังหวะที่ต้องได้
+  const WINDOW = 1600;    // ภายในกี่ ms
+  const GAP = 110;        // จังหวะต้องห่างกันอย่างน้อยกี่ ms
+  let peaks = [];
+  let grav = null;
+  let lastPeak = 0;
+  let calm = 0;
+
+  function setMeter(n) {
+    meter.hidden = false;
+    meterFill.style.transform = `scaleX(${Math.min(1, n / NEED)})`;
+    shrine.classList.toggle('is-rattling', n > 0 && !busy);
+  }
+
   function onMotion(e) {
-    const a = e.accelerationIncludingGravity;
-    if (!a) return;
-    const force = Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z);
-    const now = Date.now();
-    if (force > 38 && now - last > 2500) { last = now; shake(); }
+    if (busy) return;
+    let x, y, z;
+    const lin = e.acceleration;
+    if (lin && lin.x != null) {
+      ({ x, y, z } = lin);
+    } else {
+      const g = e.accelerationIncludingGravity;
+      if (!g || g.x == null) return;
+      // high-pass ตัดแรงโน้มถ่วงออกเอง สำหรับเครื่องที่ไม่มีค่า acceleration
+      grav = grav ? { x: grav.x * 0.8 + g.x * 0.2, y: grav.y * 0.8 + g.y * 0.2, z: grav.z * 0.8 + g.z * 0.2 } : { ...g };
+      x = g.x - grav.x; y = g.y - grav.y; z = g.z - grav.z;
+    }
+    const mag = Math.hypot(x, y, z);
+    const now = performance.now();
+    peaks = peaks.filter((t) => now - t < WINDOW);
+    if (mag > PEAK && now - lastPeak > GAP) {
+      lastPeak = now;
+      peaks.push(now);
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+    if (peaks.length >= NEED) {
+      peaks = [];
+      setMeter(0);
+      meter.hidden = true;
+      shake();
+      return;
+    }
+    if (now - calm > 80) { calm = now; setMeter(peaks.length); }
   }
 
   btn.addEventListener('click', onButton);
