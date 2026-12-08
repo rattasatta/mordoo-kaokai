@@ -134,18 +134,17 @@ function mount(el) {
     el.querySelectorAll('.focus-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === focus)));
   });
 
-  // ใบแรกของวันจำไว้ในเครื่อง (ผูกกับโปรไฟล์ถ้ามี) เขย่าครั้งต่อไปเป็นใบเขย่าซ้ำ
-  const whoKey = () => { const p = getProfile(); return p ? `${p.name}|${p.birth}` : ''; };
+  // ใบแรกของวันจำไว้ในเครื่อง วันละใบ เปลี่ยน/ลบโปรไฟล์ก็ไม่รีเซต เขย่าครั้งต่อไปเป็นใบเขย่าซ้ำ
   const today = () => {
     const st = store.get('siamsi', null);
-    return st && st.date === todayKey() && st.who === whoKey() ? st : null;
+    return st && st.date === todayKey() ? st : null;
   };
 
   function firstOfDay() {
     const rand = rngFor('siamsi');
     const no = 1 + Math.floor(rand() * fortunes.length);
     const nums = luckyNumbers(rand, fortunes[no - 1], no, birthNumber(getProfile()?.birth)).nums;
-    const st = { date: todayKey(), who: whoKey(), no, nums, repeats: 0 };
+    const st = { date: todayKey(), no, nums, repeats: 0 };
     store.set('siamsi', st);
     return { no, nums, repeats: 0 };
   }
