@@ -78,9 +78,9 @@ function mount(el) {
       heading: 'ถุงเท้าเสี่ยงโชค',
       title: `ได้ ${g.gift}`,
       images: [giftSVG(g.gift)],
-      imageSize: [220, 220],
+      imageSize: [180, 180],
       rows: [{ label: 'วันนี้', text: g.text }, { label: 'ทำวันนี้', text: g.tip }],
-      note: 'ก้าวก่ายบอกว่า: เปิดได้วันละใบนะ พรุ่งนี้มาเปิดใหม่เหมียว',
+      note: 'ก้าวก่ายบอกว่า: พรุ่งนี้มาเปิดใบใหม่นะเหมียว',
     }), 'socks-kaokai.png', `วันนี้ถุงเท้าเสี่ยงโชคของน้องก้าวก่ายให้ ${g.gift}`);
   }
 
