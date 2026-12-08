@@ -305,7 +305,7 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .reading .summary { border-left-color: var(--gold); background: #FBF1DA; }
 
 /* ---------- social share ---------- */
-.social { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+.social { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 28px 0 6px; }
 .social-btn {
   font: inherit; font-size: var(--t-sm); font-weight: 500; line-height: 1;
   display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px;
