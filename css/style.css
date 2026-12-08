@@ -499,3 +499,8 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .slip dt.is-focus, .slip dd.is-focus { background: rgba(230,181,74,.22); }
 .slip dt.is-focus { border-radius: 8px 0 0 8px; padding-left: 8px; margin-left: -8px; }
 .slip dd.is-focus { border-radius: 0 8px 8px 0; padding-right: 8px; margin-right: -8px; }
+/* first stick of the day vs repeat shakes */
+.slip-magic { display: inline-block; margin-bottom: 10px; padding: 2px 12px; border: 2px solid var(--lacquer); border-radius: 6px; color: var(--lacquer); font-size: var(--t-sm); font-weight: 500; transform: rotate(-3deg); }
+.slip-magic.is-repeat { border-color: rgba(43,27,18,.45); color: rgba(43,27,18,.7); border-style: dashed; }
+.slip-tease { margin: 0 0 10px; font-size: var(--t-sm); color: rgba(43,27,18,.75); }
+.first-link { margin: 10px 0 0; text-align: center; }

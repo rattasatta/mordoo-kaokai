@@ -60,7 +60,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '' }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -104,6 +104,21 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   ctx.fillStyle = 'rgba(184,29,43,0.55)';
   ctx.fillRect(panelX + 28, panelY + 24, 4, panelH - 48);
   ctx.fillRect(panelX + panelW - 32, panelY + 24, 4, panelH - 48);
+
+  // ตราประทับเอียงๆ คร่อมขอบบนของกระดาษ เช่น "ใบแรกของวัน" / "ความขลัง 70%"
+  if (stamp) {
+    ctx.save();
+    ctx.translate(panelX + 46, panelY + 4);
+    ctx.rotate(-0.06);
+    ctx.font = `500 32px ${BODY}`;
+    const sw = ctx.measureText(stamp).width + 40;
+    roundRect(ctx, 0, -28, sw, 52, 10);
+    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = C.lacquer; ctx.stroke();
+    ctx.fillStyle = C.lacquer; ctx.textAlign = 'left';
+    ctx.fillText(stamp, 20, 9);
+    ctx.restore();
+  }
 
   const left = panelX + 70, textW = panelW - 140;
   let y = panelY + 100;

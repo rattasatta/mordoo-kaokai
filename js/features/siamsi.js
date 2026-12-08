@@ -3,7 +3,7 @@ import * as EN from '../data/siamsi-data.en.js';
 import * as LOVE_TH from '../data/siamsi-love.js';
 import * as LOVE_EN from '../data/siamsi-love.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
-import { thaiNum, wait, escapeHtml } from '../util.js';
+import { thaiNum, wait, escapeHtml, store, todayKey } from '../util.js';
 import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 
@@ -49,8 +49,24 @@ function textsFor(f, no) {
   return { love: (status && byStatus?.[status]) || f.love, work: f.work, money: f.money, health: f.health };
 }
 
-function slipHtml(f, no, levelColors, nums, focus, texts) {
+// ใบแรกของวันแม่นสุด เขย่าซ้ำได้แต่ความขลังลดลง
+const MAGIC = [100, 70, 40];
+function magicLabel(repeats) {
+  if (!repeats) return tr('ใบแรกของวัน', 'First of the day');
+  const m = MAGIC[repeats];
+  return m ? tr(`ความขลัง ${m}%`, `Magic ${m}%`) : tr('ดูขำๆ', 'Just for fun');
+}
+function teaseFor(repeats) {
+  if (!repeats) return '';
+  if (repeats === 1) return tr('เขย่าซ้ำได้นะ แต่ใบแรกแม่นสุดเหมียว', 'Shake again if you like, but the first one counts most, meow.');
+  if (repeats === 2) return tr('เขย่าจนกว่าจะได้ใบดีเหรอเหมียว', 'Shaking till you get a good one, meow?');
+  return tr('ก้าวก่ายเวียนหัวแล้ว ใบนี้ดูขำๆ พอนะ', 'Kaokai is getting dizzy. Take this one for fun.');
+}
+
+function slipHtml(f, no, levelColors, nums, focus, texts, repeats) {
   return `
+    <div class="slip-magic${repeats ? ' is-repeat' : ''}">${magicLabel(repeats)}</div>
+    ${repeats ? `<p class="slip-tease">${escapeHtml(teaseFor(repeats))}</p>` : ''}
     <div class="slip-head">
       <div class="slip-no">${tr('ใบที่', 'No.')} ${thaiNum(no)}</div>
       <div class="slip-level" style="background:${levelColors[f.level]};box-shadow:0 0 0 2px ${levelColors[f.level]}">${f.level}</div>
@@ -96,6 +112,7 @@ function mount(el) {
       ${TOPICS.map(t => `<button type="button" class="focus-chip" data-focus="${t.key}" aria-pressed="false">${tr(t.th, t.en)}</button>`).join('')}
     </div>
     <div class="actions"><button class="btn" type="button" data-shake>${tr('เขย่าเซียมซี', 'Shake the sticks')}</button></div>
+    <p class="first-link" hidden><button type="button" class="link-btn" data-first-top>${tr('ดูใบแรกของวันนี้', "See today's first stick")}</button></p>
     <div class="result" aria-live="polite"></div>`;
 
   const shrine = el.querySelector('.shrine');
@@ -107,6 +124,7 @@ function mount(el) {
   let busy = false;
   let motionAsked = false;
   let focus = '';
+  const firstLink = el.querySelector('.first-link');
 
   // เลือกเรื่องที่ตั้งจิตได้เรื่องเดียว กดซ้ำเพื่อยกเลิก
   el.querySelector('.focus-pick').addEventListener('click', (e) => {
@@ -116,38 +134,41 @@ function mount(el) {
     el.querySelectorAll('.focus-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === focus)));
   });
 
-  async function shake() {
-    if (busy) return;
-    busy = true;
-    btn.disabled = true;
-    result.innerHTML = '';
-    stick.classList.remove('is-out');
+  // ใบแรกของวันจำไว้ในเครื่อง (ผูกกับโปรไฟล์ถ้ามี) เขย่าครั้งต่อไปเป็นใบเขย่าซ้ำ
+  const whoKey = () => { const p = getProfile(); return p ? `${p.name}|${p.birth}` : ''; };
+  const today = () => {
+    const st = store.get('siamsi', null);
+    return st && st.date === todayKey() && st.who === whoKey() ? st : null;
+  };
 
-    // มีโปรไฟล์: ใบประจำวันของคนนั้น เขย่ากี่ทีก็ได้ใบเดิม
+  function firstOfDay() {
     const rand = rngFor('siamsi');
-    const profile = getProfile();
     const no = 1 + Math.floor(rand() * fortunes.length);
+    const nums = luckyNumbers(rand, fortunes[no - 1], no, birthNumber(getProfile()?.birth)).nums;
+    const st = { date: todayKey(), who: whoKey(), no, nums, repeats: 0 };
+    store.set('siamsi', st);
+    return { no, nums, repeats: 0 };
+  }
+
+  function repeatDraw(st) {
+    st.repeats += 1;
+    store.set('siamsi', st);
+    const no = 1 + Math.floor(Math.random() * fortunes.length);
+    const nums = luckyNumbers(Math.random, fortunes[no - 1], no, birthNumber(getProfile()?.birth)).nums;
+    return { no, nums, repeats: st.repeats };
+  }
+
+  function render(draw) {
+    const { no, nums, repeats } = draw;
     const f = fortunes[no - 1];
-    const lucky = luckyNumbers(rand, f, no, birthNumber(profile?.birth));
-    const nums = lucky.nums;
     const texts = textsFor(f, no);
-
-    if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
-    shrine.classList.add('is-shaking');
-    await wait(1600);
-    shrine.classList.remove('is-shaking');
-
-    stick.querySelector('span').textContent = thaiNum(no);
-    void stick.offsetWidth;
-    stick.classList.add('is-out');
-    await wait(1000);
-
     result.innerHTML = `
-      <article class="slip is-open">${slipHtml(f, no, levelColors, nums, focus, texts)}</article>
+      <article class="slip is-open">${slipHtml(f, no, levelColors, nums, focus, texts, repeats)}</article>
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
       </div>
+      ${repeats ? `<p class="first-link"><button type="button" class="link-btn" data-first>${tr('กลับไปดูใบแรก', 'Back to my first stick')}</button></p>` : ''}
       <p class="save-status" role="status"></p>`;
     result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -155,10 +176,12 @@ function mount(el) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       shake();
     });
+    result.querySelector('[data-first]')?.addEventListener('click', showFirst);
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
         heading: forName('เซียมซีซานต้า', 'Santa Fortune Sticks'),
         title: `${tr('ใบที่', 'No.')} ${thaiNum(no)}`,
         badge: f.level,
+        stamp: magicLabel(repeats),
         verse: f.verse,
         rows: [
           // 3 เรื่อง เรื่องที่ตั้งจิตขึ้นก่อน
@@ -172,11 +195,44 @@ function mount(el) {
         note: `${isEn() ? 'Kaokai says:' : kaokaiSays()} ${isEn() ? brief(f.cat) : f.cat}`, // อังกฤษ: ชื่ออยู่บนป้ายแล้ว ประหยัดที่
         compact: true,
     }), `siamsi-kaokai-${no}.png`, tr(`ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย เลขมงคล ${nums.join(' ')}`, `I got fortune stick No. ${no} (${f.level}) from Kaokai. Lucky numbers: ${nums.join(' ')}`));
+  }
 
+  function showFirst() {
+    const st = today();
+    if (!st) return;
+    render({ no: st.no, nums: st.nums, repeats: 0 });
+  }
+
+  async function shake() {
+    if (busy) return;
+    busy = true;
+    btn.disabled = true;
+    result.innerHTML = '';
+    stick.classList.remove('is-out');
+
+    const st = today();
+    const draw = st ? repeatDraw(st) : firstOfDay();
+
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
+    shrine.classList.add('is-shaking');
+    await wait(1600);
+    shrine.classList.remove('is-shaking');
+
+    stick.querySelector('span').textContent = thaiNum(draw.no);
+    void stick.offsetWidth;
+    stick.classList.add('is-out');
+    await wait(1000);
+
+    render(draw);
+    firstLink.hidden = true;
     btn.textContent = tr('เขย่าอีกครั้ง', 'Shake again');
     btn.disabled = false;
     busy = false;
   }
+
+  // กลับมาหน้านี้อีกในวันเดียวกัน มีลิงก์ไปดูใบแรก
+  if (today()) firstLink.hidden = false;
+  firstLink.querySelector('button').addEventListener('click', () => { firstLink.hidden = true; showFirst(); });
 
   async function onButton() {
     // iOS ต้องขออนุญาตเซนเซอร์จากการกดของผู้ใช้
