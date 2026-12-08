@@ -1,8 +1,10 @@
 import * as TH from '../data/siamsi-data.js';
 import * as EN from '../data/siamsi-data.en.js';
+import * as LOVE_TH from '../data/siamsi-love.js';
+import * as LOVE_EN from '../data/siamsi-love.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
 import { thaiNum, wait, escapeHtml } from '../util.js';
-import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
+import { rngFor, birthNumber, getProfile, isPersonal, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 
 const icon = `
@@ -34,13 +36,32 @@ function luckyNumbers(rand, f, no, birthNum) {
 // บอกที่มาของเลข ใต้ใบเซียมซี
 function numbersNote(no, n, profile) {
   const parts = [];
-  if (profile) parts.push(tr(`ใบประจำวันนี้ของ${profile.name} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name}'s stick for today. It stays the same until tomorrow.`));
+  if (isPersonal()) {
+    const who = profile.name || tr('คุณ', 'your');
+    parts.push(tr(`ใบประจำวันนี้ของ${who} เขย่ากี่ทีก็ได้ใบนี้ พรุ่งนี้มาเขย่าใหม่นะ`, `This is ${profile.name ? `${who}'s` : who} stick for today. It stays the same until tomorrow.`));
+  }
   parts.push(tr(`เลข ${n.fromSlip} มาจากใบที่ ${thaiNum(no)}`, `${n.fromSlip} comes from stick No. ${no}.`));
   if (n.fromBirth) parts.push(tr(`เลข ${n.fromBirth} มาจากวันเกิดรวมกับเลขใบ`, `${n.fromBirth} mixes your birthday with the stick.`));
   return parts.join(' ');
 }
 
-function slipHtml(f, no, levelColors, nums) {
+// เรื่องที่ตั้งจิตถาม เรื่องนั้นขึ้นก่อนและเด่นกว่า
+const TOPICS = [
+  { key: 'love', th: 'ความรัก', en: 'Love' },
+  { key: 'work', th: 'การงาน', en: 'Work' },
+  { key: 'money', th: 'การเงิน', en: 'Money' },
+  { key: 'health', th: 'สุขภาพ', en: 'Health' },
+];
+const orderTopics = focus => [...TOPICS].sort((a, b) => (b.key === focus) - (a.key === focus));
+
+// คำทำนายของใบนี้ ถ้าบอกสถานะหัวใจไว้ ความรักจะพูดตรงกับสถานะนั้น
+function textsFor(f, no) {
+  const status = getProfile()?.status;
+  const byStatus = byLang(LOVE_TH, LOVE_EN).loveByStatus[no - 1];
+  return { love: (status && byStatus?.[status]) || f.love, work: f.work, money: f.money, health: f.health };
+}
+
+function slipHtml(f, no, levelColors, nums, focus, texts) {
   return `
     <div class="slip-head">
       <div class="slip-no">${tr('ใบที่', 'No.')} ${thaiNum(no)}</div>
@@ -48,10 +69,10 @@ function slipHtml(f, no, levelColors, nums) {
     </div>
     <p class="slip-verse">${escapeHtml(f.verse).replace('\n', '<br>')}</p>
     <dl>
-      <dt>${tr('ความรัก', 'Love')}</dt><dd>${escapeHtml(f.love)}</dd>
-      <dt>${tr('การงาน', 'Work')}</dt><dd>${escapeHtml(f.work)}</dd>
-      <dt>${tr('การเงิน', 'Money')}</dt><dd>${escapeHtml(f.money)}</dd>
-      <dt>${tr('สุขภาพ', 'Health')}</dt><dd>${escapeHtml(f.health)}</dd>
+      ${orderTopics(focus).map(t => {
+        const on = t.key === focus ? ' class="is-focus"' : '';
+        return `<dt${on}>${tr(t.th, t.en)}</dt><dd${on}>${escapeHtml(texts[t.key])}</dd>`;
+      }).join('')}
     </dl>
     <div class="slip-lucky">
       <span class="chip"><span class="swatch" style="background:${f.color.hex}"></span>${tr('สีมงคล', 'Lucky colour')} ${escapeHtml(f.color.name)}</span>
@@ -82,6 +103,10 @@ function mount(el) {
       <div class="stick" aria-hidden="true"><span></span></div>
     </div>
     <div class="shake-meter" hidden><span class="shake-meter-label">${tr('เขย่าแรงๆ อีก!', 'Keep shaking!')}</span><span class="shake-meter-bar"><i></i></span></div>
+    <div class="focus-pick" role="group" aria-label="${tr('ตั้งจิตเรื่อง', 'Ask about')}">
+      <span class="focus-label">${tr('ตั้งจิตเรื่อง', 'Ask about')}</span>
+      ${TOPICS.map(t => `<button type="button" class="focus-chip" data-focus="${t.key}" aria-pressed="false">${tr(t.th, t.en)}</button>`).join('')}
+    </div>
     <div class="actions"><button class="btn" type="button" data-shake>${tr('เขย่าเซียมซี', 'Shake the sticks')}</button></div>
     <div class="result" aria-live="polite"></div>`;
 
@@ -93,6 +118,15 @@ function mount(el) {
   const meterFill = meter.querySelector('i');
   let busy = false;
   let motionAsked = false;
+  let focus = '';
+
+  // เลือกเรื่องที่ตั้งจิตได้เรื่องเดียว กดซ้ำเพื่อยกเลิก
+  el.querySelector('.focus-pick').addEventListener('click', (e) => {
+    const c = e.target.closest('.focus-chip');
+    if (!c) return;
+    focus = focus === c.dataset.focus ? '' : c.dataset.focus;
+    el.querySelectorAll('.focus-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === focus)));
+  });
 
   async function shake() {
     if (busy) return;
@@ -108,6 +142,7 @@ function mount(el) {
     const f = fortunes[no - 1];
     const lucky = luckyNumbers(rand, f, no, birthNumber(profile?.birth));
     const nums = lucky.nums;
+    const texts = textsFor(f, no);
 
     if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
     shrine.classList.add('is-shaking');
@@ -120,7 +155,7 @@ function mount(el) {
     await wait(1000);
 
     result.innerHTML = `
-      <article class="slip is-open">${slipHtml(f, no, levelColors, nums)}</article>
+      <article class="slip is-open">${slipHtml(f, no, levelColors, nums, focus, texts)}</article>
       <p class="hint personal-hint">${escapeHtml(numbersNote(no, lucky, profile))}</p>
       <div class="actions">
         <button class="btn" type="button" data-save></button>
@@ -139,9 +174,9 @@ function mount(el) {
         badge: f.level,
         verse: f.verse,
         rows: [
-          { label: tr('ความรัก', 'Love'), text: brief(f.love) },
-          { label: tr('การงาน', 'Work'), text: brief(f.work) },
-          { label: tr('การเงิน', 'Money'), text: brief(f.money) },
+          // 3 เรื่อง เรื่องที่ตั้งจิตขึ้นก่อน
+          ...orderTopics(focus).filter(t => t.key !== 'health' || focus === 'health').slice(0, 3)
+            .map(t => ({ label: tr(t.th, t.en), text: brief(texts[t.key]) })),
           // อังกฤษยาวกว่า รวมสีกับเลขไว้แถวเดียวให้รูปพอ
           ...(isEn()
             ? [{ label: 'Lucky', text: `${f.color.name}, ${nums.join('  ')}` }]

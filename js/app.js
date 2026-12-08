@@ -1,6 +1,6 @@
 import { features, comingSoon } from './features/index.js';
 import { tr, lang, setLang, siteName } from './i18n.js';
-import { getProfile, setProfile, clearProfile } from './profile.js';
+import { getProfile, setProfile, clearProfile, accuracy, bornDayOf, zodiacOf, animalOf, statusLabel, weekdayOf } from './profile.js';
 import { escapeHtml, todayKey } from './util.js';
 
 const app = document.getElementById('app');
@@ -22,28 +22,63 @@ function renderChrome() {
   document.querySelector('.foot p').textContent = tr('เสี่ยงทายเพื่อความสนุก ใช้วิจารณญาณในการตัดสินใจนะเหมียว', 'Fortunes are just for fun. Use your own judgement, meow.');
 }
 
-// การ์ดโปรไฟล์บนหน้าแรก: ใส่ชื่อเล่น + วันเกิด แล้วทุกฟีเจอร์จะดูดวงเฉพาะคนนั้น
-const fmtBirth = (b) => new Date(b + 'T00:00').toLocaleDateString(tr('th-TH', 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
+// การ์ดโปรไฟล์บนหน้าแรก: ไม่บังคับสักช่อง ยิ่งกรอกเยอะ ดวงยิ่งตรงตัว
+const ACC_LABEL = () => [
+  tr('ยังสุ่มอยู่', 'Just guessing'),
+  tr('พอเดาได้', 'Getting warmer'),
+  tr('พอเดาได้', 'Getting warmer'),
+  tr('แม่นขึ้นเยอะ', 'Pretty close'),
+  tr('แม่นสุดๆ', 'Spot on'),
+];
+
+function meterHtml(score) {
+  return `
+    <div class="accuracy" role="img" aria-label="${tr('ความแม่น', 'Accuracy')} ${score}/4">
+      <span class="accuracy-name">${tr('ความแม่น', 'Accuracy')}</span>
+      <span class="accuracy-bar">${[0, 1, 2, 3].map(i => `<i class="${i < score ? 'on' : ''}"></i>`).join('')}</span>
+      <span class="accuracy-word">${ACC_LABEL()[score]}</span>
+    </div>`;
+}
+
+// สิ่งที่รู้จากวันเกิด เป็นป้ายเล็กๆ
+function factsHtml(p) {
+  const facts = [bornDayOf(p), zodiacOf(p.birth), animalOf(p.birth), statusLabel(p.status)].filter(Boolean);
+  return facts.map(f => `<span class="fact">${escapeHtml(f)}</span>`).join('');
+}
 
 function profileHtml(editing) {
   const p = getProfile();
   if (p && !editing) {
+    const score = accuracy(p);
     return `
       <div class="profile-card is-set">
-        <p class="profile-who">${tr('ดวงของ', 'Fortunes for')} <b>${escapeHtml(p.name)}</b>${p.birth ? `<span>${tr('เกิด', 'born')} ${fmtBirth(p.birth)}</span>` : ''}</p>
+        <p class="profile-who">${tr('ดวงของ', 'Fortunes for')} <b>${p.name ? escapeHtml(p.name) : tr('คุณ', 'you')}</b></p>
+        ${p.birth || p.status ? `<p class="profile-facts">${factsHtml(p)}</p>` : ''}
+        ${meterHtml(score)}
         <div class="profile-actions">
-          <button type="button" class="link-btn" data-edit>${tr('แก้ไข', 'Edit')}</button>
+          <button type="button" class="link-btn" data-edit>${score < 4 ? tr('กรอกเพิ่มให้แม่นขึ้น', 'Add more for a closer reading') : tr('แก้ไข', 'Edit')}</button>
           <button type="button" class="link-btn" data-clear>${tr('ลบข้อมูล', 'Remove')}</button>
         </div>
       </div>`;
   }
+  const radio = (v) => `<label class="status-chip"><input type="radio" name="status" value="${v}"${p?.status === v ? ' checked' : ''}><span>${statusLabel(v)}</span></label>`;
   return `
     <details class="profile-card"${editing ? ' open' : ''}>
       <summary>${tr('ให้น้องก้าวก่ายดูดวงเฉพาะคุณ', 'Let Kaokai read your own fortune')}</summary>
+      <p class="profile-pitch">${tr('ยิ่งบอกเยอะ น้องก้าวก่ายยิ่งก้าวก่ายได้แม่น ไม่บังคับสักช่อง', 'The more you tell Kaokai, the closer the reading. Every field is optional.')}</p>
       <form class="profile-form">
-        <label>${tr('ชื่อเล่น', 'Nickname')} <input name="name" maxlength="12" required autocomplete="nickname" value="${escapeHtml(p?.name || '')}"></label>
-        <label>${tr('วันเกิด (ไม่ใส่ก็ได้)', 'Birthday (optional)')} <input type="date" name="birth" min="1920-01-01" max="${todayKey()}" value="${p?.birth || ''}"></label>
-        <button class="btn" type="submit">${tr('ดูดวงของฉัน', 'Read my fortune')}</button>
+        <label>${tr('ชื่อเล่น', 'Nickname')} <small>${tr('ให้น้องก้าวก่ายเรียกชื่อ และใส่ชื่อบนรูปที่แชร์', 'Kaokai calls you by name, and it goes on your share image')}</small>
+          <input name="name" maxlength="12" autocomplete="nickname" value="${escapeHtml(p?.name || '')}"></label>
+        <label>${tr('วันเกิด', 'Birthday')} <small>${tr('ใช้ดูวันเกิด ราศี ปีนักษัตร และเลขมงคล', 'Gives your birth day, star sign, Chinese year and lucky numbers')}</small>
+          <input type="date" name="birth" min="1920-01-01" max="${todayKey()}" value="${p?.birth || ''}"></label>
+        <p class="profile-facts" aria-live="polite"></p>
+        <label class="check wed-night" hidden><input type="checkbox" name="wedNight"${p?.wedNight ? ' checked' : ''}> ${tr('เกิดหลัง 6 โมงเย็น (พุธกลางคืน)', 'Born after 6 pm (Wednesday night)')}</label>
+        <fieldset class="status-pick">
+          <legend>${tr('สถานะหัวใจ', 'Love life')} <small>${tr('คำทำนายความรักจะพูดถึงคุณตรงๆ', 'Love readings speak to where you are')}</small></legend>
+          <div class="status-row">${['single', 'talking', 'taken'].map(radio).join('')}</div>
+        </fieldset>
+        <div class="profile-meter"></div>
+        <button class="btn" type="submit">${tr('บันทึกดวงของฉัน', 'Save my profile')}</button>
         <p class="profile-note">${tr('เก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน คนเดิมเปิดวันเดียวกันจะได้คำทำนายเดิม', 'Saved on this device only, never sent anywhere. Same person, same day, same fortune.')}</p>
       </form>
     </details>`;
@@ -51,12 +86,28 @@ function profileHtml(editing) {
 
 function bindProfile(slot, editing = false) {
   slot.innerHTML = profileHtml(editing);
-  slot.querySelector('.profile-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    setProfile({ name: f.get('name'), birth: f.get('birth') });
-    bindProfile(slot);
-  });
+  const form = slot.querySelector('.profile-form');
+  if (form) {
+    const read = () => {
+      const f = new FormData(form);
+      return { name: String(f.get('name') || '').trim(), birth: f.get('birth') || '', status: f.get('status') || '', wedNight: f.get('wedNight') === 'on' };
+    };
+    // อัปเดตสิ่งที่รู้จากวันเกิดและแถบความแม่นทันทีที่กรอก
+    const live = () => {
+      const v = read();
+      form.querySelector('.wed-night').hidden = weekdayOf(v.birth) !== 3;
+      form.querySelector('.profile-facts').innerHTML = v.birth ? factsHtml({ ...v, status: '' }) : '';
+      form.querySelector('.profile-meter').innerHTML = meterHtml(accuracy(v));
+    };
+    form.addEventListener('input', live);
+    form.addEventListener('change', live);
+    live();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      setProfile(read());
+      bindProfile(slot);
+    });
+  }
   slot.querySelector('[data-edit]')?.addEventListener('click', () => { bindProfile(slot, true); slot.querySelector('input')?.focus(); });
   slot.querySelector('[data-clear]')?.addEventListener('click', () => { clearProfile(); bindProfile(slot); });
 }

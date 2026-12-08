@@ -114,12 +114,18 @@ function mount(el) {
   });
 
   // มีวันเกิดในโปรไฟล์ แต่ยังไม่เคยเลือกวัน: หาวันให้เลย และเติมช่องวันเกิดไว้
-  const birth = getProfile()?.birth;
-  if (birth) el.querySelector('input[name=bd]').value = birth;
+  const prof = getProfile();
+  const birth = prof?.birth;
+  if (birth) {
+    el.querySelector('input[name=bd]').value = birth;
+    el.querySelector('input[name=night]').checked = !!prof.wedNight;
+  }
   if (last) show(last, false);
   else if (birth) {
     const [y, m, d] = birth.split('-').map(Number);
-    show(dayKeys[new Date(y, m - 1, d).getDay()], false);
+    let key = dayKeys[new Date(y, m - 1, d).getDay()];
+    if (key === 'wed' && prof.wedNight) key = 'wedn';
+    show(key, false);
   }
 }
 
