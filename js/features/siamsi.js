@@ -35,6 +35,17 @@ function slipHtml(f, no) {
     <p class="slip-cat">ก้าวก่ายบอกว่า: ${escapeHtml(f.cat)}</p>`;
 }
 
+// รูปแชร์มีที่จำกัด ตัดเอาเฉพาะวลีแรกๆ (ภาษาไทยเว้นวรรคระหว่างประโยค) ไม่ให้เกินราว max ตัวอักษร
+function brief(text, max = 40) {
+  const parts = text.split(' ');
+  let out = parts[0];
+  for (const p of parts.slice(1)) {
+    if ((out + ' ' + p).length > max) break;
+    out += ' ' + p;
+  }
+  return out;
+}
+
 function mount(el) {
   el.innerHTML = `
     <h1>เซียมซีซานต้า</h1>
@@ -95,12 +106,13 @@ function mount(el) {
         badge: f.level,
         verse: f.verse,
         rows: [
-          { label: 'ความรัก', text: f.love },
-          { label: 'การงาน', text: f.work },
-          { label: 'การเงิน', text: f.money },
+          { label: 'ความรัก', text: brief(f.love) },
+          { label: 'การงาน', text: brief(f.work) },
+          { label: 'การเงิน', text: brief(f.money) },
           { label: 'สีมงคล', text: `${f.color.name}  เลขมงคล ${f.number}` },
         ],
         note: `ก้าวก่ายบอกว่า: ${f.cat}`,
+        compact: true,
     }), `siamsi-kaokai-${no}.png`, `ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย ${f.verse.replace('\n', ' ')}`);
 
     btn.textContent = 'เขย่าอีกครั้ง';

@@ -58,7 +58,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -157,7 +157,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     noteTop = panelY + panelH - 70 - (noteLines.length - 1) * 50;
   }
 
-  const rowFont = 38, rowLine = 56;
+  const rowFont = compact ? 34 : 38, rowLine = compact ? 49 : 56;
   for (const { label, text } of rows) {
     ctx.font = `500 ${rowFont}px ${BODY}`;
     const labelW = Math.max(ctx.measureText(label).width + 26, 170);
