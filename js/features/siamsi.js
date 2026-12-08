@@ -17,7 +17,14 @@ const icon = `
   <circle cx="46" cy="74" r="10" fill="none" stroke="#E6B54A" stroke-width="3"/>
 </svg>`;
 
-function slipHtml(f, no, levelColors) {
+// เลขมงคล 3 ตัว 3 ชุด สุ่มใหม่ทุกครั้งที่เขย่า ไม่ซ้ำกัน (เอาใจสายหวย)
+function luckyNumbers(count = 3) {
+  const set = new Set();
+  while (set.size < count) set.add(String(Math.floor(Math.random() * 1000)).padStart(3, '0'));
+  return [...set];
+}
+
+function slipHtml(f, no, levelColors, nums) {
   return `
     <div class="slip-head">
       <div class="slip-no">${tr('ใบที่', 'No.')} ${thaiNum(no)}</div>
@@ -32,7 +39,7 @@ function slipHtml(f, no, levelColors) {
     </dl>
     <div class="slip-lucky">
       <span class="chip"><span class="swatch" style="background:${f.color.hex}"></span>${tr('สีมงคล', 'Lucky colour')} ${escapeHtml(f.color.name)}</span>
-      <span class="chip">${tr('เลขมงคล', 'Lucky number')} ${f.number}</span>
+      <span class="chip chip-nums">${tr('เลขมงคล', 'Lucky numbers')} ${nums.map(n => `<b>${n}</b>`).join(' ')}</span>
     </div>
     <p class="slip-cat">${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${escapeHtml(f.cat)}</p>`;
 }
@@ -80,6 +87,7 @@ function mount(el) {
 
     const no = 1 + Math.floor(Math.random() * fortunes.length);
     const f = fortunes[no - 1];
+    const nums = luckyNumbers();
 
     if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60]);
     shrine.classList.add('is-shaking');
@@ -92,7 +100,7 @@ function mount(el) {
     await wait(1000);
 
     result.innerHTML = `
-      <article class="slip is-open">${slipHtml(f, no, levelColors)}</article>
+      <article class="slip is-open">${slipHtml(f, no, levelColors, nums)}</article>
       <div class="actions">
         <button class="btn" type="button" data-save></button>
         <button class="btn-quiet" type="button" data-again>${tr('เขย่าอีกครั้ง', 'Shake again')}</button>
@@ -113,11 +121,14 @@ function mount(el) {
           { label: tr('ความรัก', 'Love'), text: brief(f.love) },
           { label: tr('การงาน', 'Work'), text: brief(f.work) },
           { label: tr('การเงิน', 'Money'), text: brief(f.money) },
-          { label: tr('สีมงคล', 'Lucky'), text: `${f.color.name}  ${tr('เลขมงคล', 'number')} ${f.number}` },
+          // อังกฤษยาวกว่า รวมสีกับเลขไว้แถวเดียวให้รูปพอ
+          ...(isEn()
+            ? [{ label: 'Lucky', text: `${f.color.name}, ${nums.join('  ')}` }]
+            : [{ label: 'สีมงคล', text: f.color.name }, { label: 'เลขมงคล', text: nums.join('   ') }]),
         ],
         note: `${tr('ก้าวก่ายบอกว่า:', 'Kaokai says:')} ${isEn() ? brief(f.cat) : f.cat}`,
         compact: true,
-    }), `siamsi-kaokai-${no}.png`, tr(`ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย ${f.verse.replace('\n', ' ')}`, `I got fortune stick No. ${no} (${f.level}) from Kaokai: ${f.verse.replace('\n', ' / ')}`));
+    }), `siamsi-kaokai-${no}.png`, tr(`ได้เซียมซีใบที่ ${no} (${f.level}) จากน้องก้าวก่าย เลขมงคล ${nums.join(' ')}`, `I got fortune stick No. ${no} (${f.level}) from Kaokai. Lucky numbers: ${nums.join(' ')}`));
 
     btn.textContent = tr('เขย่าอีกครั้ง', 'Shake again');
     btn.disabled = false;
