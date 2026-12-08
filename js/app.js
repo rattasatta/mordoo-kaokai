@@ -35,8 +35,8 @@ function meterHtml(score) {
   return `
     <div class="accuracy" role="img" aria-label="${tr('ความแม่น', 'Accuracy')} ${score}/4">
       <span class="accuracy-name">${tr('ความแม่น', 'Accuracy')}</span>
-      <span class="accuracy-word">${ACC_LABEL()[score]}</span>
       <span class="accuracy-bar">${[0, 1, 2, 3].map(i => `<i class="${i < score ? 'on' : ''}"></i>`).join('')}</span>
+      <span class="accuracy-word">${ACC_LABEL()[score]}</span>
     </div>`;
 }
 
@@ -52,27 +52,24 @@ function profileHtml(editing) {
     const score = accuracy(p);
     return `
       <div class="profile-card is-set">
-        <p class="pc-who"><span>${tr('ดวงของ', 'Fortunes for')}</span> <b>${p.name ? escapeHtml(p.name) : tr('คุณ', 'you')}</b></p>
+        <p class="profile-who">${tr('ดวงของ', 'Fortunes for')} <b>${p.name ? escapeHtml(p.name) : tr('คุณ', 'you')}</b></p>
         ${p.birth || p.status ? `<p class="profile-facts">${factsHtml(p)}</p>` : ''}
         ${meterHtml(score)}
         <div class="profile-actions">
           <button type="button" class="link-btn" data-edit>${score < 4 ? tr('กรอกเพิ่มให้แม่นขึ้น', 'Add more for a closer reading') : tr('แก้ไข', 'Edit')}</button>
-          <button type="button" class="link-btn is-quiet" data-clear>${tr('ลบข้อมูล', 'Remove')}</button>
+          <button type="button" class="link-btn" data-clear>${tr('ลบข้อมูล', 'Remove')}</button>
         </div>
       </div>`;
   }
   const radio = (v) => `<label class="status-chip"><input type="radio" name="status" value="${v}"${p?.status === v ? ' checked' : ''}><span>${statusLabel(v)}</span></label>`;
   return `
     <details class="profile-card"${editing ? ' open' : ''}>
-      <summary>
-        <span class="pc-title">${tr('ดูดวงเฉพาะคุณ', 'Your own reading')}</span>
-        <span class="pc-sub">${tr('บอกน้องก้าวก่ายอีกนิด ดวงจะแม่นขึ้น ไม่บังคับสักช่อง', 'Tell Kaokai a little more for a closer reading. Every field is optional.')}</span>
-        <span class="pc-cta" aria-hidden="true">${tr('เริ่มเลย', 'Start')}</span>
-      </summary>
+      <summary>${tr('ให้น้องก้าวก่ายดูดวงเฉพาะคุณ', 'Let Kaokai read your own fortune')}</summary>
+      <p class="profile-pitch">${tr('ยิ่งบอกเยอะ น้องก้าวก่ายยิ่งก้าวก่ายได้แม่น ไม่บังคับสักช่อง', 'The more you tell Kaokai, the closer the reading. Every field is optional.')}</p>
       <form class="profile-form">
-        <label class="field">${tr('ชื่อเล่น', 'Nickname')} <small>${tr('น้องก้าวก่ายจะเรียกชื่อ และใส่ชื่อบนรูปที่แชร์', 'Kaokai calls you by name, and it goes on your share image')}</small>
+        <label>${tr('ชื่อเล่น', 'Nickname')} <small>${tr('ให้น้องก้าวก่ายเรียกชื่อ และใส่ชื่อบนรูปที่แชร์', 'Kaokai calls you by name, and it goes on your share image')}</small>
           <input name="name" maxlength="12" autocomplete="nickname" value="${escapeHtml(p?.name || '')}"></label>
-        <label class="field">${tr('วันเกิด', 'Birthday')} <small>${tr('ใช้ดูวันเกิด ราศี ปีนักษัตร และเลขมงคล', 'Gives your birth day, star sign, Chinese year and lucky numbers')}</small>
+        <label>${tr('วันเกิด', 'Birthday')} <small>${tr('ใช้ดูวันเกิด ราศี ปีนักษัตร และเลขมงคล', 'Gives your birth day, star sign, Chinese year and lucky numbers')}</small>
           <input type="date" name="birth" min="1920-01-01" max="${todayKey()}" value="${p?.birth || ''}"></label>
         <p class="profile-facts" aria-live="polite"></p>
         <label class="check wed-night" hidden><input type="checkbox" name="wedNight"${p?.wedNight ? ' checked' : ''}> ${tr('เกิดหลัง 6 โมงเย็น (พุธกลางคืน)', 'Born after 6 pm (Wednesday night)')}</label>
