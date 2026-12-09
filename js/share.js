@@ -307,7 +307,7 @@ const canShareFiles = (() => {
 })();
 
 // ลิงก์ของหน้าฟีเจอร์ปัจจุบัน ถ้าเป็นภาษาอังกฤษแนบ ?lang=en ให้คนเปิดได้ภาษาเดียวกัน
-const pageUrl = () => `${location.origin}${location.pathname}${lang === 'en' ? '?lang=en' : ''}${location.hash}`;
+const pageUrl = () => `${location.origin}${location.pathname}${lang === 'en' ? '?lang=en' : ''}`;
 
 // แถวปุ่มแชร์ลิงก์ไปโซเชียล
 function socialRow(text) {

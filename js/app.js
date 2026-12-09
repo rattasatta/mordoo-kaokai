@@ -129,7 +129,7 @@ function renderHome() {
       <img class="mascot" src="${theme.mascot}" alt="${theme.mascotAlt()}" width="260" height="312">
       <nav class="fortune-table" aria-label="${tr('เลือกวิธีเสี่ยงทาย', 'Choose a fortune')}">
         ${features.filter(f => !theme.hide.includes(f.id)).map(f => `
-          <a class="offering" href="#${f.id}">
+          <a class="offering" href="/${f.id}" data-nav>
             <span class="offering-icon" aria-hidden="true">${f.icon}</span>
             <span class="offering-name">${f.name()}</span>
             <span class="offering-blurb">${f.blurb()}</span>
@@ -149,24 +149,54 @@ function renderHome() {
   bindInvite(app.querySelector('.invite-slot'));
 }
 
+// ที่อยู่ของแต่ละเกมเป็น /tarot, /months ฯลฯ (เดิมเป็น #tarot) ให้ Web Analytics แยกนับรายเกมได้
+// Cloudflare Pages ส่ง index.html ให้ทุกที่อยู่ที่ไม่มีไฟล์จริง (ไม่มี 404.html) เปิดตรงหรือรีเฟรชจึงใช้ได้
+const pathId = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '');
+
+// ลิงก์เก่าแบบ #tarot ที่เคยแชร์ไว้ ย้ายไปที่อยู่ใหม่ /tarot (คง ?lang= ?theme= ไว้)
+function fromLegacyHash() {
+  const id = location.hash.slice(1);
+  if (!id || !features.some(f => f.id === id)) return false;
+  history.replaceState(null, '', `/${id}${location.search}`);
+  return true;
+}
+
+function go(path) {
+  history.pushState(null, '', `${path}${location.search}`);
+  route();
+}
+
 function route() {
   renderChrome();
   if (cleanup) { cleanup(); cleanup = null; }
-  const id = location.hash.slice(1);
+  fromLegacyHash();
+  const id = pathId();
   const feature = features.find(f => f.id === id);
   window.scrollTo(0, 0);
-  if (!feature) { renderHome(); return; }
+  if (!feature) {
+    if (id) history.replaceState(null, '', `/${location.search}`); // ที่อยู่ที่ไม่มีเกมนี้ กลับหน้าแรก
+    renderHome();
+    return;
+  }
   back.hidden = false;
   document.title = `${feature.name()} — ${siteName()}`;
   app.innerHTML = '';
   const el = document.createElement('section');
   el.className = `feature feature-${feature.id}`;
   app.append(el);
-  cleanup = feature.mount(el, { goHome: () => { location.hash = ''; } }) || null;
+  cleanup = feature.mount(el, { goHome: () => go('/') }) || null;
   app.focus({ preventScroll: true });
 }
 
-window.addEventListener('hashchange', route);
+// ลิงก์ภายในเว็บ (data-nav) เปลี่ยนหน้าโดยไม่โหลดใหม่ ส่วนกดค้าง/เปิดแท็บใหม่ยังทำงานปกติ
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-nav]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go(a.getAttribute('href'));
+});
+window.addEventListener('popstate', route);
+window.addEventListener('hashchange', () => { if (fromLegacyHash()) route(); });
 window.addEventListener('langchange', route);
 route();
 

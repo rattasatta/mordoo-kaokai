@@ -2,6 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<!-- ไฟล์ทั้งหมดอ้างจากรากเว็บ เปิดที่ /tarot แล้ว css/js ก็ยังโหลดถูก -->
+<base href="/">
 <script>
   // ที่อยู่เดิม mordoo-kaokai.pages.dev พาไปโดเมนใหม่ (ไม่แตะลิงก์พรีวิวของ Cloudflare เช่น abc123.mordoo-kaokai.pages.dev)
   if (location.hostname === 'mordoo-kaokai.pages.dev') location.replace('https://duang.kaokai.cc' + location.pathname + location.search + location.hash);
@@ -31,7 +33,7 @@
   <div class="snow" aria-hidden="true"></div>
 
   <header class="top">
-    <a class="back" href="#" hidden>กลับไปที่สำนัก</a>
+    <a class="back" href="/" data-nav hidden>กลับไปที่สำนัก</a>
   </header>
 
   <main id="app" tabindex="-1"></main>
