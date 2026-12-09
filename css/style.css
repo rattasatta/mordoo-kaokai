@@ -675,3 +675,49 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .mo-result .slip { margin-top: 28px; }
 .mo-summary .slip-level { font-size: var(--t-sm); }
 @media (prefers-reduced-motion: reduce) { .mo-card { transition: none; } }
+
+/* ── นับถอยหลังสู่ปี 2570 (หน้าแรกและหน้าดวงแรกของปี) ── */
+.cd { margin: 22px auto 0; max-width: 420px; text-align: center; }
+.cd-label { margin: 0 0 10px; color: var(--gold-soft); font-family: var(--display); font-size: var(--t-base); }
+.cd-time { display: flex; justify-content: center; gap: 8px; }
+.cd-cell {
+  min-width: 66px; padding: 10px 6px 8px; border-radius: 10px;
+  background: rgba(0, 0, 0, .28); border: 1.5px solid rgba(230, 181, 74, .55);
+  display: grid; gap: 2px;
+}
+.cd-cell b { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.cd-cell small { font-size: .78rem; color: var(--gold-soft); }
+.cd-note { margin: 10px 0 0; font-size: var(--t-sm); color: rgba(255, 252, 245, .78); }
+.cd-hny { margin: 0 0 12px; font-family: var(--display); font-size: var(--t-xl); color: var(--gold-soft); text-shadow: 0 0 18px rgba(242, 213, 140, .55); }
+.cd.is-done .btn { display: inline-block; text-decoration: none; }
+
+/* โชว์พลุตอนเที่ยงคืน: ท้องฟ้ากลางคืนทับทั้งจอ แต่ไม่บังการกด */
+.fx-party {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 110%, rgba(40, 30, 70, .9), rgba(5, 8, 24, .94) 60%);
+  opacity: 0; transition: opacity .9s;
+}
+.fx-party.is-on { opacity: 1; }
+.fx-party canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-party-text {
+  position: absolute; left: 0; right: 0; top: 60%; margin: 0; padding: 0 20px; text-align: center;
+  font-family: var(--display); font-size: clamp(2.2rem, 9vw, 4.2rem); line-height: 1.2;
+  color: var(--gold-soft); text-shadow: 0 0 24px rgba(242, 213, 140, .8), 0 4px 0 rgba(0, 0, 0, .35);
+  opacity: 0; transform: scale(.4);
+}
+.fx-party-text.is-on { animation: party-pop .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes party-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ดวงแรกของปี: ใบสีทอง */
+.first-body { text-align: center; }
+.first-mascot { display: block; margin: 18px auto 0; width: 180px; height: auto; }
+.first-slip { border: 3px solid var(--gold); box-shadow: 0 0 0 4px rgba(230, 181, 74, .25), 0 20px 40px rgba(0, 0, 0, .45); }
+.first-stamps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.first-stamps span { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: rgba(184, 29, 43, .1); color: var(--lacquer-deep); }
+.first-stamps .is-gold { background: var(--gold); color: var(--ink); font-weight: 500; }
+.first-text { margin: 14px 0 0; line-height: 1.7; }
+.first-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; border: 1.5px solid rgba(43, 27, 18, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-party-text.is-on { animation: none; opacity: 1; transform: none; }
+}

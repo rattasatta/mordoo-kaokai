@@ -12,6 +12,7 @@
 //   siamsiPair / wishHint / wishBless : ชื่อเซียมซี และข้อความต้นไม้ขอพรตามเทศกาล
 //   tribute : ชื่อชุดของแทนใน tribute-data (swaps) ไม่ใส่ = ของชุดปกติ
 import { tr } from './i18n.js';
+import { now } from './clock.js';
 
 export const THEMES = {
   christmas: {
@@ -31,7 +32,7 @@ export const THEMES = {
     siamsiPair: ['เซียมซีซานต้า', 'Santa Fortune Sticks'],
     wishHint: () => tr('เขียนคำอธิษฐานสำหรับปีใหม่ เลือกสีลูกบอล แล้วแขวนบนต้นคริสต์มาส', 'Write a wish for the new year, pick an ornament colour, and hang it on the Christmas tree.'),
     wishBless: () => tr('ก้าวก่ายแขวนให้แล้ว ซานต้าผ่านมาเห็นแน่นอน', 'Kaokai hung it up for you. Santa will definitely see it.'),
-    hide: ['months'],
+    hide: ['months', 'first'],
   },
   newyear: {
     id: 'newyear',
@@ -65,13 +66,13 @@ export const SCHEDULE = [
 const FALLBACK = 'newyear';
 
 // วันที่ตามเวลาไทยเป็น "MM-DD"
-export function bangkokMonthDay(now = new Date()) {
-  const d = new Date(now.getTime() + 7 * 3600 * 1000);
+export function bangkokMonthDay(at = now()) {
+  const d = new Date(at.getTime() + 7 * 3600 * 1000);
   return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function themeIdFor(now = new Date()) {
-  const md = bangkokMonthDay(now);
+export function themeIdFor(at = now()) {
+  const md = bangkokMonthDay(at);
   const hit = SCHEDULE.find(({ from, to }) => (from <= to ? md >= from && md <= to : md >= from || md <= to));
   return hit ? hit.theme : FALLBACK;
 }

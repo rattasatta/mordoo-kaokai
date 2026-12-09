@@ -4,6 +4,7 @@ import { getProfile, setProfile, clearProfile, accuracy, bornDayOf, zodiacOf, an
 import { escapeHtml, todayKey } from './util.js';
 import { bindInvite } from './share.js';
 import { theme, applyTheme, startEffect } from './theme.js';
+import { mountCountdown } from './countdown.js';
 
 applyTheme();
 
@@ -125,6 +126,7 @@ function renderHome() {
         <h1>${siteName()}</h1>
       </div>
       <p class="lede">${theme.lede()}</p>
+      ${theme.id === 'newyear' ? '<div class="cd-slot cd-home"></div>' : ''}
       <div class="profile-slot"></div>
       <img class="mascot" src="${theme.mascot}" alt="${theme.mascotAlt()}" width="260" height="312">
       <nav class="fortune-table" aria-label="${tr('เลือกวิธีเสี่ยงทาย', 'Choose a fortune')}">
@@ -147,6 +149,9 @@ function renderHome() {
     </section>`;
   bindProfile(app.querySelector('.profile-slot'));
   bindInvite(app.querySelector('.invite-slot'));
+  // ธีมปีใหม่: นาฬิกานับถอยหลังสู่ปี 2570 ข้ามเที่ยงคืนแล้วกลายเป็นปุ่มเปิดดวงแรกของปี
+  const cd = app.querySelector('.cd-slot');
+  if (cd) cleanup = mountCountdown(cd);
 }
 
 // ที่อยู่ของแต่ละเกมเป็น /tarot, /months ฯลฯ (เดิมเป็น #tarot) ให้ Web Analytics แยกนับรายเกมได้

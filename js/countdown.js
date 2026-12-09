@@ -1,0 +1,89 @@
+// นับถอยหลังเข้าปี 2570 ใช้ทั้งบนหน้าแรกและหน้าดวงแรกของปี
+// ถึงเที่ยงคืนตอนที่เปิดหน้าอยู่: พลุแตกเต็มจอ แล้วเปลี่ยนเป็นปุ่มเปิดดวงแรกของปี
+import { tr } from './i18n.js';
+import { store, reducedMotion } from './util.js';
+import { nowMs, NEW_YEAR } from './clock.js';
+import { playShow } from './fireworks.js';
+
+export const FIRST_KEY = 'first.2570';
+export const isNewYear = () => nowMs() >= NEW_YEAR;
+
+const pad = n => String(n).padStart(2, '0');
+
+function partsLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+}
+
+function beforeHtml(showNote) {
+  const p = partsLeft(NEW_YEAR - nowMs());
+  const cell = (v, label) => `<span class="cd-cell"><b>${v}</b><small>${label}</small></span>`;
+  return `
+    <p class="cd-label">${tr('นับถอยหลังสู่ปี 2570', 'Counting down to 2027')}</p>
+    <div class="cd-time" role="timer" aria-live="off">
+      ${p.d ? cell(p.d, tr('วัน', 'days')) : ''}${cell(pad(p.h), tr('ชั่วโมง', 'hrs'))}${cell(pad(p.m), tr('นาที', 'min'))}${cell(pad(p.s), tr('วินาที', 'sec'))}
+    </div>
+    ${showNote ? `<p class="cd-note">${tr('เที่ยงคืนตรง มาเปิดดวงแรกของปีพร้อมกันที่นี่', 'At midnight, open your first fortune of the year right here.')}</p>` : ''}`;
+}
+
+function afterHtml(link) {
+  const opened = !!store.get(FIRST_KEY, null);
+  return `
+    <p class="cd-hny">${tr('สวัสดีปีใหม่ 2570', 'Happy New Year 2027')}</p>
+    ${link ? `<a class="btn" href="/first" data-nav>${opened ? tr('ดูดวงแรกของปีของคุณ', 'See your first fortune') : tr('เปิดดวงแรกของปี', 'Open your first fortune')}</a>` : ''}
+    <p><button class="link-btn" type="button" data-replay>${tr('ดูพลุอีกครั้ง', 'Watch the fireworks again')}</button></p>`;
+}
+
+// slot: ที่วางนาฬิกา, link: มีปุ่มไปหน้าดวงแรกของปีไหม, onMidnight: เรียกตอนข้ามเที่ยงคืน
+// คืนฟังก์ชันหยุดนาฬิกา
+export function mountCountdown(slot, { link = true, note = true, onMidnight } = {}) {
+  slot.classList.add('cd');
+  const paint = () => {
+    const done = isNewYear();
+    slot.classList.toggle('is-done', done);
+    slot.innerHTML = done ? afterHtml(link) : beforeHtml(note);
+    slot.querySelector('[data-replay]')?.addEventListener('click', celebrate);
+    return done;
+  };
+  let done = paint();
+  if (done) return () => {};
+  const timer = setInterval(() => {
+    if (isNewYear()) {
+      clearInterval(timer);
+      done = paint();
+      celebrate();
+      onMidnight?.();
+      return;
+    }
+    const t = slot.querySelector('.cd-time');
+    if (t) t.outerHTML = beforeHtml(false).match(/<div class="cd-time"[\s\S]*?<\/div>/)[0];
+  }, 1000);
+  return () => clearInterval(timer);
+}
+
+// โชว์พลุเต็มจอพร้อมข้อความสวัสดีปีใหม่ (ตั้งค่าลดการเคลื่อนไหวไว้ จะเห็นแค่ข้อความ)
+let showing = null;
+export function celebrate() {
+  if (showing) return;
+  const box = document.createElement('div');
+  box.className = 'fx-party';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = `<canvas></canvas><p class="fx-party-text">${tr('สวัสดีปีใหม่ 2570', 'Happy New Year 2027')}</p>`;
+  document.body.append(box);
+  showing = box;
+  requestAnimationFrame(() => box.classList.add('is-on'));
+  const text = box.querySelector('.fx-party-text');
+  const finish = () => {
+    box.classList.remove('is-on');
+    setTimeout(() => { box.remove(); showing = null; }, 900);
+  };
+  if (reducedMotion()) {
+    text.classList.add('is-on');
+    setTimeout(finish, 3500);
+    return;
+  }
+  playShow(box.querySelector('canvas'), {
+    onFirstBurst: () => text.classList.add('is-on'),
+    onEnd: finish,
+  });
+}
