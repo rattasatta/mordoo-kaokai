@@ -2,6 +2,7 @@ import { escapeHtml, store, pick } from '../util.js';
 import { forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { tr, byLang } from '../i18n.js';
+import { theme } from '../theme.js';
 
 const icon = `<svg viewBox="0 0 92 112">
   <polygon points="46,6 50,16 60,16 52,22 55,32 46,26 37,32 40,22 32,16 42,16" fill="#E6B54A"/>
@@ -30,7 +31,7 @@ const ORNAMENTS = [
 ];
 
 const BLESSINGS_TH = [
-  'ก้าวก่ายแขวนให้แล้ว ซานต้าผ่านมาเห็นแน่นอน',
+  () => theme.wishBless(),
   'คำอธิษฐานนี้ก้าวก่ายเฝ้าให้ทุกคืนเลยเหมียว',
   'ขอให้สมหวังภายในปี 2570 ก้าวก่ายเป็นพยาน',
   'ลูกบอลนี้ส่องแสงแรงมาก แปลว่าจักรวาลได้ยินแล้ว',
@@ -39,7 +40,7 @@ const BLESSINGS_TH = [
 ];
 
 const BLESSINGS_EN = [
-  'Kaokai hung it up for you. Santa will definitely see it.',
+  () => theme.wishBless(),
   'Kaokai will guard this wish every night, meow.',
   'May it come true in 2027. Kaokai is your witness.',
   'This ornament is glowing bright. The universe heard you.',
@@ -65,13 +66,13 @@ const treeSVG = () => `<svg viewBox="0 0 300 380" aria-hidden="true">
 </svg>`;
 
 function mount(el) {
-  const BLESSINGS = byLang(BLESSINGS_TH, BLESSINGS_EN);
+  const BLESSINGS = byLang(BLESSINGS_TH, BLESSINGS_EN).map(b => (typeof b === 'function' ? b() : b)); // ข้อแรกเปลี่ยนตามเทศกาล
   const oName = o => tr(o.th, o.en);
   let wishes = store.get('wishes', []);
 
   el.innerHTML = `
     <h1>${tr('ต้นไม้ขอพร', 'Wishing Tree')}</h1>
-    <p class="hint">${tr('เขียนคำอธิษฐานสำหรับปีใหม่ เลือกสีลูกบอล แล้วแขวนบนต้นคริสต์มาส', 'Write a wish for the new year, pick an ornament colour, and hang it on the Christmas tree.')}</p>
+    <p class="hint">${theme.wishHint()}</p>
     <div class="tree-wrap">
       ${treeSVG()}
       <div class="ornaments"></div>

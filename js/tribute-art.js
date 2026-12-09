@@ -1,4 +1,4 @@
-// รูปของ 20 ชิ้นในฟีเจอร์ก้าวก่ายเสี่ยงทาย อ้างด้วย id (ใช้ร่วมกันทั้งสองภาษา)
+// รูปของ 20 ชิ้น (+ของสลับตามเทศกาล) ในฟีเจอร์ก้าวก่ายเสี่ยงทาย อ้างด้วย id (ใช้ร่วมกันทั้งสองภาษา)
 // ทุกรูปอยู่ใน viewBox 120x120 เส้นขอบสีน้ำตาลเข้มแบบการ์ตูน เหมือน gift-art.js
 
 const RED = '#C8102E', RED_D = '#8E0B20', GOLD = '#E6B54A', GOLD_D = '#C4902C', CREAM = '#FFFAF2',
@@ -170,6 +170,16 @@ const art = {
     <path d="M82 66 L90 30 M88 40 L102 30 M86 50 L74 38 M90 30 L96 16 M90 30 L82 18" stroke="${LINE}" stroke-width="9" fill="none" stroke-linecap="round"/>
     <path d="M82 66 L90 30 M88 40 L102 30 M86 50 L74 38 M90 30 L96 16 M90 30 L82 18" stroke="#B8743C" stroke-width="5" fill="none" stroke-linecap="round"/>
     <circle cx="60" cy="98" r="9" fill="${RED}"/><circle cx="57" cy="95" r="3" fill="#FF8A8A" ${N}/>`,
+
+  // ที่คาดผมดาวเด้งดึ๋ง (ของชุดปีใหม่ ใช้แทนหมวกกวางเรนเดียร์)
+  boppers: `
+    <path d="M18 92 Q60 40 102 92" stroke="${LINE}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M18 92 Q60 40 102 92" stroke="#2E4FB0" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M40 66 L32 60 L44 54 L32 48 L44 42 L32 36 L38 32" stroke="${LINE}" stroke-width="3" fill="none"/>
+    <path d="M80 66 L88 60 L76 54 L88 48 L76 42 L88 36 L82 32" stroke="${LINE}" stroke-width="3" fill="none"/>
+    <path d="M37.0,6.0 L41.2,16.2 L52.2,17.1 L43.8,24.2 L46.4,34.9 L37.0,29.2 L27.6,34.9 L30.2,24.2 L21.8,17.1 L32.8,16.2Z" fill="#F2C230"/>
+    <path d="M83.0,6.0 L87.2,16.2 L98.2,17.1 L89.8,24.2 L92.4,34.9 L83.0,29.2 L73.6,34.9 L76.2,24.2 L67.8,17.1 L78.8,16.2Z" fill="#F2C230"/>
+    <g ${N} fill="#FFF3B0"><circle cx="33" cy="18" r="2.5"/><circle cx="79" cy="18" r="2.5"/></g>`,
 
   crown: `
     <path d="M20 88 L16 38 L38 60 L60 26 L82 60 L104 38 L100 88Z" fill="#F2C230"/>

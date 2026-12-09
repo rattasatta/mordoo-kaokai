@@ -11,6 +11,7 @@ import { rngFor, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { itemSVG, itemBody } from '../tribute-art.js';
 import { kaokaiLook } from '../kaokai-look.js';
+import { theme } from '../theme.js';
 
 // โอกาสที่น้องจะหยิบของในแต่ละหมวด (ไม่หยิบเลยทั้ง 4 หมวด ≈ 2.6% = ตอนจบหลับ)
 const PICK_CHANCE = 0.6;
@@ -32,7 +33,10 @@ const icon = `<svg viewBox="0 0 92 112">
 </svg>`;
 
 function mount(el) {
-  const { cats, sleep } = byLang(TH, EN);
+  const D = byLang(TH, EN), { sleep } = D;
+  // ของบางชิ้นสลับตามเทศกาล เช่น ปีใหม่ใช้ที่คาดผมดาวแทนหมวกกวางเรนเดียร์
+  const swap = (D.swaps || {})[theme.tribute] || {};
+  const cats = D.cats.map(c => ({ ...c, items: c.items.map(it => swap[it.id] || it) }));
   // state จากเวอร์ชันก่อนหน้า (ไม่มี took) ไม่นับ
   const today = () => { const st = store.get('tribute', null); return st && st.date === todayKey() && Array.isArray(st.took) ? st : null; };
   let busy = false;

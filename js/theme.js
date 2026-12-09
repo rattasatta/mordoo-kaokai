@@ -9,6 +9,8 @@
 //   suit    : สีชุดของน้องก้าวก่ายใน kaokaiLook [สีสว่าง, สีเข้ม]
 //   mascot  : รูปน้องก้าวก่ายตัวใหญ่บนหน้าแรก หน้าเซียมซี และรูปแชร์
 //   hide    : id ของเกมที่ซ่อนจากโต๊ะหมอดูในช่วงนี้ (ยังเปิดจากลิงก์ตรงได้)
+//   siamsiPair / wishHint / wishBless : ชื่อเซียมซี และข้อความต้นไม้ขอพรตามเทศกาล
+//   tribute : ชื่อชุดของแทนใน tribute-data (swaps) ไม่ใส่ = ของชุดปกติ
 import { tr } from './i18n.js';
 
 export const THEMES = {
@@ -26,6 +28,9 @@ export const THEMES = {
     tagline: () => tr('เสี่ยงทายรับคริสต์มาส', 'Christmas fortunes'),
     lede: () => tr('<span>คริสต์มาสนี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตถึงปี 2570</span>', '<span>This Christmas, let Kaokai meddle with your fortune.</span> <span>Pick something from the fortune table and think of 2027.</span>'),
     invite: () => tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับคริสต์มาสกัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ', 'Let Kaokai the cat meddle with your Christmas fortune: fortune sticks, tarot, a lucky dip and more.'),
+    siamsiPair: ['เซียมซีซานต้า', 'Santa Fortune Sticks'],
+    wishHint: () => tr('เขียนคำอธิษฐานสำหรับปีใหม่ เลือกสีลูกบอล แล้วแขวนบนต้นคริสต์มาส', 'Write a wish for the new year, pick an ornament colour, and hang it on the Christmas tree.'),
+    wishBless: () => tr('ก้าวก่ายแขวนให้แล้ว ซานต้าผ่านมาเห็นแน่นอน', 'Kaokai hung it up for you. Santa will definitely see it.'),
     hide: ['months'],
   },
   newyear: {
@@ -42,6 +47,11 @@ export const THEMES = {
     tagline: () => tr('เสี่ยงทายรับปีใหม่ 2570', 'New Year fortunes for 2027'),
     lede: () => tr('<span>ปีใหม่นี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตรับปี 2570</span>', '<span>This New Year, let Kaokai meddle with your fortune.</span> <span>Pick something from the fortune table and welcome 2027.</span>'),
     invite: () => tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับปีใหม่ 2570 กัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ', 'Let Kaokai the cat meddle with your fortune for 2027: fortune sticks, tarot, a lucky dip and more.'),
+    siamsiPair: ['เซียมซีปีใหม่', 'New Year Fortune Sticks'],
+    wishHint: () => tr('เขียนคำอธิษฐานสำหรับปีใหม่ เลือกสีลูกบอล แล้วแขวนบนต้นไม้ขอพร', 'Write a wish for the new year, pick an ornament colour, and hang it on the wishing tree.'),
+    wishBless: () => tr('ก้าวก่ายแขวนให้แล้ว เที่ยงคืนพลุแตกเมื่อไรคำอธิษฐานลอยขึ้นฟ้าแน่นอน', 'Kaokai hung it up for you. When the midnight fireworks go off, your wish goes up with them.'),
+    // ของในก้าวก่ายเสี่ยงทายที่สลับตามธีม (id เดิม -> ของชุดปีใหม่ใน tribute-data)
+    tribute: 'newyear',
     hide: ['socks', 'advent'],
   },
 };

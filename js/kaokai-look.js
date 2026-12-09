@@ -3,7 +3,7 @@
 //
 // ส่ง id ของที่น้องได้ในแต่ละหมวด ได้หลายหมวดพร้อมกัน (หมวดไหนไม่ได้ก็ไม่ต้องส่ง)
 //   kaokaiLook()                    ท่าปกติ ใส่หมวกซานต้า
-//   kaokaiLook({ wear })            ใส่ของชิ้นนั้น (antlers, crown, scarf, shades, pakhaoma)
+//   kaokaiLook({ wear })            ใส่ของชิ้นนั้น (antlers, boppers, crown, scarf, shades, pakhaoma)
 //   kaokaiLook({ food })            ตาหยีฟิน อ้าปากงับ มีจานตรงหน้า
 //   kaokaiLook({ snack })           ถือขนมสองมือ แก้มแดง
 //   kaokaiLook({ toy })             ถือของเล่น (ถ้าได้ขนมด้วย ของเล่นวางพื้นข้างตัว)
@@ -72,6 +72,17 @@ const WEAR = {
         <path d="${d}" stroke="#B8743C" stroke-width="12" fill="none" stroke-linecap="round"/>`).join('')}`,
     // จมูกแดงแบบกวางเรนเดียร์
     face: `<circle cx="200" cy="265" r="15" fill="#E0202E" ${L}/><circle cx="195" cy="260" r="5" fill="#FF9A9A"/>`,
+  },
+  // ที่คาดผมดาวเด้งดึ๋ง: คาดบนหัว สปริงกับดาวโผล่ขึ้นไปด้านบน (อยู่หลังหูเหมือนที่คาดผมจริง)
+  boppers: {
+    hat: false,
+    back: `
+      <path d="M96 150 Q200 52 304 150" stroke="#5A3A22" stroke-width="20" fill="none" stroke-linecap="round"/>
+      <path d="M96 150 Q200 52 304 150" stroke="#2E4FB0" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M150 100 L132 88 L156 76 L132 64 L156 52 L132 40 L144 32" stroke="#5A3A22" stroke-width="6" fill="none" stroke-linejoin="round"/>
+      <path d="M250 100 L268 88 L244 76 L268 64 L244 52 L268 40 L256 32" stroke="#5A3A22" stroke-width="6" fill="none" stroke-linejoin="round"/>
+      <g transform="translate(0 10)"><path d="M144.0,-10.0 L151.9,9.1 L172.5,10.7 L156.8,24.2 L161.6,44.3 L144.0,33.5 L126.4,44.3 L131.2,24.2 L115.5,10.7 L136.1,9.1Z" fill="#F2C230" ${L}/>
+      <path d="M256.0,-10.0 L263.9,9.1 L284.5,10.7 L268.8,24.2 L273.6,44.3 L256.0,33.5 L238.4,44.3 L243.2,24.2 L227.5,10.7 L248.1,9.1Z" fill="#F2C230" ${L}/></g>`,
   },
   crown: {
     hat: false,

@@ -8,7 +8,7 @@ export const cats = [
       { id: 'kibble', name: 'Bowl of kibble', short: 'Dependable income, maybe a raise.', text: 'Your income is as dependable as a bowl filled every morning. Your main job carries you well, and a raise or a second steady income is likely.', tip: 'Ask for a raise while your work is shining.' },
       { id: 'salmon', name: 'Salmon', short: 'A big windfall swims your way.', text: 'A big windfall is swimming upstream to you: a bonus, a commission or a surprise deal. When it lands, treat yourself to one fancy meal.', tip: 'Put part of the windfall into yourself.' },
       { id: 'shrimp', name: 'Boiled shrimp', short: 'Small money from many places.', text: 'Small money comes from many places: side gigs, selling things, old stuff that finds a buyer. Add it up and it is no small amount.', tip: 'Start a side income from something you are good at.' },
-      { id: 'turkey', name: 'Christmas turkey', short: 'Parties bring money-making chances.', text: 'Parties bring opportunities. Someone you meet over dinner will bring you a money-making idea. Do not just eat, start talking.', tip: 'Say yes to a party you would usually skip.' },
+      { id: 'turkey', name: 'Party roast chicken', short: 'Parties bring money-making chances.', text: 'Parties bring opportunities. Someone you meet over dinner will bring you a money-making idea. Do not just eat, start talking.', tip: 'Say yes to a party you would usually skip.' },
     ],
   },
   {
@@ -47,4 +47,11 @@ export const sleep = {
   name: 'Fell asleep on a tray', area: 'Rest',
   text: 'Kaokai sniffed every tray and fell fast asleep. This year there is no need to chase. Good things will walk up to you when you are ready. Look after yourself and everything falls into place.',
   tip: 'Sleep enough and be kinder to yourself.',
+};
+
+// Items swapped in for a festival (theme.tribute): old id -> new item, same spot on the table
+export const swaps = {
+  newyear: {
+    antlers: { id: 'boppers', name: 'Star boppers', short: 'Bouncy luck, lots to celebrate.', text: 'Your luck bounces like stars on springs. Expect more to celebrate than usual: parties, good news and little prizes that keep popping up.', tip: 'Say yes to the party invites and enter every raffle.' },
+  },
 };

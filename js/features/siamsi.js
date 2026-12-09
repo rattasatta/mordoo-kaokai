@@ -7,6 +7,8 @@ import { thaiNum, wait, escapeHtml, store, todayKey } from '../util.js';
 import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { theme } from '../theme.js';
+import * as NY_TH from '../data/siamsi-newyear.js';
+import * as NY_EN from '../data/siamsi-newyear.en.js';
 
 const icon = `
 <svg viewBox="0 0 92 112">
@@ -99,9 +101,12 @@ function brief(text, max = 40) {
 }
 
 function mount(el) {
-  const { fortunes, levelColors } = byLang(TH, EN);
+  const { levelColors } = byLang(TH, EN);
+  // ธีมปีใหม่: ใบที่มีภาพคริสต์มาสใช้กลอนชุดปีใหม่แทน (คำทำนายด้านอื่นเหมือนเดิม)
+  const ny = theme.id === 'newyear' ? byLang(NY_TH, NY_EN).overrides : {};
+  const fortunes = byLang(TH, EN).fortunes.map((f, i) => (ny[i] ? { ...f, ...ny[i] } : f));
   el.innerHTML = `
-    <h1>${tr('เซียมซีซานต้า', 'Santa Fortune Sticks')}</h1>
+    <h1>${tr(...theme.siamsiPair)}</h1>
     <p class="hint">${tr('ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือจับมือถือเขย่าแรงๆ รัวๆ สักสองสามวิ', 'Think of a question about the new year, then tap shake, or shake your phone hard for a couple of seconds.')}</p>
     <div class="shrine">
       <img src="${theme.mascot}" alt="${tr('น้องก้าวก่ายถือกระบอกเซียมซี', 'Kaokai holding a cup of fortune sticks')}" width="280" height="336">
@@ -178,7 +183,7 @@ function mount(el) {
     });
     result.querySelector('[data-first]')?.addEventListener('click', showFirst);
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-        heading: forName('เซียมซีซานต้า', 'Santa Fortune Sticks'),
+        heading: forName(...theme.siamsiPair),
         title: `${tr('ใบที่', 'No.')} ${thaiNum(no)}`,
         badge: f.level,
         stamp: magicLabel(repeats),
