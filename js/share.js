@@ -60,7 +60,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], imageGap = 30, rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -149,7 +149,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
 
   if (images.length) {
     const imgs = await Promise.all(images.map(svgImage));
-    const [cw, ch] = imageSize, gap = 30;
+    const [cw, ch] = imageSize, gap = imageGap;
     const total = imgs.length * cw + (imgs.length - 1) * gap;
     let ix = (W - total) / 2;
     for (const im of imgs) {
@@ -223,7 +223,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   }
 
   // ย่อขนาดตัวอักษรทีละขั้นจนทุกแถวลงพอดี (ข้อความอังกฤษยาวกว่าไทย)
-  const gapAfter = mascotOnTop ? 12 : 22;
+  const gapAfter = rows.length > 6 ? 4 : mascotOnTop ? 12 : 22; // 7 แถว (ไพ่เกือกม้า) ชิดกันขึ้น
   const layout = (font, partial = false) => {
     const lineH = Math.round(font * 1.45);
     let yy = y; const out = [];

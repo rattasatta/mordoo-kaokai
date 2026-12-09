@@ -326,6 +326,9 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 /* ---------- tarot ---------- */
 .spread-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px auto 0; max-width: 480px; }
 .spread-slots.n-1 { grid-template-columns: 1fr; max-width: 150px; }
+/* เกือกม้า 7 ใบ: แถวบน 4 ใบ แถวล่าง 3 ใบ อยู่ตรงกลาง */
+.spread-slots.n-7 { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 440px; }
+.spread-slots.n-7 .slot { width: calc((100% - 30px) / 4); font-size: var(--t-xs, .78rem); text-align: center; }
 .spread-pick { margin: 14px auto 14px; }
 .reading .tarot-ans { display: inline-block; margin: 6px 0; padding: 2px 16px; border-radius: 999px; font-family: var(--display); font-size: var(--t-lg); line-height: 1.5; color: var(--snow); background: #2E7D4F; }
 .reading .tarot-ans.is-no { background: var(--lacquer-deep); }
@@ -340,6 +343,45 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .card-btn { padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 5 / 8; border-radius: 8px; transition: transform .2s ease, opacity .3s ease; }
 .card-btn:hover { transform: translateY(-6px); }
 .card-btn:disabled { opacity: .15; cursor: default; transform: none; }
+
+/* สับไพ่ / ตัดไพ่ / คลี่ไพ่เป็นพัด */
+.ritual { margin: 28px auto 22px; }
+.stack { position: relative; width: 92px; aspect-ratio: 5 / 8; margin: 0 auto; }
+.stack > div { position: absolute; inset: 0; }
+.stack > div svg { display: block; width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 6px 12px rgba(0,0,0,.35); }
+.stack > div:nth-child(1) { transform: translate(-3px, 4px) rotate(-3deg); }
+.stack > div:nth-child(2) { transform: translate(3px, 3px) rotate(2deg); }
+.stack > div:nth-child(3) { transform: translate(-1px, 2px) rotate(-1deg); }
+.stack > div:nth-child(4) { transform: translate(2px, 1px) rotate(1deg); }
+.stack.is-shuffling > div:nth-child(odd) { animation: riffle-l .45s ease-in-out 2 alternate; }
+.stack.is-shuffling > div:nth-child(even) { animation: riffle-r .45s ease-in-out 2 alternate; }
+@keyframes riffle-l { 50% { transform: translate(-46px, -6px) rotate(-10deg); } }
+@keyframes riffle-r { 50% { transform: translate(46px, -6px) rotate(10deg); } }
+.ritual-actions { margin-top: 18px; }
+.cut-piles { display: flex; justify-content: center; gap: 18px; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px; border: 0; background: none; color: rgba(255,252,245,.8); font: inherit; font-size: var(--t-sm); cursor: pointer; border-radius: 10px; transition: transform .25s ease, opacity .3s ease; }
+.pile-cards { position: relative; display: block; width: 64px; aspect-ratio: 5 / 8; }
+.pile-cards > span { position: absolute; inset: 0; }
+.pile-cards > span:nth-child(1) { transform: translate(0, 6px); }
+.pile-cards > span:nth-child(2) { transform: translate(0, 3px); }
+.pile-cards svg { display: block; width: 100%; height: 100%; border-radius: 5px; box-shadow: 0 4px 8px rgba(0,0,0,.35); }
+.pile:hover, .pile:focus-visible { transform: translateY(-6px); }
+.pile:disabled { cursor: default; opacity: .35; transform: none; }
+.pile.is-picked { opacity: 1; transform: translateY(-14px); }
+
+.fan { overflow-x: auto; overflow-y: hidden; margin: 22px calc(50% - 50vw) 0; padding: 40px 0 66px; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.fan { touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fan.is-dragging { cursor: grabbing; }
+.fan.is-dragging .card-btn { pointer-events: none; }
+.fan-track { display: flex; width: max-content; padding: 0 calc(50vw - 30px); }
+.fan .card-btn { flex: none; width: 62px; margin-left: -36px; transform-origin: 50% 140%; transform: translateY(var(--y, 0)) rotate(var(--r, 0)); transition: opacity .3s ease; }
+.fan .card-btn:first-child { margin-left: 0; }
+.fan .card-btn:hover, .fan .card-btn:focus-visible { transform: translateY(calc(var(--y) - 16px)) rotate(var(--r)); }
+.fan .card-btn:disabled { opacity: 0; transform: translateY(calc(var(--y) - 40px)) rotate(var(--r)); }
+.fan.is-done { pointer-events: none; opacity: .5; transition: opacity .4s ease; }
+.fan-tip { margin-top: 4px; }
+@media (min-width: 768px) { .fan .card-btn { width: 72px; margin-left: -46px; } }
 
 .card-back {
   width: 100%; height: 100%; border-radius: 8px;
