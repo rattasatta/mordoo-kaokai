@@ -31,7 +31,7 @@ const EYE_SLEEP = (cx) => `<path d="M${cx - 30} 222 Q${cx} 246 ${cx + 30} 222" f
 const SANTA_HAT = `
   <g transform="rotate(12 205 105)">
     <path d="M150 108 C158 40 228 18 270 48 C292 64 302 90 304 114 L288 112 C284 92 274 80 262 78 L262 108 Z" fill="url(#kl-suit)"/>
-    <rect x="140" y="94" width="132" height="28" rx="14" fill="#fffaf2"/>
+    <rect x="128" y="96" width="156" height="30" rx="15" fill="#fffaf2"/>
   </g>`;
 const SANTA_POM = `<g transform="rotate(12 205 105)"><circle class="pom" cx="304" cy="120" r="16" fill="#fffaf2"/></g>`;
 
@@ -44,7 +44,7 @@ const COLLAR = `
 
 const L = 'stroke="#5A3A22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 
-// ของที่สวมบนตัว แบ่งเป็นชั้น: back = หลังหู, front = หน้าหู/หน้า, neck = แทนปลอกคอ
+// ของที่สวมบนตัว แบ่งเป็นชั้น: back = หลังหู (เช่น เขากวาง), front = หน้าหู (หมวก มงกุฎ ผ้า), neck = แทนปลอกคอ
 const WEAR = {
   antlers: {
     hat: false,
@@ -60,7 +60,8 @@ const WEAR = {
   },
   crown: {
     hat: false,
-    back: `
+    // มงกุฎสวมบนหัว ขอบมงกุฎอยู่หน้าโคนหู
+    front: `
       <g transform="translate(200 118) rotate(-6) scale(1.2) translate(-200 -78)">
         <path d="M128 112 L120 36 L162 74 L200 14 L238 74 L280 36 L272 112Z" fill="#F2C230" ${L}/>
         <path d="M128 106 L272 106 L272 128 L128 128Z" fill="#C4902C" ${L}/>
@@ -206,12 +207,12 @@ export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '',
       <line x1="240" y1="278" x2="334" y2="264"/><line x1="240" y1="284" x2="338" y2="284"/><line x1="240" y1="290" x2="332" y2="304"/>
     </g>
     ${wear.face || ''}
-    ${hat ? SANTA_HAT : ''}
     ${wear.back || ''}
     <path d="M92 152 Q84 86 110 70 Q142 82 166 108 Z" fill="#dda669"/>
     <path d="M106 138 Q102 98 114 88 Q134 98 150 114 Z" fill="#f4bcb4"/>
     <path d="M308 152 Q316 86 290 70 Q258 82 234 108 Z" fill="#dda669"/>
     <path d="M294 138 Q298 98 286 88 Q266 98 250 114 Z" fill="#f4bcb4"/>
+    ${hat ? SANTA_HAT : ''}
     ${hat ? SANTA_POM : ''}
     ${wear.front || ''}
   </g>

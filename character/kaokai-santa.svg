@@ -135,17 +135,17 @@
       <line x1="240" y1="290" x2="332" y2="304"/>
     </g>
 
-    <!-- small santa hat perched between the ears -->
-    <g transform="rotate(12 205 105)">
-      <path d="M150 108 C158 40 228 18 270 48 C292 64 302 90 304 114 L288 112 C284 92 274 80 262 78 L262 108 Z" fill="url(#suit)"/>
-      <rect x="140" y="94" width="132" height="28" rx="14" fill="#fffaf2"/>
-    </g>
-
     <!-- small rounded ears poking out -->
     <path d="M92 152 Q84 86 110 70 Q142 82 166 108 Z" fill="#dda669"/>
     <path d="M106 138 Q102 98 114 88 Q134 98 150 114 Z" fill="#f4bcb4"/>
     <path d="M308 152 Q316 86 290 70 Q258 82 234 108 Z" fill="#dda669"/>
     <path d="M294 138 Q298 98 286 88 Q266 98 250 114 Z" fill="#f4bcb4"/>
+
+    <!-- santa hat sits on the head, its fur band in front of the ear bases -->
+    <g transform="rotate(12 205 105)">
+      <path d="M150 108 C158 40 228 18 270 48 C292 64 302 90 304 114 L288 112 C284 92 274 80 262 78 L262 108 Z" fill="url(#suit)"/>
+      <rect x="128" y="96" width="156" height="30" rx="15" fill="#fffaf2"/>
+    </g>
 
     <!-- pompom flops in front of the right ear -->
     <g transform="rotate(12 205 105)">
