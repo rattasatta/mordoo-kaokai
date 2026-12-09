@@ -649,3 +649,29 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .wk-avoid .wk-sw { width: 15px; height: 15px; }
 .wk-n { display: block; margin-top: 2px; line-height: 1.25; overflow-wrap: anywhere; }
 .wk-note { margin-top: 10px; }
+
+/* ---------- ดวง 12 เดือน ---------- */
+.mo-tip { font-size: var(--t-sm); color: var(--gold-soft); }
+.mo-grid { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 600px) { .mo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mo-card {
+  position: relative; color: var(--ink); background: var(--paper);
+  border-radius: 12px; padding: 12px 12px 12px 18px; text-align: left;
+  box-shadow: 0 10px 22px rgba(0,0,0,.3);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s;
+  transform-origin: top center;
+}
+.mo-card::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 5px; border-radius: 0 4px 4px 0; background: var(--c); }
+.mo-card.is-hidden { opacity: 0; transform: rotateX(-80deg) translateY(-10px); }
+.mo-card.lv-great { box-shadow: 0 0 0 2px var(--gold), 0 10px 22px rgba(0,0,0,.3); }
+.mo-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 6px; }
+.mo-name { font-family: var(--display); font-size: var(--t-base); color: var(--lacquer-deep); line-height: 1.3; }
+.mo-stars { font-size: .72rem; color: #C98A12; white-space: nowrap; flex: none; }
+.mo-stars i { font-style: normal; color: rgba(43,27,18,.2); }
+.mo-area { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: rgba(43,27,18,.7); margin-top: 2px; }
+.mo-area i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.mo-tag { display: block; font-weight: 500; margin-top: 6px; line-height: 1.35; }
+.mo-card p { margin: 4px 0 0; font-size: .82rem; line-height: 1.55; }
+.mo-result .slip { margin-top: 28px; }
+.mo-summary .slip-level { font-size: var(--t-sm); }
+@media (prefers-reduced-motion: reduce) { .mo-card { transition: none; } }

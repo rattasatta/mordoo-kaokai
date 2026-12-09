@@ -61,7 +61,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], imageGap = 30, rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], imageGap = 30, rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null, months = null }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -97,7 +97,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
 
   // paper panel
   const panelX = 80, panelY = 250, panelW = W - 160, panelH = 940;
-  const mascotOnTop = images.length > 0 || !!table;
+  const mascotOnTop = images.length > 0 || !!table || !!months;
   // ฟีเจอร์ที่รูปหลักเป็นน้องก้าวก่ายอยู่แล้ว ส่ง mascot: false ไม่ต้องวาดซ้ำ
   const reserve = mascotOnTop && showMascot;
   ctx.save();
@@ -201,6 +201,36 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     }
     ctx.textAlign = 'left';
     y += 30;
+  }
+
+  // ดวง 12 เดือน: ตาราง 3 คอลัมน์ 4 แถว ช่องละเดือน มีชื่อเดือน ดาว และคำสั้นๆ
+  if (months) {
+    y += 10;
+    ctx.font = `400 34px ${BODY}`;
+    const nLines = note ? wrap(ctx, note, textW).length : 0;
+    const bottom = panelY + panelH - 70 - Math.max(0, nLines - 1) * 50 - 80;
+    const cols = 3, gap = 14, cw = (textW - gap * (cols - 1)) / cols;
+    const rowsN = Math.ceil(months.length / cols);
+    const ch = Math.min(170, Math.floor((bottom - y - gap * (rowsN - 1)) / rowsN));
+    months.forEach((mo, k) => {
+      const cx = left + (k % cols) * (cw + gap), cy = y + Math.floor(k / cols) * (ch + gap);
+      roundRect(ctx, cx, cy, cw, ch, 14); ctx.fillStyle = 'rgba(255,252,245,0.6)'; ctx.fill();
+      ctx.fillStyle = mo.color; ctx.fillRect(cx, cy + 12, 6, ch - 24);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.lacquerDeep; ctx.font = `500 30px ${BODY}`;
+      ctx.fillText(mo.name, cx + 20, cy + 40);
+      ctx.textAlign = 'right'; ctx.font = `24px ${BODY}`;
+      ctx.fillStyle = 'rgba(43,27,18,0.2)'; ctx.fillText('★'.repeat(5 - mo.stars), cx + cw - 14, cy + 38);
+      const off = ctx.measureText('★'.repeat(5 - mo.stars)).width;
+      ctx.fillStyle = '#C98A12'; ctx.fillText('★'.repeat(mo.stars), cx + cw - 14 - off, cy + 38);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
+      // คำสั้นใต้ชื่อเดือน: ยาวเกินก็ขึ้นบรรทัดสอง และย่อตัวอักษรจนลงในช่อง
+      const tagTop = cy + 84, fits = (n, f) => tagTop + Math.round(f * 1.2) * (n - 1) + 10 <= cy + ch;
+      let fs = 28; ctx.font = `400 ${fs}px ${BODY}`;
+      let lines = wrap(ctx, mo.tag, cw - 34);
+      while ((lines.length > 2 || !fits(lines.length, fs) || lines.some(l => ctx.measureText(l).width > cw - 34)) && fs > 18) { ctx.font = `400 ${--fs}px ${BODY}`; lines = wrap(ctx, mo.tag, cw - 34); }
+      lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, cx + 20, tagTop + Math.round(fs * 1.2) * i));
+    });
+    y += rowsN * (ch + gap) + 20;
   }
 
   if (verse) {

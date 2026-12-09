@@ -100,6 +100,9 @@ function mulberry32(a) {
   };
 }
 
+// สุ่มแบบมีเมล็ดจากข้อความใดๆ (ใช้กับดวงที่ไม่เปลี่ยนรายวัน เช่น ดวง 12 เดือน)
+export const seededRng = (key) => mulberry32(hash(String(key)));
+
 // คืนฟังก์ชันสุ่ม 0..1 ต้องมีชื่อหรือวันเกิดถึงจะผูกกับคนได้ ไม่มีก็สุ่มปกติ
 export function rngFor(feature) {
   const p = getProfile();

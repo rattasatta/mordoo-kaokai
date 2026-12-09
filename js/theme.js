@@ -26,7 +26,7 @@ export const THEMES = {
     tagline: () => tr('เสี่ยงทายรับคริสต์มาส', 'Christmas fortunes'),
     lede: () => tr('<span>คริสต์มาสนี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตถึงปี 2570</span>', '<span>This Christmas, let Kaokai meddle with your fortune.</span> <span>Pick something from the fortune table and think of 2027.</span>'),
     invite: () => tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับคริสต์มาสกัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ', 'Let Kaokai the cat meddle with your Christmas fortune: fortune sticks, tarot, a lucky dip and more.'),
-    hide: [],
+    hide: ['months'],
   },
   newyear: {
     id: 'newyear',

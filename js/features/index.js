@@ -16,8 +16,9 @@ import color from './color.js';
 import wish from './wish.js';
 import tribute from './tribute.js';
 import dip from './dip.js';
+import months from './months.js';
 
-export const features = [siamsi, tribute, dip, tarot, socks, advent, color, wish];
+export const features = [siamsi, months, tribute, dip, tarot, socks, advent, color, wish];
 
 // ช่องว่างบนโต๊ะหมอดู ไว้บอกว่ามีของใหม่กำลังมา (ลบหรือแก้ได้ตามใจ)
 export const comingSoon = [];
