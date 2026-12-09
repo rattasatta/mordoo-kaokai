@@ -124,7 +124,7 @@ function mount(el) {
     <div class="status-row wp-filter" role="radiogroup" aria-label="${tr('เรื่องที่อยากเสริม', 'What to boost')}">${areas.map(a => `<label class="status-chip"><input type="radio" name="area" value="${a.id}"${a.id === st.area ? ' checked' : ''}><span>${tr(a.th, a.en)}</span></label>`).join('')}</div>
     <div class="wp-grid"></div>
     <p class="hint wp-how">${tr('ตั้งเป็นหน้าจอ: เปิดรูปในแอปรูปภาพ แล้วเลือก "ใช้เป็นภาพพื้นหลัง" (iPhone) หรือ "ตั้งเป็นวอลเปเปอร์" (Android)', 'To set it: open the image in your Photos app and choose "Use as Wallpaper" (iPhone) or "Set as wallpaper" (Android).')}</p>
-    <p class="hint">${tr('ความหมายและเลขมงคลไว้มูกันสนุก ๆ ไม่ใช่เลขเด็ด', 'Meanings and numbers are folk fun, not tips for winning anything.')}</p>
+    <p class="hint wp-note">${tr('ความหมายและเลขมงคลไว้มูกันสนุก ๆ ไม่ใช่เลขเด็ด', 'Meanings and numbers are folk fun, not tips for winning anything.')}</p>
     <dialog class="wp-sheet" aria-labelledby="wp-name">
       <button class="wp-close" type="button" data-close aria-label="${tr('ปิด', 'Close')}">&times;</button>
       <div class="wp-sheet-body">
