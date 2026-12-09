@@ -60,7 +60,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '' }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '', mascot: showMascot = true }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -97,6 +97,8 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   // paper panel
   const panelX = 80, panelY = 250, panelW = W - 160, panelH = 940;
   const mascotOnTop = images.length > 0;
+  // ฟีเจอร์ที่รูปหลักเป็นน้องก้าวก่ายอยู่แล้ว ส่ง mascot: false ไม่ต้องวาดซ้ำ
+  const reserve = mascotOnTop && showMascot;
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
   roundRect(ctx, panelX, panelY, panelW, panelH, 10); ctx.fillStyle = C.paper; ctx.fill();
@@ -126,7 +128,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   ctx.textAlign = 'left';
   ctx.fillStyle = C.lacquerDeep;
   ctx.font = `68px ${DISPLAY}`;
-  for (const line of wrap(ctx, title, textW - (badge || mascotOnTop ? 200 : 0))) { ctx.fillText(line, left, y); y += 84; }
+  for (const line of wrap(ctx, title, textW - (badge || reserve ? 200 : 0))) { ctx.fillText(line, left, y); y += 84; }
 
   if (badge) {
     const bx = panelX + panelW - 140, by = panelY + 110;
@@ -217,7 +219,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     for (const l of noteLines) { ctx.fillText(l, left, ny); ny += 50; }
   }
 
-  const img = await mascot();
+  const img = showMascot ? await mascot() : null;
   if (img) {
     if (mascotOnTop) ctx.drawImage(img, panelX + panelW - 210, panelY + 14, 160, 192);
     else ctx.drawImage(img, panelX + panelW - 270, panelY + panelH - 310, 260, 312);

@@ -14,8 +14,9 @@ import socks from './socks.js';
 import advent from './advent.js';
 import color from './color.js';
 import wish from './wish.js';
+import tribute from './tribute.js';
 
-export const features = [siamsi, tarot, socks, advent, color, wish];
+export const features = [siamsi, tribute, tarot, socks, advent, color, wish];
 
 // ช่องว่างบนโต๊ะหมอดู ไว้บอกว่ามีของใหม่กำลังมา (ลบหรือแก้ได้ตามใจ)
 export const comingSoon = [];
