@@ -163,4 +163,4 @@ function mount(el) {
   if (prev) showDone(prev.digits, 0);
 }
 
-export default { id: 'dip', name: () => tr('ล้วงขนมเสี่ยงทาย', 'Lucky dip'), blurb: () => tr('ล้วงได้เลข 3 ตัว', 'Three lucky digits'), icon, mount };
+export default { id: 'dip', name: () => tr('ล้วงขนมเสี่ยงทาย', 'Lucky dip'), blurb: () => tr('ล้วงขนม 3 ชิ้น ทายดวง', 'Three snacks, three fortunes'), icon, mount };
