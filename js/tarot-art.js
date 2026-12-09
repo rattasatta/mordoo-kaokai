@@ -305,6 +305,13 @@ const row = (n, x0, x1, y, fn) => Array.from({ length: n }, (_, i) => fn(+(x0 + 
 const flying = n => Array.from({ length: n }, (_, i) => `<path d="M${30 + i * 9} ${(130 + i * 6)} l-16 10" stroke="#fff" stroke-width="1.5" opacity="0.6"/>`).join('');
 
 const W = pip.wands, Cu = pip.cups, Sw = pip.swords, Pe = pip.pentacles;
+// ไม้เท้ากลับด้าน ให้ขอไม้เท้าหันเข้าหากลาง
+const Wm = (x, y, k = 1, r = 0) => `<g transform="translate(${x} ${y}) scale(-1 1) translate(${-x} ${-y})">${W(x, y, k, -r)}</g>`;
+// มัดไม้เท้าลูกกวาด 10 แท่ง ผูกโบว์ (วาดเป็นมัดเดียว ไม่ใช่แท่งซ้อนกันมั่วๆ)
+const caneBundle = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">
+  ${Array.from({ length: 10 }, (_, i) => { const cx = -20.25 + i * 4.5; return `<path d="M${cx} 32 L${cx} -26" stroke="#FFFFFF" stroke-width="4.2"/><path d="M${cx} 32 L${cx} -26" stroke="#D62839" stroke-width="4.2" stroke-dasharray="3 3" stroke-dashoffset="${i % 2 ? 1.5 : 0}"/>`; }).join('')}
+  ${Array.from({ length: 10 }, (_, i) => { const cx = -20.25 + i * 4.5; return `<path d="M${cx} -26 Q${cx} -34 ${cx + 4} -34 Q${cx + 8} -34 ${cx + 8} -29" stroke="${i % 2 ? '#D62839' : '#FFFFFF'}" stroke-width="3" fill="none" stroke-linecap="round"/>`; }).join('')}
+  <rect x="-24" y="2" width="48" height="8" rx="2" fill="#3A7D44"/><path d="M0 6 q-12 -10 -12 0 q0 10 12 0 q12 -10 12 0 q0 10 -12 0" fill="#52B788" stroke="#3A7D44" stroke-width="1.5"/><circle cx="0" cy="6" r="2.6" fill="#3A7D44"/></g>`;
 const family = (y = 242, eye = 'happy', pose = 'cheer') => [
   { x: 72, y, s: 0.66, pose, eye }, { x: 128, y, s: 0.66, colors: GREY, pose, eye, flip: true },
   { x: 40, y: y + 14, s: 0.42, colors: CREAM, pose, eye }, { x: 160, y: y + 14, s: 0.42, pose, eye, flip: true },
@@ -313,14 +320,14 @@ const family = (y = 242, eye = 'happy', pose = 'cheer') => [
 const CUSTOM = {
   // ---- ไม้เท้า ----
   'wands-2': () => ({ back: `${W(40, 150, 1.8)}${W(160, 150, 1.8, 6)}<rect x="20" y="236" width="160" height="7" fill="#5A3020"/>${row(9, 28, 172, 244, x => `<rect x="${x - 2}" y="243" width="4" height="22" fill="#5A3020"/>`)}`, cat: { y: 226, s: 0.86, pose: 'wave', eye: 'up' }, front: globe(138, 196) }),
-  'wands-3': () => ({ sky: ['#7A2E1F', '#F2B06B'], back: `${tinyStars(6, 3)}${sleigh(148, 82, 0.32)}${reindeer(118, 78, 0.22)}${W(40, 170, 1.5)}${W(60, 176, 1.5, 5)}${W(80, 182, 1.5, -5)}`, cat: { x: 120, y: 236, s: 0.86, eye: 'up' } }),
-  'wands-4': () => ({ back: `${W(46, 156, 1.7)}${W(66, 150, 1.7, 4)}${W(134, 150, 1.7, -4)}${W(154, 156, 1.7)}<path d="M40 112 Q100 70 160 112" stroke="#3A7D44" stroke-width="9" fill="none" stroke-linecap="round"/>${arc(7, 100, 150, 70, 210, 330, (x, y) => `<circle cx="${x}" cy="${y - 6}" r="3.4" fill="${RED}"/>`)}`, cat: { y: 236, s: 0.88, pose: 'cheer', eye: 'happy' } }),
-  'wands-5': () => ({ back: `${W(48, 110, 1.4, -38)}${W(152, 104, 1.4, 34)}${W(100, 86, 1.4, 8)}${W(70, 160, 1.4, 52)}${W(132, 162, 1.4, -48)}${snowball(40, 70)}${snowball(160, 150, 5)}${snowball(118, 128, 4)}`, cat: { y: 236, s: 0.86, pose: 'jump' } }),
-  'wands-6': () => ({ back: `${row(6, 40, 160, 92, (x, _, i) => W(x, 92, 1.1, (i - 2.5) * 6))}${sparkle(44, 140, 5)}${sparkle(156, 136, 5)}`, cat: { y: 236, s: 0.88, pose: 'cheer', eye: 'happy', front: wreath } }),
+  'wands-3': () => ({ sky: ['#7A2E1F', '#F2B06B'], back: `${tinyStars(6, 3)}${sleigh(150, 80, 0.36)}${W(42, 178, 1.3)}${W(70, 172, 1.3)}${W(98, 178, 1.3)}`, cat: { x: 142, y: 238, s: 0.8, eye: 'up' } }),
+  'wands-4': () => ({ back: `${W(36, 156, 1.4)}${W(66, 156, 1.4)}${Wm(134, 156, 1.4)}${Wm(164, 156, 1.4)}<path d="M46 118 Q100 92 154 118" stroke="#3A7D44" stroke-width="8" fill="none" stroke-linecap="round"/>${arc(5, 100, 172, 62, 236, 304, (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${RED}"/>`)}`, cat: { y: 240, s: 0.8, pose: 'cheer', eye: 'happy' } }),
+  'wands-5': () => ({ back: `${W(54, 100, 1.25, -25)}${Wm(146, 100, 1.25, -25)}${W(100, 76, 1.25)}${W(52, 150, 1.15, -45)}${Wm(148, 150, 1.15, -45)}${snowball(40, 204, 5)}${snowball(162, 208, 5)}`, cat: { y: 238, s: 0.86, pose: 'jump' } }),
+  'wands-6': () => ({ back: `${row(3, 60, 140, 80, x => W(x, 80, 1.1))}${row(3, 60, 140, 126, x => W(x, 126, 1.1))}`, cat: { y: 238, s: 0.86, pose: 'cheer', eye: 'happy', front: wreath } }),
   'wands-7': () => ({ back: `<path d="M24 270 L24 222 L52 206 L148 206 L176 222 L176 270 Z" fill="#FFFFFF"/><g stroke="#D6E2EE" stroke-width="1.5"><path d="M24 236 L176 236 M24 252 L176 252 M60 206 L60 270 M100 206 L100 236 M140 206 L140 270 M80 236 L80 252 M120 236 L120 252"/></g>${W(40, 250, 1.4, 30)}${W(160, 250, 1.4, -30)}${W(60, 262, 1.3, 18)}${W(140, 262, 1.3, -18)}${W(28, 236, 1.2, 46)}${W(172, 236, 1.2, -46)}`, cat: { y: 172, s: 0.82, pose: 'wave' }, front: W(138, 150, 1.5, 20) }),
-  'wands-8': () => ({ back: `${Array.from({ length: 8 }, (_, i) => W(46 + (i % 4) * 30, 70 + Math.floor(i / 4) * 36 + (i % 4) * 8, 1.2, 55)).join('')}${flying(6)}`, cat: { y: 236, s: 0.86, eye: 'up' } }),
-  'wands-9': () => ({ back: `${row(8, 32, 168, 196, x => W(x, 196, 1.5))}${snow(22, 9)}`, cat: { y: 236, s: 0.88, front: bandage }, front: W(140, 214, 1.6, 8) }),
-  'wands-10': () => ({ cat: { x: 86, y: 226, s: 0.9, pose: 'loaf', eye: 'closed' }, front: `<g transform="translate(140 204) rotate(-24)">${row(10, -22, 22, 0, x => W(x, 0, 1.05))}<rect x="-28" y="2" width="56" height="5" rx="2.5" fill="#7A4A2A"/></g>` }),
+  'wands-8': () => ({ back: `${[0, 1].map(j => row(4, 54, 150, 80 + j * 44, (x, y) => `<path d="M${x - 16} ${y + 16} l-12 12 M${x - 10} ${y + 20} l-8 8" stroke="#fff" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>${W(x, y, 0.9, 45)}`)).join('')}`, cat: { y: 238, s: 0.84, eye: 'up' } }),
+  'wands-9': () => ({ back: `<rect x="28" y="150" width="144" height="4" rx="2" fill="#7A4A2A"/>${row(8, 34, 166, 140, x => W(x - 4, 140, 0.78))}${snow(12, 9)}`, cat: { y: 238, s: 0.86, front: bandage }, front: W(140, 214, 1.5, 8) }),
+  'wands-10': () => ({ back: caneBundle(134, 200, 14), cat: { x: 84, y: 228, s: 0.88, pose: 'loaf', eye: 'closed' } }),
   'wands-11': () => ({ back: `${sparkle(50, 80, 6, '#fff')}${sparkle(150, 70, 5, '#fff')}${sparkle(70, 130, 4, '#fff')}${sparkle(140, 120, 4, '#fff')}${snow(10, 11)}`, cat: { y: 228, s: 1.02, pose: 'wave', eye: 'up', outfit: scarf }, front: W(146, 174, 1.6, 10) }),
   'wands-12': () => ({ back: `${reindeer(104, 226, 0.95)}${flying(4)}`, cat: { x: 108, y: 176, s: 0.74, pose: 'wave' }, front: W(146, 140, 1.4, 30) }),
   'wands-13': () => ({ back: fireplace(54, 250), cats: [{ y: 226, s: 1.02, front: tiara }, { x: 160, y: 250, s: 0.42, colors: BLACK }], front: W(140, 196, 1.6, 6) }),
