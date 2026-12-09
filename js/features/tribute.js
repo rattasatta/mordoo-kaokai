@@ -101,7 +101,7 @@ function mount(el) {
           <div class="slip-level">${escapeHtml(badge)}</div>
         </div>
         ${body}
-        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('ของที่น้องหยิบคือสิ่งที่ดวงคุณต้องการที่สุดในปีนี้เหมียว', 'what I take is what your year needs most, meow.')}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('ของที่น้องหยิบวันนี้คือสิ่งที่ดวงอยากบอกคุณที่สุด พรุ่งนี้มาประเคนใหม่ได้นะเหมียว', 'what I take today is what your stars most want to tell you. Come offer again tomorrow, meow.')}</p>
       </article>
       <div class="actions"><button class="btn" type="button" data-save></button><button class="btn-quiet" type="button" data-again>${tr('ประเคนอีกรอบ', 'Offer again')}</button></div>
       <p class="hint save-status" role="status"></p>`;
