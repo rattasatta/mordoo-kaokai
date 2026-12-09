@@ -23,7 +23,11 @@ function beforeHtml(showNote) {
     <div class="cd-time" role="timer" aria-live="off">
       ${p.d ? cell(p.d, tr('วัน', 'days')) : ''}${cell(pad(p.h), tr('ชั่วโมง', 'hrs'))}${cell(pad(p.m), tr('นาที', 'min'))}${cell(pad(p.s), tr('วินาที', 'sec'))}
     </div>
-    ${showNote ? `<p class="cd-note">${tr('เที่ยงคืนตรง มาเปิดดวงแรกของปีพร้อมกันที่นี่', 'At midnight, open your first fortune of the year right here.')}</p>` : ''}`;
+    ${showNote ? `<p class="cd-note">${tr('เที่ยงคืนตรง มาเปิดดวงแรกของปีพร้อมกันที่นี่', 'At midnight, open your first fortune of the year right here.')}</p>
+    <div class="cd-remind">
+      <button class="btn-quiet" type="button" data-ics>${tr('เตือนฉันในปฏิทิน', 'Remind me in my calendar')}</button>
+      <a class="btn-quiet" href="${googleCalUrl()}" target="_blank" rel="noopener">Google Calendar</a>
+    </div>` : ''}`;
 }
 
 function afterHtml(link) {
@@ -32,6 +36,32 @@ function afterHtml(link) {
     <p class="cd-hny">${tr('สวัสดีปีใหม่ 2570', 'Happy New Year 2027')}</p>
     ${link ? `<a class="btn" href="/first" data-nav>${opened ? tr('ดูดวงแรกของปีของคุณ', 'See your first fortune') : tr('เปิดดวงแรกของปี', 'Open your first fortune')}</a>` : ''}
     <p><button class="link-btn" type="button" data-replay>${tr('ดูพลุอีกครั้ง', 'Watch the fireworks again')}</button></p>`;
+}
+
+// ── นัดเตือนเคาท์ดาวน์ 23:55 คืนวันที่ 31 ธ.ค. (เวลาไทย) ไม่ส่งข้อมูลไปไหน สร้างไฟล์ในเครื่อง ──
+const EV = { start: '20261231T165500Z', end: '20261231T171500Z', url: 'https://duang.kaokai.cc/first' };
+const evTitle = () => tr('เคาท์ดาวน์เปิดดวงแรกของปีกับน้องก้าวก่าย', 'Countdown: open your first fortune with Kaokai');
+const evText = () => tr('เที่ยงคืนตรง เปิดดวงแรกของปี 2570 ได้ครั้งเดียว', 'At midnight, open your one-time first fortune of 2027');
+
+function googleCalUrl() {
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: evTitle(), dates: `${EV.start}/${EV.end}`, details: `${evText()}\n${EV.url}`, location: EV.url });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+function downloadIcs() {
+  const esc = s => s.replace(/[\\,;]/g, m => `\\${m}`);
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kaokai//countdown//TH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:countdown-2570@duang.kaokai.cc', 'DTSTAMP:20261209T000000Z',
+    `DTSTART:${EV.start}`, `DTEND:${EV.end}`, `SUMMARY:${esc(evTitle())}`, `DESCRIPTION:${esc(evText())}\\n${EV.url}`, `URL:${EV.url}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(evTitle())}`, 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'kaokai-countdown-2570.ics';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 // slot: ที่วางนาฬิกา, link: มีปุ่มไปหน้าดวงแรกของปีไหม, onMidnight: เรียกตอนข้ามเที่ยงคืน
@@ -43,6 +73,7 @@ export function mountCountdown(slot, { link = true, note = true, onMidnight } = 
     slot.classList.toggle('is-done', done);
     slot.innerHTML = done ? afterHtml(link) : beforeHtml(note);
     slot.querySelector('[data-replay]')?.addEventListener('click', celebrate);
+    slot.querySelector('[data-ics]')?.addEventListener('click', downloadIcs);
     return done;
   };
   let done = paint();

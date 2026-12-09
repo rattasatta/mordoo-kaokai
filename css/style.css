@@ -721,3 +721,5 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 @media (prefers-reduced-motion: reduce) {
   .fx-party-text.is-on { animation: none; opacity: 1; transform: none; }
 }
+.cd-remind { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.cd-remind .btn-quiet { text-decoration: none; font-size: var(--t-sm); }

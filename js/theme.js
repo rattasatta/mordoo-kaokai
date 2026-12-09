@@ -2,7 +2,7 @@
 // เว็บเลือกธีมเองตามวันที่ (เวลาไทย) ไม่ต้อง deploy ใหม่ในวันเปลี่ยนเทศกาล
 // ดูธีมไหนก่อนก็ได้ด้วย ?theme=newyear (ใช้ตรวจงานก่อนถึงวันจริง)
 //
-// เพิ่มธีมใหม่: ใส่ object ใน THEMES แล้วใส่ช่วงวันใน SCHEDULE
+// เพิ่มธีมใหม่: ใส่ object ใน THEMES แล้วใส่ช่วงวันใน SCHEDULE (js/schedule.js) และรูปพรีวิวลิงก์ใน functions/_middleware.js
 //   vars    : ค่าสีที่จะทับตัวแปรใน css/style.css (ไม่ใส่ = ใช้สีเดิมของคริสต์มาส)
 //   effect  : ฉากหลัง snow | fireworks
 //   hat     : หมวกของน้องก้าวก่ายใน kaokaiLook (santa | party)
@@ -13,6 +13,7 @@
 //   tribute : ชื่อชุดของแทนใน tribute-data (swaps) ไม่ใส่ = ของชุดปกติ
 import { tr } from './i18n.js';
 import { now } from './clock.js';
+import { themeIdFor as idFor } from './schedule.js';
 
 export const THEMES = {
   christmas: {
@@ -57,25 +58,9 @@ export const THEMES = {
   },
 };
 
-// ช่วงวันของแต่ละธีม (เดือน-วัน ตามเวลาไทย รวมวันสุดท้าย) ช่วงข้ามปีใส่ได้ เช่น 12-27 ถึง 01-15
-// นอกทุกช่วงใช้ FALLBACK (ตอนนี้ยังไม่มีธีมปกติ ใช้ธีมปีใหม่ไปก่อน)
-export const SCHEDULE = [
-  { theme: 'christmas', from: '11-25', to: '12-26' },
-  { theme: 'newyear', from: '12-27', to: '01-15' },
-];
-const FALLBACK = 'newyear';
-
-// วันที่ตามเวลาไทยเป็น "MM-DD"
-export function bangkokMonthDay(at = now()) {
-  const d = new Date(at.getTime() + 7 * 3600 * 1000);
-  return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-export function themeIdFor(at = now()) {
-  const md = bangkokMonthDay(at);
-  const hit = SCHEDULE.find(({ from, to }) => (from <= to ? md >= from && md <= to : md >= from || md <= to));
-  return hit ? hit.theme : FALLBACK;
-}
+// ช่วงวันของแต่ละธีมอยู่ใน schedule.js (ใช้ร่วมกับ Cloudflare Function ที่เปลี่ยนรูปพรีวิวลิงก์ตามวัน)
+export { SCHEDULE, bangkokMonthDay } from './schedule.js';
+export const themeIdFor = (at = now()) => idFor(at);
 
 function pick() {
   const q = new URLSearchParams(location.search).get('theme');
