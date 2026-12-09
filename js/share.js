@@ -263,7 +263,7 @@ async function copyLink(text, statusEl) {
   }
 }
 
-// กล่องชวนเพื่อนมาเล่นที่หน้าแรก: ปุ่มเปิดเมนูแชร์ของเครื่อง (คอมจะคัดลอกลิงก์แทน) + แถวปุ่มโซเชียล
+// กล่องชวนเพื่อนมาเล่นที่หน้าแรก: ปุ่มเปิดเมนูแชร์ของเครื่อง (เฉพาะเครื่องที่มี) + แถวปุ่มโซเชียล
 export function bindInvite(slot) {
   const text = tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับคริสต์มาสกัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ',
     'Let Kaokai the cat meddle with your Christmas fortune: fortune sticks, tarot, a lucky dip and more.');
@@ -277,11 +277,10 @@ export function bindInvite(slot) {
     </section>`;
   const statusEl = slot.querySelector('.invite-status');
   slot.querySelector('[data-copy]').addEventListener('click', () => copyLink(text, statusEl));
+  // เครื่องที่ไม่มีเมนูแชร์ (ส่วนใหญ่เป็นคอม) ปุ่มนี้จะซ้ำกับคัดลอกลิงก์ เลยซ่อนไป
+  if (!navigator.share) { slot.querySelector('[data-invite]').closest('.actions').remove(); return; }
   slot.querySelector('[data-invite]').addEventListener('click', async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: siteName(), text, url: pageUrl() }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    copyLink(text, statusEl);
+    try { await navigator.share({ title: siteName(), text, url: pageUrl() }); } catch (e) { if (e.name !== 'AbortError') copyLink(text, statusEl); }
   });
 }
 
