@@ -1,7 +1,9 @@
 import * as TH from '../data/tarot-data.js';
 import * as EN from '../data/tarot-data.en.js';
+import * as XTH from '../data/tarot-extra.js';
+import * as XEN from '../data/tarot-extra.en.js';
 import { tr, byLang, isEn } from '../i18n.js';
-import { wait, escapeHtml } from '../util.js';
+import { wait, escapeHtml, store } from '../util.js';
 
 // สับไพ่ด้วยตัวสุ่มที่ส่งเข้ามา (มีโปรไฟล์ = สำรับเดิมทั้งวัน)
 const shuffleWith = (arr, rand) => {
@@ -9,7 +11,7 @@ const shuffleWith = (arr, rand) => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
-import { rngFor, forName, kaokaiSays } from '../profile.js';
+import { rngFor, forName, kaokaiSays, getProfile } from '../profile.js';
 import { bindShare } from '../share.js';
 import { cardSVG, backSVG } from '../tarot-art.js';
 
@@ -30,27 +32,106 @@ const faceHtml = c => `
   <div class="back">${BACK}</div>
   <div class="face">${cardSVG(c)}</div>`;
 
+// แบบเปิดไพ่ (spread) ที่เลือกได้
+function spreads() {
+  const st = getProfile()?.status || '';
+  return [
+    { id: 'year', n: 3, chip: tr('ดวงปีหน้า', 'Next year'), seed: 'tarot',
+      hint: tr('นึกถึงคำถามในใจ แล้วเลือกไพ่ 3 ใบ เรียงจากสิ่งที่ผ่านมา ตอนนี้ และปีหน้า', 'Hold a question in your mind, then pick 3 cards: the past, right now, and next year.'),
+      positions: null }, // ใช้ positions จาก tarot-data
+    { id: 'daily', n: 1, chip: tr('ไพ่ประจำวัน', 'Card of the day'), seed: 'tarot-daily',
+      hint: tr('หายใจลึกๆ แล้วเลือกไพ่ 1 ใบ ดูว่าวันนี้น้องก้าวก่ายมีอะไรจะบอก', 'Take a deep breath and pick 1 card to see what today holds.'),
+      positions: [{ key: 'daily', label: tr('วันนี้', 'Today') }] },
+    { id: 'yesno', n: 1, chip: tr('ถามใจ ใช่/ไม่ใช่', 'Yes or no'), seed: 'tarot-yesno',
+      hint: tr('ตั้งคำถามที่ตอบได้ว่าใช่หรือไม่ใช่ไว้ในใจ แล้วเลือกไพ่ 1 ใบ', 'Hold a yes-or-no question in your mind, then pick 1 card.'),
+      positions: [{ key: 'why', label: tr('คำตอบ', 'The answer') }] },
+    { id: 'love', n: 3, chip: tr('ดวงความรัก', 'Love'), seed: 'tarot-love',
+      hint: st === 'single'
+        ? tr('นึกถึงความรักที่อยากเจอ แล้วเลือกไพ่ 3 ใบ', 'Think of the love you hope to find, then pick 3 cards.')
+        : tr('นึกถึงคนในใจ แล้วเลือกไพ่ 3 ใบ: ตัวคุณ อีกฝ่าย และความสัมพันธ์', 'Think of that special someone, then pick 3 cards: you, them, and the two of you.'),
+      positions: [
+        { key: 'you', label: tr('ตัวคุณ', 'You') },
+        { key: 'them', label: st === 'single' ? tr('คนที่จะเข้ามา', 'Who is coming') : tr('อีกฝ่าย', 'Them') },
+        { key: 'us', label: st === 'single' ? tr('ความรักที่รออยู่', 'The love ahead') : tr('ความสัมพันธ์', 'The two of you') },
+      ] },
+  ];
+}
+
+const ANSWER = {
+  yes: () => tr('ใช่', 'Yes'),
+  no: () => tr('ไม่ใช่', 'No'),
+  wait: () => tr('รอก่อน', 'Not yet'),
+};
+
+// คำพูดก้าวก่ายท้ายคำทำนาย สุ่มใหม่ทุกครั้ง (ไม่ผูกกับสำรับ) และไม่ซ้ำกับครั้งก่อน
+const SAYS = {
+  daily: () => [
+    tr('ไพ่ใบนี้ก้าวก่ายขอฝากไว้ทั้งวัน พรุ่งนี้มาเปิดใบใหม่นะเหมียว', 'Keep this card with you all day. Come back tomorrow for a new one, meow.'),
+    tr('วันนี้จะดีแค่ไหน ไพ่บอกครึ่งนึง อีกครึ่งอยู่ที่ขนมที่คุณจะเอามาให้ก้าวก่าย', 'Half of how good today is comes from the card. The other half comes from the treats you bring Kaokai.'),
+    tr('ก้าวก่ายนั่งเฝ้าไพ่ให้แล้ว ออกไปลุยได้เลยเหมียว', 'Kaokai is guarding your card. Go out and get it, meow.'),
+    tr('ถ้าวันนี้เหนื่อย ให้นึกถึงก้าวก่ายนอนกลิ้งอยู่ แล้วจะยิ้มออก', 'If today gets tiring, picture Kaokai rolling around. You will smile.'),
+    tr('ไพ่ประจำวันแม่นที่สุดตอนเช้า แต่ก้าวก่ายแม่นทั้งวันเหมียว', 'A daily card works best in the morning. Kaokai works all day, meow.'),
+  ],
+  yesno: () => [
+    tr('ไพ่ตอบแล้ว ส่วนใจคุณตอบว่ายังไง ก้าวก่ายอยากรู้เหมือนกันเหมียว', 'The card has answered. What does your heart say? Kaokai is curious too, meow.'),
+    tr('ถ้าคำตอบตรงใจ ก็ลุยเลย ถ้าไม่ตรงใจ ก็ถามตัวเองว่าจริงๆ อยากได้คำตอบไหน', 'If the answer feels right, go for it. If not, ask yourself which answer you were hoping for.'),
+    tr('ก้าวก่ายตอบได้แค่ใช่ ไม่ใช่ กับ ขอขนมอีก', 'Kaokai only answers yes, no, and more treats please.'),
+    tr('อย่าถามซ้ำจนกว่าจะได้คำตอบที่ชอบนะ ไพ่จะงอนเหมือนก้าวก่าย', 'Do not keep asking until you get the answer you like. The cards will sulk, just like Kaokai.'),
+    tr('คำตอบนี้ก้าวก่ายเซ็นรับรองด้วยอุ้งเท้าแล้วเหมียว', 'Kaokai has signed off on this answer with a paw print, meow.'),
+  ],
+  love: () => [
+    tr('เรื่องหัวใจไพ่บอกได้ครึ่งเดียว อีกครึ่งอยู่ที่คุณกล้าแค่ไหนเหมียว', 'Cards can only tell half of a love story. The other half is how brave you are, meow.'),
+    tr('ก้าวก่ายเชียร์อยู่ แต่ถ้าไปเดตอย่าลืมห่อขนมกลับมาฝากด้วย', 'Kaokai is cheering for you. If you go on a date, bring back a snack.'),
+    tr('ความรักก็เหมือนแมว ยิ่งไล่ยิ่งหนี นั่งเฉยๆ เดี๋ยวก็มาเอง', 'Love is like a cat. Chase it and it runs. Sit still and it comes to you.'),
+    tr('ใครทำให้คุณยิ้มได้เท่าก้าวก่าย คนนั้นแหละใช่', 'Whoever makes you smile as much as Kaokai does is the one.'),
+    tr('รักตัวเองก่อน แล้วค่อยรักคนอื่น ส่วนก้าวก่ายรักได้ตลอดเลยเหมียว', 'Love yourself first, then others. Kaokai you can love any time, meow.'),
+  ],
+};
+let lastSay = '';
+const pickSay = (lines) => {
+  const pool = lines.length > 1 ? lines.filter(l => l !== lastSay) : lines;
+  lastSay = pool[Math.floor(Math.random() * pool.length)];
+  return lastSay;
+};
+
 function mount(el) {
-  const { cards, positions, catSays } = byLang(TH, EN);
+  const { cards, positions: yearPos, catSays } = byLang(TH, EN);
+  const { extra } = byLang(XTH, XEN);
   // ภาษาไทยแสดง "ชื่อไทย (The Name)" ภาษาอังกฤษแสดงชื่ออังกฤษอย่างเดียว
   const cardTitle = c => (isEn() ? c.name : `${c.th} (${c.name})`);
+  const textOf = (c, key) => (key in c ? c[key] : extra[c.no][key]);
+  const all = spreads();
+  let sp = all.find(s => s.id === store.get('tarotSpread', 'year')) || all[0];
 
   function setup() {
-    const rand = rngFor('tarot');
+    const n = sp.n;
+    const positions = sp.positions || yearPos;
+    const rand = rngFor(sp.seed);
     const deck = shuffleWith(cards, rand);
     const chosen = [];
 
     el.innerHTML = `
       <h1>${tr('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot')}</h1>
-      <p class="hint">${tr('นึกถึงคำถามในใจ แล้วเลือกไพ่ 3 ใบ เรียงจากสิ่งที่ผ่านมา ตอนนี้ และปีหน้า', 'Hold a question in your mind, then pick 3 cards: the past, right now, and next year.')}</p>
-      <div class="spread-slots">
+      <div class="focus-pick spread-pick" role="group" aria-label="${tr('เลือกแบบเปิดไพ่', 'Choose a spread')}">
+        ${all.map(s => `<button type="button" class="focus-chip" data-spread="${s.id}" aria-pressed="${s.id === sp.id}">${s.chip}</button>`).join('')}
+      </div>
+      <p class="hint">${sp.hint}</p>
+      <div class="spread-slots n-${n}">
         ${positions.map(p => `<div class="slot"><div class="slot-frame"></div><span>${p.label}</span></div>`).join('')}
       </div>
-      <p class="hint pick-status" role="status">${tr('เลือกใบแรก', 'Pick your first card')}</p>
+      <p class="hint pick-status" role="status">${n === 1 ? tr('เลือกไพ่ 1 ใบ', 'Pick a card') : tr('เลือกใบแรก', 'Pick your first card')}</p>
       <div class="deck">
         ${deck.map((_, i) => `<button class="card-btn" type="button" data-i="${i}" aria-label="${tr('ไพ่คว่ำใบที่', 'Face-down card')} ${i + 1}">${BACK}</button>`).join('')}
       </div>
       <div class="reading" aria-live="polite"></div>`;
+
+    el.querySelector('.spread-pick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-spread]');
+      if (!b || b.dataset.spread === sp.id) return;
+      sp = all.find(s => s.id === b.dataset.spread);
+      store.set('tarotSpread', sp.id);
+      setup();
+    });
 
     const frames = el.querySelectorAll('.slot-frame');
     const status = el.querySelector('.pick-status');
@@ -59,7 +140,7 @@ function mount(el) {
 
     deckEl.addEventListener('click', async (e) => {
       const btn = e.target.closest('.card-btn');
-      if (!btn || btn.disabled || chosen.length >= 3) return;
+      if (!btn || btn.disabled || chosen.length >= n) return;
       btn.disabled = true;
       const card = deck[+btn.dataset.i];
       const slot = frames[chosen.length];
@@ -71,7 +152,7 @@ function mount(el) {
       slot.append(t);
       requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-flipped')));
 
-      const left = 3 - chosen.length;
+      const left = n - chosen.length;
       status.textContent = left === 2 ? tr('เลือกใบที่สอง', 'Pick your second card') : left === 1 ? tr('เลือกใบสุดท้าย', 'Pick your last card') : tr('น้องก้าวก่ายกำลังอ่านไพ่', 'Kaokai is reading your cards');
       if (left > 0) return;
 
@@ -79,20 +160,22 @@ function mount(el) {
       await wait(1000);
       deckEl.hidden = true;
       status.hidden = true;
-      showReading(chosen);
+      showReading(chosen, positions);
     });
 
-    function showReading(chosen) {
-      const cat = catSays[Math.floor(rand() * catSays.length)];
+    function showReading(chosen, positions) {
+      const cat = pickSay(sp.id === 'year' ? catSays : SAYS[sp.id]());
+      const ans = sp.id === 'yesno' ? extra[chosen[0].no].ans : '';
       reading.innerHTML = `
         ${chosen.map((c, i) => `
           <article class="has-art">
             <div class="art">${cardSVG(c)}</div>
             <div>
               <p class="pos">${positions[i].label}</p>
+              ${ans ? `<p class="tarot-ans is-${ans}">${ANSWER[ans]()}</p>` : ''}
               <h2>${escapeHtml(cardTitle(c))}</h2>
               <p><em>${escapeHtml(c.theme)}</em></p>
-              <p>${escapeHtml(c[positions[i].key])}</p>
+              <p>${escapeHtml(textOf(c, positions[i].key))}</p>
             </div>
           </article>`).join('')}
         <article class="summary"><p>${escapeHtml(kaokaiSays())} ${escapeHtml(cat)}</p></article>
@@ -104,14 +187,23 @@ function mount(el) {
       reading.querySelector('article').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       reading.querySelector('[data-again]').addEventListener('click', () => { setup(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      const short = c => (isEn() ? c.name : c.th);
+      const one = n === 1;
+      const title = sp.id === 'yesno' ? `${tr('ไพ่ตอบว่า', 'The cards say')} ${ANSWER[ans]()}`
+        : sp.id === 'daily' ? tr('ไพ่ประจำวันของคุณ', 'Your card of the day')
+        : sp.id === 'love' ? tr('ดวงความรักของคุณ', 'Your love reading')
+        : tr('ไพ่ 3 ใบของคุณ', 'Your 3 cards');
+      const rows = one
+        ? [{ label: short(chosen[0]), text: textOf(chosen[0], positions[0].key) }]
+        : chosen.map((c, i) => ({ label: positions[i].label, text: sp.id === 'year' ? `${c.th}: ${c.theme}` : `${short(c)}: ${textOf(c, positions[i].key)}` }));
       bindShare(reading.querySelector('[data-save]'), reading.querySelector('.save-status'), () => ({
         heading: forName('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot'),
-        title: tr('ไพ่ 3 ใบของคุณ', 'Your 3 cards'),
+        title,
         images: chosen.map(c => cardSVG(c)),
-        rows: chosen.map((c, i) => ({ label: positions[i].label, text: `${c.th}: ${c.theme}` })),
+        rows,
         note: `${kaokaiSays()} ${tr(cat, cat.split(/(?<=[.!?])\s+/)[0])}`,
-        compact: tr(false, true),
-        imageSize: tr(undefined, [170, 272]), // อังกฤษยาวกว่า ย่อไพ่ลงนิดให้ข้อความพอ
+        compact: !one && (sp.id === 'love' || isEn()),
+        imageSize: one ? [220, 352] : sp.id === 'love' ? [170, 272] : tr(undefined, [170, 272]),
       }), 'tarot-kaokai.png', tr(`เปิดไพ่ยิปซีกับน้องก้าวก่าย ได้ ${chosen.map(c => c.th).join(', ')}`, `My Christmas tarot with Kaokai: ${chosen.map(c => c.name).join(', ')}`));
     }
   }
@@ -122,7 +214,7 @@ function mount(el) {
 export default {
   id: 'tarot',
   name: () => tr('ไพ่ยิปซี', 'Tarot'),
-  blurb: () => tr('เปิด 3 ใบ ดูดวงปีหน้า', 'Draw 3 cards for next year'),
+  blurb: () => tr('ดวงปีหน้า รายวัน ความรัก ถามใจ', 'Year, daily, love, yes or no'),
   icon,
   mount,
 };

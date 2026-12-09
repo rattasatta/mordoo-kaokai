@@ -105,4 +105,8 @@ export const catSays = [
   'Kaokai likes this spread. Mind if I nap on it for a bit? Meow.',
   'Trust the cards halfway, trust yourself the other half, and bring Kaokai a few more treats.',
   'Kaokai must meddle and say: your next year is almost as cute as Kaokai.',
+  'If good things happen next year, remember Kaokai called it first, meow.',
+  'This spread looks so good Kaokai wants to keep it under the pillow.',
+  'The future is still yours to write. The cards just hold the pen.',
+  'May you sleep as much as a cat next year, and eat as well as one.',
 ];

@@ -19,17 +19,53 @@ function eyes(kind) {
   return one(-14) + one(14);
 }
 
-export function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', body = true, back = '', outfit = '', front = '', flip = false }) {
+// pose: sit (ค่าเดิม) | wave โบกมือ | cheer ชูสองแขน | jump กระโดด | loaf หมอบ | sleep ขดนอน
+export function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', body = true, back = '', outfit = '', front = '', flip = false, pose = 'sit' }) {
   const { fur, light, dark } = colors;
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
-    ${back}
-    ${body ? `
-      <path d="M22 32 C50 32 54 8 41 -4" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <path d="M46 6 C46 0 44 -2 41 -4" stroke="#5a4636" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <ellipse cx="0" cy="18" rx="28" ry="25" fill="${fur}"/>
+  const TIP = '#5a4636';
+  const arm = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${fur}" stroke-width="12" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="7" fill="${light}"/>`;
+  const tailUp = (m = 1) => `<path d="M${22 * m} 32 C${50 * m} 32 ${54 * m} 8 ${41 * m} -4" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M${46 * m} 6 C${46 * m} 0 ${44 * m} -2 ${41 * m} -4" stroke="${TIP}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  const sitBody = `<ellipse cx="0" cy="18" rx="28" ry="25" fill="${fur}"/>
       <ellipse cx="0" cy="24" rx="15" ry="17" fill="#FBF3E6"/>
-      ${outfit}
-      <ellipse cx="-11" cy="41" rx="9" ry="6" fill="${light}"/><ellipse cx="11" cy="41" rx="9" ry="6" fill="${light}"/>` : ''}
+      ${outfit}`;
+  const feet = `<ellipse cx="-11" cy="41" rx="9" ry="6" fill="${light}"/><ellipse cx="11" cy="41" rx="9" ry="6" fill="${light}"/>`;
+
+  let lift = 0, headT = '', bodyHtml = '', after = '', shadow = '';
+  if (pose === 'wave') {
+    bodyHtml = `${tailUp(-1)}${sitBody}${feet}${arm(18, 8, 44, -22)}`;
+  } else if (pose === 'cheer') {
+    bodyHtml = `<path d="M22 36 C44 46 62 42 62 30" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M62 30 L61 24" stroke="${TIP}" stroke-width="9" stroke-linecap="round"/>
+      ${sitBody}${feet}${arm(-18, 8, -44, -22)}${arm(18, 8, 44, -22)}`;
+  } else if (pose === 'jump') {
+    lift = -16;
+    shadow = `<ellipse cx="0" cy="47" rx="26" ry="5" fill="#000" opacity="0.14"/>`;
+    bodyHtml = `<path d="M20 34 C34 50 50 54 58 48" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58 48 L63 44" stroke="${TIP}" stroke-width="9" stroke-linecap="round"/>
+      ${sitBody}
+      <ellipse cx="-13" cy="44" rx="7" ry="9" fill="${light}" transform="rotate(18 -13 44)"/><ellipse cx="13" cy="44" rx="7" ry="9" fill="${light}" transform="rotate(-18 13 44)"/>
+      ${arm(-18, 6, -46, -6)}${arm(18, 6, 46, -6)}`;
+  } else if (pose === 'loaf') {
+    lift = -14; headT = 'translate(0 16)';
+    bodyHtml = `<ellipse cx="2" cy="30" rx="44" ry="18" fill="${fur}"/>${outfit}`;
+    after = `<ellipse cx="-13" cy="44" rx="9" ry="5.5" fill="${light}"/><ellipse cx="13" cy="44" rx="9" ry="5.5" fill="${light}"/>
+      <path d="M40 34 C60 40 56 50 34 50" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M34 50 L28 50" stroke="${TIP}" stroke-width="9" stroke-linecap="round"/>`;
+  } else if (pose === 'sleep') {
+    eye = 'closed';
+    lift = -14; headT = 'translate(-6 22) rotate(-14)';
+    bodyHtml = `<ellipse cx="4" cy="30" rx="46" ry="19" fill="${fur}"/><path d="M-12 22 Q8 14 34 22" stroke="${dark}" stroke-width="2" fill="none" opacity="0.5"/>${outfit}`;
+    after = `<path d="M46 30 C56 52 10 56 -30 48" stroke="${fur}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-30 48 L-37 45" stroke="${TIP}" stroke-width="10" stroke-linecap="round"/>
+      <g fill="${PAPER}" font-family="Chonburi, serif" opacity="0.9"><text x="30" y="-30" font-size="13">z</text><text x="42" y="-44" font-size="17">Z</text></g>`;
+  } else {
+    bodyHtml = `${tailUp(1)}${sitBody}${feet}`;
+  }
+
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+    ${shadow}
+    <g transform="translate(0 ${lift})">
+    ${back && !headT ? back : ''}
+    ${body ? bodyHtml : ''}
+    <g transform="${headT}">
+    ${back && headT ? back : ''}
     <path d="M-31 -42 Q-35 -68 -23 -74 Q-10 -66 -6 -55 Z" fill="${fur}"/>
     <path d="M-27 -47 Q-29 -63 -22 -67 Q-14 -61 -12 -54 Z" fill="#F4BCB4"/>
     <path d="M31 -42 Q35 -68 23 -74 Q10 -66 6 -55 Z" fill="${fur}"/>
@@ -47,6 +83,9 @@ export function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', 
     <path d="M0 -17.5 L0 -15.5 M0 -15.5 Q-3 -12.5 -6 -14.5 M0 -15.5 Q3 -12.5 6 -14.5" stroke="#7a5a48" stroke-width="1.3" fill="none" stroke-linecap="round"/>
     <g stroke="#FFFAF0" stroke-width="1" opacity="0.9"><path d="M-12 -16 L-36 -19 M-12 -13 L-36 -12 M-12 -10 L-34 -5 M12 -16 L36 -19 M12 -13 L36 -12 M12 -10 L34 -5"/></g>
     ${front}
+    </g>
+    ${body ? after : ''}
+    </g>
   </g>`;
 }
 
@@ -90,18 +129,18 @@ const pine = (x, y, h = 70, c = '#2F6B4F') => `<g><path d="M${x} ${y - h} L${x +
 const scenes = {
   0: { sky: ['#F7B58F', '#FDE8CF'], ground: '#FFFFFF',
     back: `<circle cx="150" cy="88" r="20" fill="#FFD56B"/><circle cx="150" cy="88" r="30" fill="#FFD56B" opacity="0.3"/>${pine(48, 238, 60, '#5C8A70')}`,
-    cat: { eye: 'happy' },
+    cat: { eye: 'happy', pose: 'jump' },
     front: `<line x1="128" y1="236" x2="150" y2="150" stroke="#7A4A2A" stroke-width="4" stroke-linecap="round"/><circle cx="152" cy="146" r="15" fill="${RED}"/><circle cx="147" cy="142" r="2" fill="#fff"/><circle cx="157" cy="149" r="2" fill="#fff"/><circle cx="150" cy="152" r="2" fill="#fff"/>${sparkle(62, 96, 7, '#fff')}` },
   1: { sky: ['#2D1B4E', '#6A3D8F'], ground: '#E8DDF2',
     back: tinyStars(14, 2),
-    cat: { front: acc.infinity },
+    cat: { front: acc.infinity, pose: 'wave' },
     front: `<line x1="134" y1="236" x2="158" y2="170" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${star(160, 164, 9)}${sparkle(46, 120, 6)}${sparkle(150, 112, 5)}${sparkle(60, 176, 4)}` },
   2: { sky: ['#0E1A38', '#2A3F7A'], ground: '#DCE6F0',
     back: `${tinyStars(12, 3)}<rect x="30" y="110" width="24" height="160" fill="#262636"/><text x="42" y="132" font-family="serif" font-size="14" fill="${PAPER}" text-anchor="middle">B</text><rect x="146" y="110" width="24" height="160" fill="#EEE7D6"/><text x="158" y="132" font-family="serif" font-size="14" fill="${INK}" text-anchor="middle">J</text>`,
     cat: { front: acc.moon } },
   3: { sky: ['#F6B5C4', '#FDE4E8'], ground: '#FFFFFF',
     back: `${pine(46, 246, 76)}${pine(156, 246, 66)}${star(46, 166, 5)}${star(156, 176, 5)}`,
-    cat: { front: acc.flowers, eye: 'happy' } },
+    cat: { front: acc.flowers, eye: 'happy', pose: 'loaf' } },
   4: { sky: ['#7E1520', '#C3202D'], ground: PAPER,
     back: `<rect x="50" y="112" width="100" height="170" rx="46" fill="${GOLD}"/><rect x="60" y="122" width="80" height="160" rx="38" fill="${RED_DEEP}"/>`,
     cat: { front: acc.crown } },
@@ -126,7 +165,7 @@ const scenes = {
       const bulbs = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(100 + Math.cos(a) * 64).toFixed(1)}" cy="${(140 + Math.sin(a) * 64).toFixed(1)}" r="5" fill="${['#E5383B', '#FFD56B', '#8FD3B4'][i % 3]}"/>`; }).join('');
       return `<circle cx="100" cy="140" r="64" fill="none" stroke="${GOLD}" stroke-width="6"/>${spokes}<circle cx="100" cy="140" r="14" fill="${GOLD}"/>${bulbs}`;
     })(),
-    cat: { y: 226 } },
+    cat: { y: 226, pose: 'loaf' } },
   11: { sky: ['#3D405B', '#6D6875'], ground: '#EDEBF0',
     back: `<line x1="100" y1="78" x2="100" y2="126" stroke="${GOLD}" stroke-width="3"/><line x1="58" y1="88" x2="142" y2="88" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>
       <line x1="58" y1="88" x2="48" y2="112" stroke="${GOLD}" stroke-width="1.5"/><line x1="58" y1="88" x2="68" y2="112" stroke="${GOLD}" stroke-width="1.5"/><path d="M44 112 Q58 128 72 112 Z" fill="${GOLD}"/>
@@ -141,7 +180,7 @@ const scenes = {
   13: { sky: ['#5A3A2E', '#B5643A'], ground: '#F6E7D8',
     back: [[46, 80, 20, '#E07A2F'], [150, 70, -30, '#C2452D'], [70, 130, 50, '#F2A541'], [138, 124, -10, '#E07A2F'], [40, 170, 70, '#C2452D'], [160, 176, 15, '#F2A541']]
       .map(([x, y, r, c]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join(''),
-    cat: { eye: 'closed', x: 92 },
+    cat: { x: 92, pose: 'sleep' },
     front: `<path d="M152 266 Q152 248 156 238" stroke="#4E9A3E" stroke-width="3" fill="none"/><ellipse cx="149" cy="242" rx="7" ry="4" fill="#6BBF59" transform="rotate(-30 149 242)"/><ellipse cx="162" cy="238" rx="7" ry="4" fill="#6BBF59" transform="rotate(25 162 238)"/>` },
   14: { sky: ['#9FD3D6', '#F1FAEE'], ground: '#FFFFFF',
     back: `${sparkle(150, 76, 6, '#fff')}${sparkle(52, 90, 5, '#fff')}`,
@@ -157,23 +196,23 @@ const scenes = {
       const burst = (cx, cy, c, n = 12, r = 26) => Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n; return `<line x1="${(cx + Math.cos(a) * 6).toFixed(1)}" y1="${(cy + Math.sin(a) * 6).toFixed(1)}" x2="${(cx + Math.cos(a) * r).toFixed(1)}" y2="${(cy + Math.sin(a) * r).toFixed(1)}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`; }).join('');
       return `<rect x="122" y="96" width="40" height="176" fill="#6C584C"/><path d="M118 96 L118 84 L128 84 L128 92 L136 92 L136 84 L148 84 L148 92 L156 92 L156 84 L166 84 L166 96 Z" fill="#6C584C"/><rect x="136" y="120" width="12" height="18" rx="6" fill="#FFD56B"/>${burst(66, 80, '#FFD56B')}${burst(150, 56, '#F4A6B8', 10, 20)}${burst(48, 140, '#8FD3B4', 10, 16)}`;
     })(),
-    cat: { x: 76, eye: 'open' } },
+    cat: { x: 76, eye: 'open', pose: 'jump' } },
   17: { sky: ['#0A1A4A', '#3E5C9A'], ground: '#DCE6F5',
     back: `<circle cx="100" cy="88" r="34" fill="${GOLD}" opacity="0.18"/>${star(100, 88, 24)}${star(52, 74, 6, '#FFF6D6')}${star(150, 112, 7, '#FFF6D6')}${star(60, 140, 4, '#FFF6D6')}${star(148, 64, 4, '#FFF6D6')}${tinyStars(10, 17)}`,
-    cat: { eye: 'up', y: 224 } },
+    cat: { eye: 'up', y: 224, pose: 'cheer' } },
   18: { sky: ['#18233A', '#415A77'], ground: '#E3EAF2',
     back: `<circle cx="100" cy="88" r="40" fill="#F1F1E6" opacity="0.15"/><circle cx="100" cy="88" r="30" fill="#F1F1E6"/><circle cx="90" cy="80" r="5" fill="#DADAC9"/><circle cx="110" cy="96" r="7" fill="#DADAC9"/><circle cx="106" cy="76" r="3" fill="#DADAC9"/>${snow(18, 18)}`,
-    cat: { eye: 'up', y: 224 } },
+    cat: { y: 224, pose: 'sleep' } },
   19: { sky: ['#FFB703', '#FFE8A3'], ground: '#FFF6E0',
     back: `${Array.from({ length: 12 }, (_, i) => `<path d="M100 104 L${(100 + Math.cos(i * Math.PI / 6 - 0.12) * 66).toFixed(1)} ${(104 + Math.sin(i * Math.PI / 6 - 0.12) * 66).toFixed(1)} L${(100 + Math.cos(i * Math.PI / 6 + 0.12) * 66).toFixed(1)} ${(104 + Math.sin(i * Math.PI / 6 + 0.12) * 66).toFixed(1)} Z" fill="#FB8500" opacity="0.55"/>`).join('')}<circle cx="100" cy="104" r="34" fill="#FFD166"/>`,
-    cat: { eye: 'happy' } },
+    cat: { eye: 'happy', pose: 'cheer' } },
   20: { sky: ['#5E4B6E', '#B56576'], ground: '#F5E9EE',
     back: `<g fill="#fff"><circle cx="138" cy="72" r="18"/><circle cx="160" cy="78" r="14"/><circle cx="118" cy="80" r="13"/><rect x="118" y="78" width="44" height="14"/></g>
       <path d="M124 90 L74 116" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/><path d="M78 110 L58 104 L66 128 Z" fill="${GOLD}"/><path d="M104 100 L104 124 L88 118 Z" fill="${RED}"/>${sparkle(52, 150, 5, '#fff')}`,
-    cat: { eye: 'up', y: 224 } },
+    cat: { eye: 'up', y: 224, pose: 'wave' } },
   21: { sky: ['#173B2C', '#40916C'], ground: '#EAF5EE',
     back: `${tinyStars(10, 21)}<circle cx="100" cy="176" r="72" fill="none" stroke="#2D6A4F" stroke-width="18"/><circle cx="100" cy="176" r="72" fill="none" stroke="#52B788" stroke-width="4" stroke-dasharray="3 9"/>${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 + 0.3; return `<circle cx="${(100 + Math.cos(a) * 72).toFixed(1)}" cy="${(176 + Math.sin(a) * 72).toFixed(1)}" r="4.5" fill="#E5383B"/>`; }).join('')}`,
-    cat: { y: 222, eye: 'happy' },
+    cat: { y: 222, eye: 'happy', pose: 'jump' },
     front: `<path d="M100 250 L80 238 L80 262 Z M100 250 L120 238 L120 262 Z" fill="${RED}"/><circle cx="100" cy="250" r="6" fill="${RED_DEEP}"/>` },
 };
 
