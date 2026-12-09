@@ -7,6 +7,7 @@
 //   kaokaiLook({ food })            ตาหยีฟิน อ้าปากงับ มีจานตรงหน้า
 //   kaokaiLook({ snack })           ถือขนมสองมือ แก้มแดง
 //   kaokaiLook({ toy })             ถือของเล่น (ถ้าได้ขนมด้วย ของเล่นวางพื้นข้างตัว)
+//   kaokaiLook({ hold })            ถือของที่ส่งมาเป็น SVG markup (กรอบ 120x120) เช่น ขนมสามเหลี่ยมมีเลข
 //   kaokaiLook({ sleep: true })     หลับบนถาด
 
 import { itemBody } from './tribute-art.js';
@@ -116,14 +117,14 @@ const ZZZ = `
   </g>`;
 const NOM = `<g fill="#E9BF78" stroke="#5A3A22" stroke-width="2"><circle cx="150" cy="330" r="4"/><circle cx="252" cy="326" r="3.5"/><circle cx="236" cy="312" r="3"/></g>`;
 
-export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '', sleep = false, label = '' } = {}) {
+export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '', hold = '', sleep = false, label = '' } = {}) {
   const wear = WEAR[wearId] || {};
   const hat = sleep || !wearId || wear.hat;
   const eyes = sleep ? EYE_SLEEP : food ? EYE_HAPPY : EYE_OPEN;
   // ได้ทั้งขนมและของเล่น: ถือขนม ของเล่นวางพื้นข้างตัว
   const groundToy = snack && toy ? toy : '';
   const heldToy = !snack && toy;
-  const holding = !!(snack || toy);
+  const holding = !!(snack || toy || hold);
 
   // อุ้งมือ: ถือของจะยกขึ้นมาจับสองข้าง
   const paws = holding
@@ -134,7 +135,8 @@ export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '',
          <line x1="222" y1="458" x2="222" y2="466"/><line x1="233" y1="458" x2="233" y2="466"/>
        </g>`;
 
-  const held = snack ? place(snack, 200, 396, 1.6) : heldToy ? place(toy, 206, 398, 1.65, -8) : '';
+  const held = hold ? `<g transform="translate(200 414) scale(1.42) translate(-60 -60)">${hold}</g>`
+    : snack ? place(snack, 200, 396, 1.6) : heldToy ? place(toy, 206, 398, 1.65, -8) : '';
   let plate = '';
   if (food) plate = `<ellipse cx="200" cy="488" rx="150" ry="22" fill="#FFFAF2" ${L}/><ellipse cx="200" cy="486" rx="118" ry="13" fill="#EFE3CF"/>${place(food, 200, 436, 1.6)}`;
   if (groundToy) plate += place(groundToy, 66, 446, 1.05, -12);
@@ -178,9 +180,10 @@ export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '',
     <rect x="80" y="396" width="240" height="20" fill="#2b2222"/>
     <rect x="80" y="452" width="240" height="30" fill="#fffaf2"/>
   </g>
+  ${hold ? wear.neck || COLLAR : ''}
   ${held}
   ${paws}
-  ${wear.neck || COLLAR}
+  ${hold ? '' : wear.neck || COLLAR}
   <g class="head">
     <ellipse cx="200" cy="205" rx="140" ry="122" fill="#d8a064"/>
     <ellipse cx="106" cy="280" rx="38" ry="30" fill="#d8a064"/>
