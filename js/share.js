@@ -253,6 +253,38 @@ function socialRow(text) {
     </div>`;
 }
 
+async function copyLink(text, statusEl) {
+  const url = pageUrl();
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    statusEl.textContent = tr('คัดลอกลิงก์แล้ว วางในแชทหรือโพสต์ได้เลย', 'Link copied. Paste it in a chat or post.');
+  } catch {
+    statusEl.textContent = `${tr('คัดลอกไม่ได้ ลองคัดลอกลิงก์นี้เอง:', 'Could not copy. Copy this link yourself:')} ${url}`;
+  }
+}
+
+// กล่องชวนเพื่อนมาเล่นที่หน้าแรก: ปุ่มเปิดเมนูแชร์ของเครื่อง (คอมจะคัดลอกลิงก์แทน) + แถวปุ่มโซเชียล
+export function bindInvite(slot) {
+  const text = tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับคริสต์มาสกัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ',
+    'Let Kaokai the cat meddle with your Christmas fortune: fortune sticks, tarot, a lucky dip and more.');
+  slot.innerHTML = `
+    <section class="invite">
+      <h2>${tr('ชวนเพื่อนมาเสี่ยงทาย', 'Bring your friends along')}</h2>
+      <p>${tr('ใครยังไม่ได้ให้น้องก้าวก่ายดูดวง ส่งไปชวนเลย', 'Know someone who needs Kaokai to meddle? Send them the link.')}</p>
+      <div class="actions"><button class="btn" type="button" data-invite>${tr('ชวนเพื่อนมาเล่น', 'Invite friends')}</button></div>
+      ${socialRow(text)}
+      <p class="hint invite-status" role="status"></p>
+    </section>`;
+  const statusEl = slot.querySelector('.invite-status');
+  slot.querySelector('[data-copy]').addEventListener('click', () => copyLink(text, statusEl));
+  slot.querySelector('[data-invite]').addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: siteName(), text, url: pageUrl() }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    copyLink(text, statusEl);
+  });
+}
+
 // ผูกปุ่มแชร์รูป: สร้างรูปแล้วแชร์/ดาวน์โหลด พร้อมแถวปุ่มแชร์ลิงก์ไปโซเชียล
 export function bindShare(button, statusEl, getArgs, filename, text) {
   const shareText = typeof text === 'function' ? text() : text;
@@ -260,15 +292,7 @@ export function bindShare(button, statusEl, getArgs, filename, text) {
   const actions = button.closest('.actions') || button;
   actions.insertAdjacentHTML('afterend', socialRow(shareText));
   const row = actions.nextElementSibling;
-  row.querySelector('[data-copy]').addEventListener('click', async (e) => {
-    const b = e.currentTarget;
-    try {
-      await navigator.clipboard.writeText(`${shareText}\n${b.dataset.copy}`);
-      statusEl.textContent = tr('คัดลอกลิงก์แล้ว วางในแชทหรือโพสต์ได้เลย', 'Link copied. Paste it in a chat or post.');
-    } catch {
-      statusEl.textContent = `${tr('คัดลอกไม่ได้ ลองคัดลอกลิงก์นี้เอง:', 'Could not copy. Copy this link yourself:')} ${b.dataset.copy}`;
-    }
-  });
+  row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
 
   button.addEventListener('click', async () => {
     button.disabled = true;

@@ -2,6 +2,7 @@ import { features, comingSoon } from './features/index.js';
 import { tr, lang, setLang, siteName } from './i18n.js';
 import { getProfile, setProfile, clearProfile, accuracy, bornDayOf, zodiacOf, animalOf, statusLabel, weekdayOf } from './profile.js';
 import { escapeHtml, todayKey } from './util.js';
+import { bindInvite } from './share.js';
 
 const app = document.getElementById('app');
 const back = document.querySelector('.back');
@@ -139,8 +140,10 @@ function renderHome() {
             <span class="table-legs" aria-hidden="true"></span>
           </div>`).join('')}
       </nav>
+      <div class="invite-slot"></div>
     </section>`;
   bindProfile(app.querySelector('.profile-slot'));
+  bindInvite(app.querySelector('.invite-slot'));
 }
 
 function route() {
