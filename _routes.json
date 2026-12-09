@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/js/*", "/css/*", "/character/*", "/tools/*", "/docs/*", "/*.png", "/*.svg", "/*.ico", "/*.json", "/*.txt", "/*.xml"]
+  "exclude": ["/js/*", "/css/*", "/character/*", "/img/*", "/tools/*", "/docs/*", "/*.png", "/*.svg", "/*.ico", "/*.json", "/*.txt", "/*.xml"]
 }

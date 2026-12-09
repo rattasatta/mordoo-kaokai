@@ -18,8 +18,9 @@ import tribute from './tribute.js';
 import dip from './dip.js';
 import months from './months.js';
 import first from './first.js';
+import wallpaper from './wallpaper.js';
 
-export const features = [first, siamsi, months, tribute, dip, tarot, socks, advent, color, wish];
+export const features = [first, wallpaper, siamsi, months, tribute, dip, tarot, socks, advent, color, wish];
 
 // ช่องว่างบนโต๊ะหมอดู ไว้บอกว่ามีของใหม่กำลังมา (ลบหรือแก้ได้ตามใจ)
 export const comingSoon = [];
