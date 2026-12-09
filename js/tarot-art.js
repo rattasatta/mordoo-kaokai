@@ -91,7 +91,8 @@ export function cat({ x = 100, y = 218, s = 1.1, colors = KAOKAI, eye = 'open', 
 
 // ---------- accessories (cat-local coordinates) ----------
 const acc = {
-  crown: `<path d="M-17 -58 L-19 -75 L-9 -66 L0 -80 L9 -66 L19 -75 L17 -58 Z" fill="${GOLD}" stroke="${GOLD_DEEP}" stroke-width="1.5"/><circle cx="0" cy="-66" r="2.6" fill="${RED}"/>`,
+  // มงกุฎสวมลงบนหัว ขอบมงกุฎกว้างทับโคนหูทั้งสองข้าง (อยู่หน้าหู ไม่ลอยอยู่ระหว่างหู)
+  crown: `<path d="M-27 -50 L-30 -74 L-15 -62 L0 -82 L15 -62 L30 -74 L27 -50 Z" fill="${GOLD}" stroke="${GOLD_DEEP}" stroke-width="1.5" stroke-linejoin="round"/><rect x="-29" y="-54" width="58" height="9" rx="3" fill="${GOLD}" stroke="${GOLD_DEEP}" stroke-width="1.5"/><circle cx="0" cy="-49.5" r="2.8" fill="${RED}"/><circle cx="-16" cy="-49.5" r="2" fill="#8FD3B4"/><circle cx="16" cy="-49.5" r="2" fill="#8FD3B4"/><circle cx="0" cy="-82" r="2.4" fill="${GOLD}"/>`,
   moon: `<path d="M2 -88 A11 11 0 1 0 2 -66 A8.5 8.5 0 1 1 2 -88 Z" fill="${GOLD}"/>`,
   infinity: `<path d="M-13 -84 C-13 -92 -3 -92 0 -84 C3 -76 13 -76 13 -84 C13 -92 3 -92 0 -84 C-3 -76 -13 -76 -13 -84 Z" fill="none" stroke="${GOLD}" stroke-width="2.6"/>`,
   flowers: [[-30, -46, '#F4A6B8'], [-21, -56, '#FFFFFF'], [-8, -61, '#E5383B'], [6, -61, '#FFFFFF'], [19, -56, '#F4A6B8'], [29, -46, '#E5383B']]
@@ -253,7 +254,7 @@ const MOOD = {
   'swords-8': { pose: 'loaf', eye: 'closed' }, 'swords-9': { pose: 'sleep' }, 'swords-10': { pose: 'sleep' },
   'pentacles-5': { pose: 'loaf', eye: 'closed' }, 'cups-9': { pose: 'cheer', eye: 'happy' }, 'cups-10': { pose: 'cheer', eye: 'happy' },
 };
-const tiara = `<path d="M-16 -60 L-12 -70 L-6 -63 L0 -74 L6 -63 L12 -70 L16 -60 Z" fill="${GOLD}" stroke="${GOLD_DEEP}" stroke-width="1.2"/><circle cx="0" cy="-66" r="2.4" fill="#8FD3B4"/>`;
+const tiara = `<path d="M-27 -47 Q0 -57 27 -47 L22 -55 L14 -58 L8 -66 L0 -61 L-8 -66 L-14 -58 L-22 -55 Z" fill="${GOLD}" stroke="${GOLD_DEEP}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-27 -47 Q0 -57 27 -47" stroke="${GOLD_DEEP}" stroke-width="2.4" fill="none"/><circle cx="0" cy="-58" r="2.6" fill="#8FD3B4"/><circle cx="-13" cy="-53.5" r="1.6" fill="#F4A6B8"/><circle cx="13" cy="-53.5" r="1.6" fill="#F4A6B8"/>`;
 const scarf = `<path d="M-24 -2 Q0 10 24 -2 L24 6 Q0 18 -24 6 Z" fill="${RED}"/><path d="M12 6 L18 26 L8 24 Z" fill="${RED_DEEP}"/>`;
 export const minorLabel = r => (r === 1 ? 'A' : r <= 10 ? String(r) : ['P', 'Kn', 'Q', 'K'][r - 11]);
 
