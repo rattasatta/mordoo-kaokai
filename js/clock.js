@@ -1,6 +1,8 @@
-// เวลาปัจจุบันของเว็บ ทดลองเวลาอื่นได้ด้วย ?now=2026-12-31T23:59:50+07:00 (นาฬิกาเดินต่อจากเวลานั้น)
+// เวลาปัจจุบันของเว็บ ตอนทดสอบในเครื่องลองเวลาอื่นได้ด้วย ?now=2026-12-31T23:59:50+07:00 (นาฬิกาเดินต่อจากเวลานั้น)
 // ใช้ตรวจเคาท์ดาวน์ / ดวงแรกของปี / ธีมตามวันที่ ก่อนถึงวันจริง
-const q = new URLSearchParams(location.search).get('now');
+// ใช้ได้เฉพาะตอนทดสอบในเครื่อง (localhost) บนเว็บจริงไม่สนใจ ?now= กันเปิดดวงแรกของปีก่อนเวลา
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.(localhost|test)$/.test(location.hostname);
+const q = LOCAL ? new URLSearchParams(location.search).get('now') : null;
 const sim = q ? Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(q) ? q : `${q}+07:00`) : NaN;
 const offset = Number.isFinite(sim) ? sim - Date.now() : 0;
 
