@@ -72,6 +72,18 @@ a { color: inherit; }
   to { transform: translate(var(--drift), 105vh); }
 }
 
+/* พลุปีใหม่ (ธีม newyear) */
+.snow .fx-burst { position: absolute; width: 0; height: 0; }
+.snow .fx-burst i { top: 0; left: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); opacity: 0; animation: burst 4s ease-out infinite; }
+@keyframes burst {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  6% { opacity: 1; }
+  55% { opacity: .9; }
+  85%, 100% { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; }
+}
+.snow i.fx-confetti { width: 6px; height: 10px; border-radius: 1px; opacity: .7; animation: confetti linear infinite; }
+@keyframes confetti { to { transform: translate(var(--drift), 105vh) rotate(calc(var(--spin) * 720deg)); } }
+
 .top, #app, .foot { position: relative; z-index: 1; }
 
 .top { max-width: 720px; width: 100%; margin: 0 auto; padding: 16px 20px 0; min-height: 52px; display: flex; align-items: center; }
@@ -123,7 +135,7 @@ html[lang=en] .plaque h1 { font-size: clamp(1.1rem, 5.4vw, var(--t-xl)); }
 
 /* personal fortune card: nickname + birthday, kept on this device */
 .profile-slot { max-width: 400px; margin: 18px auto 0; }
-.profile-card { border: 1.5px dashed rgba(230,181,74,.55); border-radius: 16px; padding: 12px 18px; background: rgba(9,28,23,.5); }
+.profile-card { border: 1.5px dashed rgba(230,181,74,.55); border-radius: 16px; padding: 12px 18px; background: rgba(0,0,0,.22); }
 .profile-card summary { cursor: pointer; list-style: none; color: var(--gold-soft); font-family: var(--display); font-size: var(--t-base); text-align: center; }
 .profile-card summary::-webkit-details-marker { display: none; }
 .profile-card summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }

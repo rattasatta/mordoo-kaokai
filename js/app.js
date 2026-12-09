@@ -3,6 +3,9 @@ import { tr, lang, setLang, siteName } from './i18n.js';
 import { getProfile, setProfile, clearProfile, accuracy, bornDayOf, zodiacOf, animalOf, statusLabel, weekdayOf } from './profile.js';
 import { escapeHtml, todayKey } from './util.js';
 import { bindInvite } from './share.js';
+import { theme, applyTheme, startEffect } from './theme.js';
+
+applyTheme();
 
 const app = document.getElementById('app');
 const back = document.querySelector('.back');
@@ -115,17 +118,17 @@ function bindProfile(slot, editing = false) {
 
 function renderHome() {
   back.hidden = true;
-  document.title = `${siteName()} — ${tr('เสี่ยงทายรับคริสต์มาส', 'Christmas fortunes')}`;
+  document.title = `${siteName()} — ${theme.tagline()}`;
   app.innerHTML = `
     <section class="home">
       <div class="plaque">
         <h1>${siteName()}</h1>
       </div>
-      <p class="lede">${tr('<span>คริสต์มาสนี้ ขอน้องก้าวก่ายก้าวก่ายดวงคุณหน่อย</span> <span>เลือกของบนโต๊ะหมอดู แล้วตั้งจิตถึงปี 2570</span>', '<span>This Christmas, let Kaokai meddle with your fortune.</span> <span>Pick something from the fortune table and think of 2027.</span>')}</p>
+      <p class="lede">${theme.lede()}</p>
       <div class="profile-slot"></div>
-      <img class="mascot" src="character/kaokai-santa.svg" alt="${tr('น้องก้าวก่ายแต่งชุดซานต้า ถือกระบอกเซียมซี', 'Kaokai the cat in a Santa suit, holding a fortune-stick cup')}" width="260" height="312">
+      <img class="mascot" src="${theme.mascot}" alt="${theme.mascotAlt()}" width="260" height="312">
       <nav class="fortune-table" aria-label="${tr('เลือกวิธีเสี่ยงทาย', 'Choose a fortune')}">
-        ${features.map(f => `
+        ${features.filter(f => !theme.hide.includes(f.id)).map(f => `
           <a class="offering" href="#${f.id}">
             <span class="offering-icon" aria-hidden="true">${f.icon}</span>
             <span class="offering-name">${f.name()}</span>
@@ -167,16 +170,5 @@ window.addEventListener('hashchange', route);
 window.addEventListener('langchange', route);
 route();
 
-// หิมะเบาๆ (ปิดเองถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว)
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const snow = document.querySelector('.snow');
-  for (let i = 0; i < 28; i++) {
-    const s = document.createElement('i');
-    s.style.left = `${Math.random() * 100}%`;
-    s.style.animationDuration = `${9 + Math.random() * 10}s`;
-    s.style.animationDelay = `${-Math.random() * 18}s`;
-    s.style.setProperty('--size', `${2 + Math.random() * 4}px`);
-    s.style.setProperty('--drift', `${-20 + Math.random() * 40}px`);
-    snow.append(s);
-  }
-}
+// ฉากหลังตามธีม (หิมะ พลุ ฯลฯ) ปิดเองถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว
+startEffect(document.querySelector('.snow'));

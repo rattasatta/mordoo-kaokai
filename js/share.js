@@ -2,10 +2,11 @@
 // ใช้ร่วมกันได้ทุกฟีเจอร์: renderCard({ heading, title, badge, verse, rows, note })
 
 import { tr, lang, siteName } from './i18n.js';
+import { theme } from './theme.js';
 
 const W = 1080, H = 1350;
 const C = {
-  pine: '#0F2B23', pineDeep: '#091C17', lacquer: '#B81D2B', lacquerDeep: '#861422',
+  pine: theme.share.bg, pineDeep: theme.share.bgDeep, lacquer: '#B81D2B', lacquerDeep: '#861422',
   gold: '#E6B54A', goldSoft: '#F2D58C', paper: '#F3E2BE', ink: '#2B1B12', snow: '#FFFCF5',
 };
 const DISPLAY = '"Chonburi", "Leelawadee UI", "Thonburi", serif';
@@ -17,7 +18,7 @@ function mascot() {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = 'character/kaokai-santa.svg';
+    img.src = theme.mascot;
   });
   return mascotPromise;
 }
@@ -304,8 +305,7 @@ async function copyLink(text, statusEl) {
 
 // กล่องชวนเพื่อนมาเล่นที่หน้าแรก: ปุ่มเปิดเมนูแชร์ของเครื่อง (เฉพาะเครื่องที่มี) + แถวปุ่มโซเชียล
 export function bindInvite(slot) {
-  const text = tr('มาให้น้องก้าวก่ายก้าวก่ายดวงรับคริสต์มาสกัน มีเซียมซี ไพ่ยิปซี ล้วงขนม และอีกเพียบ',
-    'Let Kaokai the cat meddle with your Christmas fortune: fortune sticks, tarot, a lucky dip and more.');
+  const text = theme.invite();
   slot.innerHTML = `
     <section class="invite">
       <h2>${tr('ชวนเพื่อนมาเสี่ยงทาย', 'Bring your friends along')}</h2>

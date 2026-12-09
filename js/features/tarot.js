@@ -18,6 +18,8 @@ const shuffleWith = (arr, rand) => {
 import { rngFor, forName, kaokaiSays, getProfile } from '../profile.js';
 import { bindShare } from '../share.js';
 import { cardSVG, backSVG } from '../tarot-art.js';
+import { theme } from '../theme.js';
+const tarotTitle = () => tr(`ไพ่ยิปซี${theme.festival()}`, `${theme.festival()} Tarot`);
 
 const icon = `
 <svg viewBox="0 0 92 112">
@@ -139,7 +141,7 @@ function mount(el) {
     const nextPick = k => tr(`เลือกใบที่ ${k + 1} จาก ${n}: ${positions[k].label}`, `Pick card ${k + 1} of ${n}: ${positions[k].label}`);
 
     el.innerHTML = `
-      <h1>${tr('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot')}</h1>
+      <h1>${tarotTitle()}</h1>
       <div class="focus-pick spread-pick" role="group" aria-label="${tr('เลือกแบบเปิดไพ่', 'Choose a spread')}">
         ${all.map(s => `<button type="button" class="focus-chip" data-spread="${s.id}" aria-pressed="${s.id === sp.id}">${s.chip}</button>`).join('')}
       </div>
@@ -333,7 +335,7 @@ function mount(el) {
         ? [{ label: short(chosen[0]), text: textOf(chosen[0], positions[0].key) }]
         : chosen.map((c, i) => ({ label: positions[i].label, text: sp.id === 'horseshoe' ? tr(`${c.th}: ${c.theme}`, c.name) : sp.id === 'year' ? `${c.th}: ${c.theme}` : `${short(c)}: ${textOf(c, positions[i].key)}` }));
       bindShare(reading.querySelector('[data-save]'), reading.querySelector('.save-status'), () => ({
-        heading: forName('ไพ่ยิปซีคริสต์มาส', 'Christmas Tarot'),
+        heading: forName(tarotTitle(), tarotTitle()),
         title,
         images: chosen.map(c => cardSVG(c)),
         rows,

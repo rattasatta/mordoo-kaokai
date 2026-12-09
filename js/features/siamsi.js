@@ -6,6 +6,7 @@ import { tr, byLang, isEn } from '../i18n.js';
 import { thaiNum, wait, escapeHtml, store, todayKey } from '../util.js';
 import { rngFor, birthNumber, getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
+import { theme } from '../theme.js';
 
 const icon = `
 <svg viewBox="0 0 92 112">
@@ -103,7 +104,7 @@ function mount(el) {
     <h1>${tr('เซียมซีซานต้า', 'Santa Fortune Sticks')}</h1>
     <p class="hint">${tr('ตั้งจิตนึกถึงเรื่องที่อยากรู้ในปีใหม่ แล้วกดเขย่า หรือจับมือถือเขย่าแรงๆ รัวๆ สักสองสามวิ', 'Think of a question about the new year, then tap shake, or shake your phone hard for a couple of seconds.')}</p>
     <div class="shrine">
-      <img src="character/kaokai-santa.svg" alt="${tr('น้องก้าวก่ายถือกระบอกเซียมซี', 'Kaokai holding a cup of fortune sticks')}" width="280" height="336">
+      <img src="${theme.mascot}" alt="${tr('น้องก้าวก่ายถือกระบอกเซียมซี', 'Kaokai holding a cup of fortune sticks')}" width="280" height="336">
       <div class="stick" aria-hidden="true"><span></span></div>
     </div>
     <div class="shake-meter" hidden><span class="shake-meter-label">${tr('เขย่าแรงๆ อีก!', 'Keep shaking!')}</span><span class="shake-meter-bar"><i></i></span></div>

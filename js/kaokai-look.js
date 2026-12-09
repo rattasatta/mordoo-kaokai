@@ -10,6 +10,7 @@
 //   kaokaiLook({ hold })            ถือของที่ส่งมาเป็น SVG markup (กรอบ 120x120) เช่น ขนมสามเหลี่ยมมีเลข
 //   kaokaiLook({ sleep: true })     หลับบนถาด
 
+import { theme } from './theme.js';
 import { itemBody } from './tribute-art.js';
 
 const place = (id, x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(-60 -60)">${itemBody(id)}</g>`;
@@ -33,6 +34,20 @@ const SANTA_HAT = `
     <path d="M150 108 C158 40 228 18 270 48 C292 64 302 90 304 114 L288 112 C284 92 274 80 262 78 L262 108 Z" fill="url(#kl-suit)"/>
     <rect x="128" y="96" width="156" height="30" rx="15" fill="#fffaf2"/>
   </g>`;
+const PARTY_HAT = `
+  <g transform="rotate(12 205 105)">
+      <clipPath id="kl-cone"><path d="M150 112 L214 16 L272 112 Z"/></clipPath>
+      <path d="M150 112 L214 16 L272 112 Z" fill="#F2C230"/>
+      <g clip-path="url(#kl-cone)" fill="#2E4FB0">
+        <path d="M120 20 L320 56 L320 76 L120 40 Z"/><path d="M120 62 L320 98 L320 118 L120 82 Z"/>
+      </g>
+      <g fill="#fffaf2"><circle cx="196" cy="58" r="4"/><circle cx="232" cy="88" r="4"/><circle cx="214" cy="40" r="3.5"/><circle cx="182" cy="96" r="3.5"/></g>
+      <rect x="132" y="98" width="158" height="28" rx="14" fill="#C8102E"/>
+      <g fill="#F2D58C"><circle cx="160" cy="112" r="4.5"/><circle cx="190" cy="112" r="4.5"/><circle cx="220" cy="112" r="4.5"/><circle cx="250" cy="112" r="4.5"/></g>
+    </g>`;
+const PARTY_POM = `<g transform="rotate(12 205 105)"><g class="pom">
+      <path d="M214 18 L198 6 M214 18 L230 6 M214 18 L214 -2 M214 18 L202 0 M214 18 L226 0" stroke="#F2D58C" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="214" cy="16" r="11" fill="#F58F98"/></g></g>`;
 const SANTA_POM = `<g transform="rotate(12 205 105)"><circle class="pom" cx="304" cy="120" r="16" fill="#fffaf2"/></g>`;
 
 const COLLAR = `
@@ -121,6 +136,7 @@ const NOM = `<g fill="#E9BF78" stroke="#5A3A22" stroke-width="2"><circle cx="150
 export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '', hold = '', sleep = false, label = '' } = {}) {
   const wear = WEAR[wearId] || {};
   const hat = sleep || !wearId || wear.hat;
+  const party = theme.hat === 'party';
   const eyes = sleep ? EYE_SLEEP : food ? EYE_HAPPY : EYE_OPEN;
   // ได้ทั้งขนมและของเล่น: ถือขนม ของเล่นวางพื้นข้างตัว
   const groundToy = snack && toy ? toy : '';
@@ -166,7 +182,7 @@ export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '',
     <radialGradient id="kl-iris" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#dcf6e8"/><stop offset="0.5" stop-color="#97d6b8"/><stop offset="1" stop-color="#4c9a7d"/></radialGradient>
     <radialGradient id="kl-pupil" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#3a3530"/><stop offset="0.7" stop-color="#16120f"/><stop offset="1" stop-color="#0b0908"/></radialGradient>
     <radialGradient id="kl-fur" cx="50%" cy="32%" r="72%"><stop offset="0" stop-color="#f1cc98"/><stop offset="1" stop-color="#d49b5f"/></radialGradient>
-    <radialGradient id="kl-suit" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#e5474f"/><stop offset="1" stop-color="#aa202c"/></radialGradient>
+    <radialGradient id="kl-suit" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="${theme.suit[0]}"/><stop offset="1" stop-color="${theme.suit[1]}"/></radialGradient>
     <clipPath id="kl-body"><ellipse cx="200" cy="398" rx="106" ry="76"/></clipPath>
     ${wear.defs || ''}
   </defs>
@@ -212,8 +228,8 @@ export function kaokaiLook({ food = '', snack = '', toy = '', wear: wearId = '',
     <path d="M106 138 Q102 98 114 88 Q134 98 150 114 Z" fill="#f4bcb4"/>
     <path d="M308 152 Q316 86 290 70 Q258 82 234 108 Z" fill="#dda669"/>
     <path d="M294 138 Q298 98 286 88 Q266 98 250 114 Z" fill="#f4bcb4"/>
-    ${hat ? SANTA_HAT : ''}
-    ${hat ? SANTA_POM : ''}
+    ${hat ? (party ? PARTY_HAT : SANTA_HAT) : ''}
+    ${hat ? (party ? PARTY_POM : SANTA_POM) : ''}
     ${wear.front || ''}
   </g>
   ${plate}

@@ -5,6 +5,7 @@ import { escapeHtml, store } from '../util.js';
 import { getProfile, forName, kaokaiSays } from '../profile.js';
 import { bindShare } from '../share.js';
 import { cat } from '../tarot-art.js';
+import { theme } from '../theme.js';
 
 const icon = `<svg viewBox="0 0 92 112">
   <path d="M22 40 L36 30 Q46 38 56 30 L70 40 L80 58 L68 64 L66 104 L26 104 L24 64 L12 58 Z" fill="#C8102E" stroke="#E6B54A" stroke-width="2.5"/>
@@ -138,7 +139,7 @@ function mount(el) {
       <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>
 
-      <h2 class="wk-title">${tr('แถม: สีชุดปาร์ตี้คริสต์มาส', 'Bonus: your Christmas party colours')}</h2>
+      <h2 class="wk-title">${tr(`แถม: สีชุดปาร์ตี้${theme.festival()}`, `Bonus: your ${theme.festival()} party colours`)}</h2>
       <article class="slip is-open outfit">
         <div class="outfit-art">${outfitCat(d)}</div>
         <dl>
