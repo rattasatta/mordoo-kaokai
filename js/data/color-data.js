@@ -36,3 +36,6 @@ export const birthDays = [
 
 // Date.getDay() -> key (พุธต้องเช็กเวลาเกิดอีกที)
 export const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+// สีทั้งหมด ใช้หาสีประจำวันและสีสำรองในตาราง 7 วัน
+export { C as colors };

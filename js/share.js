@@ -60,7 +60,7 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '', mascot: showMascot = true }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null }) {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -96,7 +96,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
 
   // paper panel
   const panelX = 80, panelY = 250, panelW = W - 160, panelH = 940;
-  const mascotOnTop = images.length > 0;
+  const mascotOnTop = images.length > 0 || !!table;
   // ฟีเจอร์ที่รูปหลักเป็นน้องก้าวก่ายอยู่แล้ว ส่ง mascot: false ไม่ต้องวาดซ้ำ
   const reserve = mascotOnTop && showMascot;
   ctx.save();
@@ -161,6 +161,45 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
       ix += cw + gap;
     }
     y += ch + 44;
+  }
+
+  // ตารางสี เช่น สีเสื้อ 7 วัน: แถวละวัน ช่องละจุดสีพร้อมชื่อสี
+  if (table) {
+    y += 30; // เว้นที่ให้น้องก้าวก่ายมุมขวาบน ไม่ให้ทับหัวตาราง
+    // ความสูงแถวย่อตามที่เหลือเหนือข้อความท้ายรูป (หัวข้อหรือ note ยาวสองบรรทัดก็ยังพอ)
+    ctx.font = `400 34px ${BODY}`;
+    const nLines = note ? wrap(ctx, note, textW).length : 0;
+    const bottom = panelY + panelH - 70 - Math.max(0, nLines - 1) * 50 - 80;
+    const labelW = 150, colW = (textW - labelW) / table.head.length;
+    const rowH = Math.min(76, Math.floor((bottom - y - 26) / table.rows.length));
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(43,27,18,0.6)'; ctx.font = `500 28px ${BODY}`;
+    table.head.forEach((h, i) => ctx.fillText(h, left + labelW + colW * (i + 0.5), y + 4));
+    y += 26;
+    for (const r of table.rows) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = r.dot || C.lacquer; ctx.beginPath(); ctx.arc(left + 12, y + rowH / 2 - 2, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.lacquerDeep; ctx.font = `500 30px ${BODY}`;
+      ctx.fillText(r.label, left + 30, y + rowH / 2 + 8);
+      r.cells.forEach((cs, i) => {
+        const cx = left + labelW + colW * (i + 0.5);
+        const tight = rowH < 66; // แถวเตี้ย ย่อจุดสีกับชื่อสีลง
+        const rr = cs.length > 1 ? (tight ? 9 : 13) : (tight ? 12 : 17), step = rr * 2 + 6;
+        cs.forEach((c, j) => {
+          const x = cx + (j - (cs.length - 1) / 2) * step;
+          ctx.beginPath(); ctx.arc(x, y + (tight ? 16 : rr + 6), rr, 0, Math.PI * 2);
+          ctx.fillStyle = c.hex; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(43,27,18,0.3)'; ctx.stroke();
+        });
+        ctx.textAlign = 'center'; ctx.fillStyle = C.ink;
+        const name = cs.map(c => c.name).join(' ');
+        let fs = tight ? 20 : 24; ctx.font = `300 ${fs}px ${BODY}`;
+        while (ctx.measureText(name).width > colW - 8 && fs > 16) ctx.font = `300 ${--fs}px ${BODY}`;
+        ctx.fillText(name, cx, y + rowH - (tight ? 6 : 10));
+      });
+      ctx.fillStyle = 'rgba(43,27,18,0.1)'; ctx.fillRect(left, y + rowH, textW, 2);
+      y += rowH;
+    }
+    ctx.textAlign = 'left';
+    y += 30;
   }
 
   if (verse) {

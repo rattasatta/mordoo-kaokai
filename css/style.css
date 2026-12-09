@@ -575,3 +575,23 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .invite p { margin: 0 auto; max-width: 26em; color: rgba(255,252,245,.8); }
 .invite .actions { margin: 18px 0 4px; }
 .invite .social { margin-top: 18px; }
+
+/* ---------- สีเสื้อ 7 วัน ---------- */
+.wk-for { margin: 0; font-weight: 500; color: rgba(43,27,18,.7); }
+.wk-title { margin: 34px 0 10px; font-family: var(--display); font-weight: 400; font-size: var(--t-lg); color: var(--gold-soft); text-align: center; }
+.wk-wrap { background: var(--paper, #F3E2BE); color: var(--ink); border-radius: 12px; padding: 10px 6px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+.wk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.wk thead th { font-weight: 500; color: rgba(43,27,18,.6); padding: 2px 0 8px; }
+.wk thead th:first-child { width: 22%; }
+.wk tbody th { text-align: left; font-weight: 500; color: var(--lacquer-deep); padding-left: 6px; white-space: nowrap; }
+.wk tbody th .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.wk td { text-align: center; padding: 7px 1px; vertical-align: top; }
+.wk tbody tr + tr > * { border-top: 1px solid rgba(43,27,18,.1); }
+.wk tr.is-today > * { background: rgba(230,181,74,.32); }
+.wk tr.is-today > th { border-radius: 8px 0 0 8px; }
+.wk tr.is-today > td:last-child { border-radius: 0 8px 8px 0; }
+.wk-sw { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(43,27,18,.3); }
+.wk-sws { display: flex; justify-content: center; gap: 2px; }
+.wk-avoid .wk-sw { width: 15px; height: 15px; }
+.wk-n { display: block; margin-top: 2px; line-height: 1.25; overflow-wrap: anywhere; }
+.wk-note { margin-top: 10px; }

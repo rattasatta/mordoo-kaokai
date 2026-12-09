@@ -35,14 +35,48 @@ const swatch = (c) => `<span class="chip"><span class="swatch" style="background
 
 // "คนเกิดวันจันทร์" / "Born on a Monday"
 const bornOn = label => tr(`คนเกิดวัน${label}`, `Born on a ${label}`);
+const shortDay = label => label.replace(/\s*\(.*\)\s*/, '');
+
+// สีประจำวันตามทักษา ใช้เป็นสีเสริมงานของวันนั้น และเป็นสีสำรองเวลาสีไหนชนกาลกิณี
+const DAY_COLOR = { sun: 'red', mon: 'yellow', tue: 'pink', wed: 'green', thu: 'orange', fri: 'sky', sat: 'purple' };
+const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+// ตารางสีเสื้อ 7 วันของคนเกิดวัน b: แต่ละวันใช้สีของวันนั้น แล้วเปลี่ยนสีที่ชนกาลกิณีของวันเกิดออก
+function weekFor(b, birthDays, colors) {
+  return WEEK.map((k) => {
+    const w = birthDays.find(d => d.key === k);
+    const avoid = [...w.avoid, ...b.avoid].filter((c, i, a) => a.findIndex(x => x.hex === c.hex) === i);
+    const bad = new Set(avoid.map(c => c.hex));
+    const backup = [colors[DAY_COLOR[k]], b.luck, b.charm, b.wealth, colors.gold, colors.white];
+    const used = new Set();
+    const fix = (c) => {
+      const pick = [c, ...backup].find(x => !bad.has(x.hex) && !used.has(x.hex)) || c;
+      used.add(pick.hex);
+      return pick;
+    };
+    const work = fix(colors[DAY_COLOR[k]]);
+    const money = fix(w.wealth);
+    const love = fix(w.charm);
+    const luck = fix(w.luck);
+    // ช่องเลี่ยงโชว์แค่กาลกิณีของวันนั้น ส่วนกาลกิณีของวันเกิดบอกไว้ใต้ตารางครั้งเดียว
+    return { key: k, label: shortDay(w.label), dot: w.dot, work, money, love, luck, avoid: w.avoid, avoidAll: avoid };
+  });
+}
+
+const CATS = () => [
+  ['work', tr('งาน', 'Work')],
+  ['money', tr('เงิน', 'Money')],
+  ['love', tr('รัก', 'Love')],
+  ['luck', tr('โชค', 'Luck')],
+];
 
 function mount(el) {
-  const { birthDays, dayKeys } = byLang(TH, EN);
+  const { birthDays, dayKeys, colors } = byLang(TH, EN);
   const last = store.get('birthday', null);
 
   el.innerHTML = `
-    <h1>${tr('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours')}</h1>
-    <p class="hint">${tr('บอกน้องก้าวก่ายว่าคุณเกิดวันอะไร แล้วจะแนะนำสีชุดไปปาร์ตี้คริสต์มาสให้ปังทั้งคืน', 'Tell Kaokai which day of the week you were born, and get outfit colours that make your Christmas party shine.')}</p>
+    <h1>${tr('สีเสื้อมงคลประจำวัน', 'Lucky Colours of the Week')}</h1>
+    <p class="hint">${tr('บอกน้องก้าวก่ายว่าคุณเกิดวันอะไร แล้วจะจัดตารางสีเสื้อทั้ง 7 วันให้ ทั้งสีเสริมงาน เงิน ความรัก และโชคลาภ', 'Tell Kaokai which day of the week you were born, and get a 7-day table of colours to wear for work, money, love and luck.')}</p>
     <div class="daypick" role="group" aria-label="${tr('เลือกวันเกิด', 'Choose your birth day')}">
       ${birthDays.map(d => `<button class="daychip" type="button" data-k="${d.key}" aria-pressed="false"><span class="dot" style="background:${d.dot}"></span>${d.label}</button>`).join('')}
     </div>
@@ -64,35 +98,67 @@ function mount(el) {
     const d = birthDays.find(b => b.key === key);
     store.set('birthday', key);
     chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === key)));
+    const week = weekFor(d, birthDays, colors);
+    const todayKey = dayKeys[new Date().getDay()];
+    const t = week.find(w => w.key === todayKey);
+    const cats = CATS();
+    const avoidNames = cs => cs.map(c => c.name).join(tr(' ', ', '));
+
     result.innerHTML = `
-      <article class="slip is-open outfit">
+      <article class="slip is-open outfit wk-today">
         <div class="slip-head">
-          <div class="slip-no">${escapeHtml(bornOn(d.label))}</div>
+          <div class="slip-no">${escapeHtml(tr(`วันนี้วัน${t.label}`, `Today is ${t.label}`))}</div>
         </div>
+        <p class="wk-for">${escapeHtml(bornOn(d.label))}</p>
+        <div class="outfit-art">${outfitCat({ luck: t.luck, charm: t.love, wealth: t.money })}</div>
+        <dl>
+          <dt>${tr('สีเสริมโชคลาภ', 'Luck')}</dt><dd>${swatch(t.luck)} ${tr('สีหลักของวันนี้', 'Your main colour today')}</dd>
+          <dt>${tr('สีเสริมการงาน', 'Work')}</dt><dd>${swatch(t.work)}</dd>
+          <dt>${tr('สีเรียกทรัพย์', 'Money')}</dt><dd>${swatch(t.money)}</dd>
+          <dt>${tr('สีเสริมเสน่ห์', 'Love')}</dt><dd>${swatch(t.love)}</dd>
+          <dt>${tr('สีที่ควรเลี่ยง', 'Avoid')}</dt><dd>${t.avoidAll.map(swatch).join(' ')}</dd>
+        </dl>
+      </article>
+
+      <h2 class="wk-title">${tr('ตารางสีเสื้อ 7 วัน', 'Your 7-day colour table')}</h2>
+      <div class="wk-wrap">
+        <table class="wk">
+          <thead><tr><th></th>${cats.map(([, l]) => `<th>${l}</th>`).join('')}<th>${tr('เลี่ยง', 'Avoid')}</th></tr></thead>
+          <tbody>
+            ${week.map(w => `
+              <tr class="${w.key === todayKey ? 'is-today' : ''}">
+                <th><span class="dot" style="background:${w.dot}"></span>${escapeHtml(tr(w.label, w.label.slice(0, 3)))}</th>
+                ${cats.map(([k]) => `<td><span class="wk-sw" style="background:${w[k].hex}"></span><span class="wk-n">${escapeHtml(w[k].name)}</span></td>`).join('')}
+                <td class="wk-avoid"><span class="wk-sws">${w.avoid.map(c => `<span class="wk-sw" style="background:${c.hex}"></span>`).join('')}</span><span class="wk-n">${escapeHtml(avoidNames(w.avoid))}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint wk-note">${escapeHtml(tr(`สีกาลกิณีของคนเกิดวัน${d.label} (${avoidNames(d.avoid)}) ถูกตัดออกจากทุกวันแล้ว`, `Unlucky colours for people born on a ${d.label} (${avoidNames(d.avoid)}) are left out of every day.`))}</p>
+      <div class="actions"><button class="btn" type="button" data-save></button></div>
+      <p class="hint save-status" role="status"></p>
+
+      <h2 class="wk-title">${tr('แถม: สีชุดปาร์ตี้คริสต์มาส', 'Bonus: your Christmas party colours')}</h2>
+      <article class="slip is-open outfit">
         <div class="outfit-art">${outfitCat(d)}</div>
         <dl>
           <dt>${tr('สีหลักของชุด', 'Main colour')}</dt><dd>${swatch(d.luck)} ${tr('เสริมดวงทั้งคืน', 'Lucky all night')}</dd>
           <dt>${tr('สีเสริมเสน่ห์', 'Charm colour')}</dt><dd>${swatch(d.charm)} ${tr('ใส่เป็นหมวก ผ้าพันคอ หรือเครื่องประดับ', 'As a hat, scarf or jewellery')}</dd>
           <dt>${tr('สีเรียกทรัพย์', 'Wealth colour')}</dt><dd>${swatch(d.wealth)} ${tr('กระเป๋าหรือกล่องของขวัญ', 'A bag or gift box')}</dd>
-          <dt>${tr('สีที่ควรเลี่ยง', 'Avoid')}</dt><dd>${d.avoid.map(swatch).join(' ')}</dd>
           <dt>${tr('ของขวัญนำโชค', 'Lucky gift')}</dt><dd>${escapeHtml(d.gift)}</dd>
         </dl>
         <p class="slip-cat">${escapeHtml(kaokaiSays())} ${escapeHtml(d.tip)}</p>
-      </article>
-      <div class="actions"><button class="btn" type="button" data-save></button></div>
-      <p class="hint save-status" role="status"></p>`;
+      </article>`;
+
     bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-      heading: forName('สีมงคลชุดปาร์ตี้', 'Lucky Party Colours'),
+      heading: forName('สีเสื้อมงคล 7 วัน', 'Lucky colours of the week'),
       title: bornOn(d.label),
-      rows: [
-        { label: tr('สีหลัก', 'Main'), text: d.luck.name },
-        { label: tr('เสริมเสน่ห์', 'Charm'), text: d.charm.name },
-        { label: tr('เรียกทรัพย์', 'Wealth'), text: d.wealth.name },
-        { label: tr('ควรเลี่ยง', 'Avoid'), text: d.avoid.map(c => c.name).join(tr(' ', ', ')) },
-        { label: tr('ของขวัญ', 'Gift'), text: d.gift },
-      ],
-      note: `${kaokaiSays()} ${d.tip}`,
-    }), `color-kaokai-${d.key}.png`, tr(`สีชุดปาร์ตี้คริสต์มาสของคนเกิดวัน${d.label} จากน้องก้าวก่าย`, `Kaokai's Christmas party colours for people born on a ${d.label}`));
+      table: {
+        head: [...cats.map(([, l]) => l), tr('เลี่ยง', 'Avoid')],
+        rows: week.map(w => ({ label: tr(w.label, w.label.slice(0, 3)), dot: w.dot, cells: [[w.work], [w.money], [w.love], [w.luck], w.avoid] })),
+      },
+      note: `${kaokaiSays()} ${tr('ใส่สีมงคลแล้วอย่าลืมยิ้มด้วยนะเหมียว', 'Wear your colour and remember to smile, meow.')}`,
+    }), `colors-kaokai-${d.key}.png`, tr(`ตารางสีเสื้อมงคล 7 วันของคนเกิดวัน${d.label} จากน้องก้าวก่าย`, `Kaokai's 7-day lucky colours for people born on a ${d.label}`));
     if (scroll) result.querySelector('.slip').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -129,4 +195,4 @@ function mount(el) {
   }
 }
 
-export default { id: 'color', name: () => tr('สีมงคลชุดปาร์ตี้', 'Lucky party colours'), blurb: () => tr('ใส่สีอะไรไปปาร์ตี้ให้ปัง', 'What to wear to shine'), icon, mount };
+export default { id: 'color', name: () => tr('สีเสื้อมงคล', 'Lucky colours'), blurb: () => tr('สีเสื้อ 7 วันตามวันเกิด', 'What to wear each day'), icon, mount };
