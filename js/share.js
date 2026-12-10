@@ -54,6 +54,13 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+const loadImage = (src) => new Promise((resolve) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => resolve(null);
+  img.src = src;
+});
+
 const svgImage = (svg) => new Promise((resolve) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -61,8 +68,11 @@ const svgImage = (svg) => new Promise((resolve) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], imageGap = 30, rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null, months = null }) {
+export async function renderCard({ heading, title, badge, verse, images = [], imageSize = [190, 304], imageGap = 30, rows = [], note, compact = false, stamp = '', mascot: showMascot = true, table = null, months = null, hero = null }) {
   await document.fonts.ready;
+  // hero: รูปใหญ่มุมขวาบนข้างหัวเรื่อง แทนน้องก้าวก่ายซานต้า เช่น รูปน้องนอนหงายในหน้าลูบพุง { src, w, h }
+  const heroImg = hero ? await loadImage(hero.src) : null;
+  if (heroImg) showMascot = false;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -145,6 +155,13 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
     ctx.restore();
   }
 
+  if (heroImg) {
+    ctx.save(); ctx.shadowColor = 'rgba(43,27,18,0.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    ctx.drawImage(heroImg, panelX + panelW - 50 - hero.w, panelY + 18, hero.w, hero.h);
+    canvas.hero = { x: panelX + panelW - 50 - hero.w, y: panelY + 18, w: hero.w, h: hero.h };
+    ctx.restore();
+    y = Math.max(y, panelY + hero.h + 64);
+  }
   y = Math.max(y, panelY + 210);
   ctx.fillStyle = 'rgba(43,27,18,0.18)'; ctx.fillRect(left, y - 30, textW, 3);
 
@@ -249,7 +266,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
   let noteTop = panelY + panelH - 40;
   if (note) {
     ctx.font = `400 34px ${BODY}`;
-    noteLines = wrap(ctx, note, mascotOnTop ? textW : textW - 250);
+    noteLines = wrap(ctx, note, mascotOnTop || !showMascot ? textW : textW - 250);
     noteTop = panelY + panelH - 70 - (noteLines.length - 1) * 50;
   }
 
@@ -283,7 +300,7 @@ export async function renderCard({ heading, title, badge, verse, images = [], im
 
   if (noteLines.length) {
     ctx.font = `400 34px ${BODY}`; ctx.fillStyle = C.ink;
-    ctx.fillStyle = 'rgba(43,27,18,0.2)'; ctx.fillRect(left, noteTop - 58, mascotOnTop ? textW : textW - 250, 3);
+    ctx.fillStyle = 'rgba(43,27,18,0.2)'; ctx.fillRect(left, noteTop - 58, mascotOnTop || !showMascot ? textW : textW - 250, 3);
     ctx.fillStyle = C.ink;
     let ny = noteTop;
     for (const l of noteLines) { ctx.fillText(l, left, ny); ny += 50; }
@@ -310,12 +327,13 @@ const canShareFiles = (() => {
 const pageUrl = () => `${location.origin}${location.pathname}${lang === 'en' ? '?lang=en' : ''}`;
 
 // แถวปุ่มแชร์ลิงก์ไปโซเชียล
-function socialRow(text) {
+function socialRow(text, extra = '') {
   const url = pageUrl();
   const t = encodeURIComponent(text);
   const u = encodeURIComponent(url);
   return `
     <div class="social" aria-label="${tr('แชร์ลิงก์', 'Share link')}">
+      ${extra}
       <a class="social-btn is-line" href="https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}" target="_blank" rel="noopener">LINE</a>
       <a class="social-btn is-fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
       <a class="social-btn is-x" href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
@@ -355,15 +373,158 @@ export function bindInvite(slot, { heading, lead, text = theme.invite(), button 
 
 // ผูกปุ่มแชร์รูป: สร้างรูปแล้วแชร์/ดาวน์โหลด พร้อมแถวปุ่มแชร์ลิงก์ไปโซเชียล
 // social: false = ไม่ต้องมีแถวปุ่มแชร์ลิงก์ (หน้าที่มีกล่องชวนเพื่อนอยู่แล้ว จะได้ไม่ซ้ำกันสองที่)
+// Instagram ไม่มีลิงก์แชร์บนเว็บแบบ LINE/Facebook รับแต่รูป
+// ปุ่มนี้ทำรูปขนาดสตอรี่ (9:16) แล้วส่งเข้าเมนูแชร์ของมือถือ (เลือก Instagram ได้) หรือบันทึกรูปบนคอม
+const IG_BTN = `<button class="social-btn is-ig" type="button" data-ig>Instagram</button>`;
+export async function storyCanvas(card) {
+  const SW = 1080, SH = 1920;
+  const c = Object.assign(document.createElement('canvas'), { width: SW, height: SH });
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, SH);
+  g.addColorStop(0, C.pineDeep); g.addColorStop(.5, C.pine); g.addColorStop(1, C.pineDeep);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+  // ดาวระยิบ ตำแหน่งคงที่ ทุกรูปหน้าตาเหมือนกัน
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) {
+    ctx.globalAlpha = .25 + rnd() * .5; ctx.fillStyle = rnd() < .3 ? C.goldSoft : C.snow;
+    ctx.beginPath(); ctx.arc(rnd() * SW, rnd() * SH, 1.5 + rnd() * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // การ์ด 4:5 เต็มความกว้าง วางกลาง ขอบบนล่างค่อย ๆ จางเข้าพื้นหลัง (ไม่เห็นรอยต่อ) เว้นบนล่างไว้ให้สติกเกอร์ของสตอรี่
+  const ch = SW * card.height / card.width, cy = Math.round((SH - ch) / 2 - 30);
+  const fade = Object.assign(document.createElement('canvas'), { width: SW, height: ch });
+  const fx = fade.getContext('2d');
+  fx.drawImage(card, 0, 0, SW, ch);
+  const m = fx.createLinearGradient(0, 0, 0, ch);
+  m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(70 / ch, '#000'); m.addColorStop(1 - 70 / ch, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+  fx.globalCompositeOperation = 'destination-in'; fx.fillStyle = m; fx.fillRect(0, 0, SW, ch);
+  ctx.drawImage(fade, 0, cy);
+  if (card.hero) {
+    kawaiiStory(ctx, { ...card.hero, y: card.hero.y + cy }, SW, cy, ch);
+  } else {
+    ctx.textAlign = 'center'; ctx.fillStyle = C.goldSoft;
+    ctx.font = `400 44px ${BODY}`;
+    ctx.fillText(location.host, SW / 2, cy + ch + 110);
+  }
+  return c;
+}
+// ---- ของตกแต่งน่ารัก ๆ สำหรับสตอรี่ที่มีรูปน้องนอนหงาย (หน้าลูบพุง) ----
+const PINK = '#FF8FB1', PINK_SOFT = '#FFC4D6', CREAM = '#FFF6E8';
+function heart(ctx, x, y, s, fill, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s / 32, s / 32);
+  ctx.beginPath();
+  ctx.moveTo(0, 10);
+  ctx.bezierCurveTo(-26, -6, -14, -28, 0, -14);
+  ctx.bezierCurveTo(14, -28, 26, -6, 0, 10);
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(120,40,70,.35)'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-8, -12, 4, 2.4, -0.6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+  ctx.restore();
+}
+function sparkleAt(ctx, x, y, r, fill) {
+  ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(0, -r);
+  for (let i = 1; i <= 4; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 2, m = a - Math.PI / 4;
+    ctx.quadraticCurveTo(Math.cos(m) * r * .2, Math.sin(m) * r * .2, Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+}
+function paw(ctx, x, y, s, fill, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.ellipse(0, s * .25, s * .42, s * .34, 0, 0, Math.PI * 2); ctx.fill();
+  for (const [tx, ty] of [[-.42, -.22], [-.15, -.48], [.15, -.48], [.42, -.22]]) {
+    ctx.beginPath(); ctx.ellipse(tx * s, ty * s, s * .14, s * .18, tx * .6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function bubble(ctx, cx, cy, text, font) {
+  ctx.font = font;
+  const w = ctx.measureText(text).width + 90, h = 104;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  roundRect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fillStyle = CREAM; ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = PINK; roundRect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2); ctx.stroke();
+  // หางบับเบิลชี้ลงไปหาน้อง
+  ctx.beginPath(); ctx.moveTo(cx + w * .18, cy + h / 2 - 3); ctx.lineTo(cx + w * .28, cy + h / 2 + 34); ctx.lineTo(cx + w * .3, cy + h / 2 - 3);
+  ctx.fillStyle = CREAM; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = CREAM; ctx.fillRect(cx + w * .18 + 4, cy + h / 2 - 6, w * .12 - 8, 6);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#C2416B';
+  ctx.fillText(text, cx, cy + 2);
+  ctx.textBaseline = 'alphabetic';
+  return w;
+}
+function kawaiiStory(ctx, r, SW, cy, ch) {
+  // แก้มชมพูใต้ตาน้อง (ตำแหน่งตาจากรูป img/pet/belly.webp: ซ้าย .749,.803 ขวา .851,.766)
+  for (const [u, v] of [[.722, .872], [.882, .836]]) {
+    const bx = r.x + u * r.w, by = r.y + v * r.h, br = r.w * .028;
+    const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+    g.addColorStop(0, 'rgba(255,120,160,.75)'); g.addColorStop(1, 'rgba(255,120,160,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bx, by, br * 1.3, br, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Zzz ลอยเหนือหัวน้อง
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#7B8CDE'; ctx.strokeStyle = CREAM; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+  [[.8, .4, 34], [.86, .24, 44], [.93, .07, 56]].forEach(([u, v, s]) => {
+    ctx.font = `600 ${s}px ${BODY}`;
+    ctx.strokeText('z', r.x + u * r.w, r.y + v * r.h); ctx.fillText('z', r.x + u * r.w, r.y + v * r.h);
+  });
+  ctx.restore();
+  // หัวใจลอยขึ้นจากพุง
+  heart(ctx, r.x + r.w * .4, r.y + r.h * .14, 54, PINK, -.25);
+  heart(ctx, r.x + r.w * .52, r.y - r.h * .02, 40, PINK_SOFT, .2);
+  heart(ctx, r.x + r.w * .29, r.y + r.h * .0, 32, PINK_SOFT, -.15);
+  // ประกายระยิบรอบตัวน้อง
+  sparkleAt(ctx, r.x + r.w * .06, r.y + r.h * .3, 22, '#FFE08A');
+  sparkleAt(ctx, r.x + r.w * .64, r.y + r.h * .1, 16, '#FFFFFF');
+  sparkleAt(ctx, r.x + r.w * .18, r.y + r.h * .95, 14, '#FFE08A');
+
+  // ด้านบน: บับเบิลคำพูดน่ารัก + หัวใจ ประกาย
+  const topY = cy * .5 + 10;
+  const bw = bubble(ctx, SW / 2, topY, tr('ลูบพุงเค้าหน่อยน้า~', 'Rub my belly, pretty please~'), `500 52px ${BODY}`);
+  heart(ctx, SW / 2 - bw / 2 - 40, topY - 30, 54, PINK, -.3);
+  heart(ctx, SW / 2 + bw / 2 + 36, topY + 26, 40, PINK_SOFT, .3);
+  sparkleAt(ctx, SW / 2 - bw / 2 - 10, topY + 50, 18, '#FFE08A');
+  sparkleAt(ctx, SW / 2 + bw / 2 + 20, topY - 46, 22, '#FFFFFF');
+  // รอยเท้าแมวเดินขึ้นมาตามมุม
+  [[90, cy - 30, -.5], [150, cy - 110, -.35], [960, cy + ch + 50, .4], [1010, cy + ch + 140, .5]].forEach(([x, y, a], i) =>
+    paw(ctx, x, y, 34, i % 2 ? 'rgba(255,196,214,.55)' : 'rgba(255,196,214,.4)', a));
+  // ด้านล่าง: ป้ายเว็บแบบเม็ดยาสีชมพู มีรอยเท้าแมวนำหน้า
+  const by = cy + ch + 100;
+  ctx.font = `500 42px ${BODY}`;
+  const label = location.host, lw = ctx.measureText(label).width + 140;
+  roundRect(ctx, SW / 2 - lw / 2, by - 44, lw, 88, 44); ctx.fillStyle = PINK; ctx.fill();
+  paw(ctx, SW / 2 - lw / 2 + 50, by, 30, CREAM, -.3);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(label, SW / 2 + 22, by + 2);
+  ctx.textBaseline = 'alphabetic';
+}
+
+function bindIg(row, getArgs, filename, shareText, statusEl) {
+  const btn = row.querySelector('[data-ig]');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    statusEl.textContent = tr('กำลังทำรูปขนาดสตอรี่', 'Making a story-size image');
+    const story = await storyCanvas(await renderCard(getArgs()));
+    const r = await shareCanvas(story, filename.replace(/\.png$/, '-story.png'), shareText);
+    statusEl.textContent = r === 'shared'
+      ? tr('แชร์แล้ว ลงสตอรี่แล้วแปะสติกเกอร์ลิงก์ให้เพื่อนกดมาเล่นได้นะ', 'Shared. Add a link sticker to your story so friends can tap through.')
+      : r === 'downloaded'
+        ? tr(`บันทึกรูปขนาดสตอรี่แล้ว เปิด Instagram แล้วลงสตอรี่ได้เลย แปะสติกเกอร์ลิงก์ ${location.host} ให้เพื่อนกดมาเล่นได้`, `Story image saved. Post it from Instagram and add a link sticker for ${location.host}.`)
+        : '';
+    btn.disabled = false;
+  });
+}
+
 export function bindShare(button, statusEl, getArgs, filename, text, { social = true } = {}) {
   const shareText = typeof text === 'function' ? text() : text;
   button.textContent = canShareFiles ? tr('แชร์รูป', 'Share image') : tr('บันทึกรูป', 'Save image');
-  if (social) {
-    const actions = button.closest('.actions') || button;
-    actions.insertAdjacentHTML('afterend', socialRow(shareText));
-    const row = actions.nextElementSibling;
-    row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
-  }
+  const actions = button.closest('.actions') || button;
+  // social: false ยังมีปุ่ม Instagram (เป็นการแชร์รูป ไม่ใช่ลิงก์ เลยไม่ซ้ำกับกล่องชวนเพื่อน)
+  actions.insertAdjacentHTML('afterend', social ? socialRow(shareText, IG_BTN) : `<div class="social">${IG_BTN}</div>`);
+  const row = actions.nextElementSibling;
+  if (social) row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
+  bindIg(row, getArgs, filename, shareText, statusEl);
 
   button.addEventListener('click', async () => {
     button.disabled = true;

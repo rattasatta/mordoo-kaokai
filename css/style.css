@@ -458,6 +458,8 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 }
 .social-btn.is-line { background: #06C755; }
 .social-btn.is-fb { background: #1877F2; }
+.social-btn.is-ig { background: linear-gradient(45deg, #F58529, #DD2A7B 50%, #8134AF); }
+.social-btn:disabled { opacity: .6; cursor: progress; }
 .social-btn.is-x { background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 .social-btn.is-copy { background: rgba(255,252,245,.1); box-shadow: inset 0 0 0 1.5px rgba(255,252,245,.45); color: var(--snow); }
 .social-btn:hover { filter: brightness(1.1); }

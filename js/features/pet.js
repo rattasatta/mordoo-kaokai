@@ -21,7 +21,8 @@ const BELLY = { cx: 0.56, cy: 0.36, rx: 0.17, ry: 0.22 };
 const STAGES = [14, 30, 48];      // วินาทีที่ต้องลูบจริงก่อนถึงจุดลุ้นแต่ละจุด (สุ่มบวกลบอีก 3 วิ)
 // โหมดลองเล่น เฉพาะรันในเครื่อง (localhost/pet?demo): ลูบแป๊บเดียว ได้เลขทุกจุด เห็นฉากฝันกับพลุครบ
 // เก็บแยกช่อง (petDemo) ไม่ยุ่งกับการลูบจริงของวันนี้ รีโหลดหน้าแล้วเริ่มใหม่ทุกครั้ง
-const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('demo');
+// ?demo ใช้ได้เฉพาะเครื่องตัวเองกับลิงก์พรีวิวของ Cloudflare (เช่น preview.mordoo-kaokai.pages.dev) ไม่ใช่เว็บจริง
+const DEMO = /^(localhost|127\.0\.0\.1|[\w-]+\.mordoo-kaokai\.pages\.dev)$/.test(location.hostname) && new URLSearchParams(location.search).has('demo');
 const KEY = DEMO ? 'petDemo' : 'pet';
 const CHANCE = [0.7, 0.55, 0.4];  // โอกาสได้เลขในแต่ละจุด
 const RUB_SPEED = 0.22;           // ต้องขยับเร็วกว่านี้ (ความกว้างรูปต่อวินาที) ถึงนับว่ากำลังลูบ
@@ -329,6 +330,7 @@ function mount(el) {
     if (ds.length) {
       bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
         compact: true,
+        hero: { src: IMG, w: 560, h: 286 },
         heading: forName('เลขนำโชคจากน้องก้าวก่าย', 'Lucky Numbers from Kaokai'),
         title: num,
         rows: [
