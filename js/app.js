@@ -5,6 +5,7 @@ import { escapeHtml, todayKey } from './util.js';
 import { bindInvite } from './share.js';
 import { theme, applyTheme, startEffect } from './theme.js';
 import { mountCountdown } from './countdown.js';
+import { liveMascot } from './mascot-live.js';
 
 applyTheme();
 
@@ -151,7 +152,10 @@ function renderHome() {
   bindInvite(app.querySelector('.invite-slot'));
   // ธีมปีใหม่: นาฬิกานับถอยหลังสู่ปี 2570 ข้ามเที่ยงคืนแล้วกลายเป็นปุ่มเปิดดวงแรกของปี
   const cd = app.querySelector('.cd-slot');
-  if (cd) cleanup = mountCountdown(cd);
+  const stopCountdown = cd ? mountCountdown(cd) : null;
+  // น้องก้าวก่ายตามองตามเมาส์หรือนิ้ว กดแล้วยิ้ม
+  const stopMascot = liveMascot(app.querySelector('.mascot'));
+  cleanup = () => { stopCountdown?.(); stopMascot(); };
 }
 
 // ที่อยู่ของแต่ละเกมเป็น /tarot, /months ฯลฯ (เดิมเป็น #tarot) ให้ Web Analytics แยกนับรายเกมได้
