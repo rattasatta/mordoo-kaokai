@@ -333,14 +333,14 @@ async function copyLink(text, statusEl) {
   }
 }
 
-// กล่องชวนเพื่อนมาเล่นที่หน้าแรก: ปุ่มเปิดเมนูแชร์ของเครื่อง (เฉพาะเครื่องที่มี) + แถวปุ่มโซเชียล
-export function bindInvite(slot) {
-  const text = theme.invite();
+// กล่องชวนเพื่อนมาเล่น: ปุ่มเปิดเมนูแชร์ของเครื่อง (เฉพาะเครื่องที่มี) + แถวปุ่มโซเชียล แชร์ลิงก์ของหน้าที่อยู่
+// หน้าแรกใช้ค่าเริ่มต้น ฟีเจอร์อื่นส่งหัวข้อ คำโปรย ข้อความแชร์ และชื่อปุ่มของตัวเองมาได้
+export function bindInvite(slot, { heading, lead, text = theme.invite(), button } = {}) {
   slot.innerHTML = `
     <section class="invite">
-      <h2>${tr('ชวนเพื่อนมาเสี่ยงทาย', 'Bring your friends along')}</h2>
-      <p>${tr('ใครยังไม่ได้ให้น้องก้าวก่ายดูดวง ส่งไปชวนเลย', 'Know someone who needs Kaokai to meddle? Send them the link.')}</p>
-      <div class="actions"><button class="btn" type="button" data-invite>${tr('ชวนเพื่อนมาเล่น', 'Invite friends')}</button></div>
+      <h2>${heading || tr('ชวนเพื่อนมาเสี่ยงทาย', 'Bring your friends along')}</h2>
+      <p>${lead || tr('ใครยังไม่ได้ให้น้องก้าวก่ายดูดวง ส่งไปชวนเลย', 'Know someone who needs Kaokai to meddle? Send them the link.')}</p>
+      <div class="actions"><button class="btn" type="button" data-invite>${button || tr('ชวนเพื่อนมาเล่น', 'Invite friends')}</button></div>
       ${socialRow(text)}
       <p class="hint invite-status" role="status"></p>
     </section>`;

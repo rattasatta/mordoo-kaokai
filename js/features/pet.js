@@ -5,7 +5,7 @@
 import { tr } from '../i18n.js';
 import { escapeHtml, todayKey, store, reducedMotion, pick } from '../util.js';
 import { forName, kaokaiSays } from '../profile.js';
-import { bindShare } from '../share.js';
+import { bindShare, bindInvite } from '../share.js';
 import { loadPurr } from '../purr.js';
 import { furStage } from '../pet-gl.js';
 
@@ -64,7 +64,8 @@ function mount(el) {
     <div class="pt-slots" aria-label="${tr('เลขที่น้องให้', 'Numbers from Kaokai')}">${'<span class="pt-slot"></span>'.repeat(3)}</div>
     <div class="pt-tools"><button class="btn-quiet pt-sound" type="button" aria-pressed="false"></button></div>
     <div class="pt-result"></div>
-    <p class="wp-note">${tr('เลขจากการลูบพุงไว้ลุ้นกันสนุก ๆ ไม่ใช่เลขเด็ด', 'Belly-rub numbers are just for fun, not a betting tip.')}</p>`;
+    <p class="wp-note">${tr('เลขจากการลูบพุงไว้ลุ้นกันสนุก ๆ ไม่ใช่เลขเด็ด', 'Belly-rub numbers are just for fun, not a betting tip.')}</p>
+    <div class="pt-invite"></div>`;
 
   const stage = el.querySelector('.pt-stage');
   stage.style.setProperty('--bx', `${BELLY.cx * 100}%`);
@@ -260,6 +261,14 @@ function mount(el) {
   let fur = null;
   const startFur = () => { if (!fur && img.isConnected && img.naturalWidth) fur = furStage(img); };
   if (!reducedMotion()) { if (img.complete) startFur(); else img.addEventListener('load', startFur, { once: true }); }
+
+  // ชวนเพื่อนมาลูบ: แชร์ลิงก์หน้านี้ พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
+  bindInvite(el.querySelector('.pt-invite'), {
+    heading: tr('ชวนเพื่อนมาลูบพุง', 'Invite friends for a belly rub'),
+    lead: tr('น้องก้าวก่ายชอบให้ลูบหลายมือ ส่งไปชวนเพื่อนมาลุ้นเลขด้วยกัน', 'Kaokai loves more hands. Send the link so friends can try for numbers too.'),
+    text: tr('มาลูบพุงน้องก้าวก่ายกัน ลูบนาน ๆ จนน้องฟิน เผื่อน้องใจดีให้เลข', 'Come rub Kaokai’s belly. Rub long enough and Kaokai may give you a number.'),
+    button: tr('ชวนเพื่อนมาลูบ', 'Invite friends'),
+  });
 
   paintMeter();
   paintSlots();

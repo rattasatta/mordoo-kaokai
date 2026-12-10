@@ -17,20 +17,32 @@ const META = {
   },
 };
 
+// บางหน้ามีพรีวิวของตัวเอง ไม่ขึ้นกับธีม (แชร์ลิงก์หน้านั้นแล้วขึ้นรูปของหน้านั้น)
+const PAGES = {
+  '/pet': {
+    title: 'มาลูบพุงน้องก้าวก่ายกัน — สำนักก้าวก่าย',
+    description: 'น้องก้าวก่ายนอนหงายรออยู่ ลูบพุงนาน ๆ จนน้องฟิน เผื่อน้องใจดีให้เลข',
+    image: `${SITE}/og-pet.jpg?v=1`,
+  },
+};
+
 const setContent = (value) => ({ element(el) { el.setAttribute('content', value); } });
 
 export async function onRequest({ request, next }) {
   const res = await next();
   try {
     if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
-    const q = new URL(request.url).searchParams.get('theme');
-    const m = META[q] || META[themeIdFor()] || META.newyear;
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const q = url.searchParams.get('theme');
+    const m = PAGES[path] || META[q] || META[themeIdFor()] || META.newyear;
     return new HTMLRewriter()
       .on('title', { element(el) { el.setInnerContent(m.title); } })
       .on('meta[name="description"]', setContent(m.description))
       .on('meta[property="og:title"]', setContent(m.title))
       .on('meta[property="og:description"]', setContent(m.description))
       .on('meta[property="og:image"]', setContent(m.image))
+      .on('meta[property="og:url"]', setContent(`${SITE}${path === '/' ? '/' : path}`))
       .transform(res);
   } catch {
     return res; // มีปัญหาอะไรก็ส่งหน้าเดิม เว็บต้องไม่ล่มเพราะรูปพรีวิว
