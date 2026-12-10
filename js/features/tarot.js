@@ -191,7 +191,16 @@ function mount(el) {
       deck = shuffleWith(deck, rand);
       shuffles += 1;
       stack.classList.remove('is-shuffling'); void stack.offsetWidth; stack.classList.add('is-shuffling');
-      await wait(reduced ? 150 : 900);
+      if (reduced) await wait(150);
+      else {
+        // ข้อความเปลี่ยนตามจังหวะสับ ให้ลุ้นไปด้วย (ตรงกับคีย์เฟรม riffle ใน style.css ยาว 2.6 วิ)
+        status.textContent = tr('กำลังสับไพ่ ตั้งจิตไว้นะ…', 'Shuffling. Keep your question in mind…');
+        await wait(1150);
+        status.textContent = tr('ไพ่กำลังเรียงตัวตามดวงคุณ…', 'The cards are finding their order…');
+        await wait(950);
+        status.textContent = tr('เกือบแล้ว…', 'Almost there…');
+        await wait(500);
+      }
       stack.classList.remove('is-shuffling');
       shuffleBtn.disabled = false;
       shuffleBtn.textContent = tr('สับอีกรอบ', 'Shuffle again');

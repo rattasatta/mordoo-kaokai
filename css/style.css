@@ -365,10 +365,31 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .stack > div:nth-child(2) { transform: translate(3px, 3px) rotate(2deg); }
 .stack > div:nth-child(3) { transform: translate(-1px, 2px) rotate(-1deg); }
 .stack > div:nth-child(4) { transform: translate(2px, 1px) rotate(1deg); }
-.stack.is-shuffling > div:nth-child(odd) { animation: riffle-l .45s ease-in-out 2 alternate; }
-.stack.is-shuffling > div:nth-child(even) { animation: riffle-r .45s ease-in-out 2 alternate; }
-@keyframes riffle-l { 50% { transform: translate(-46px, -6px) rotate(-10deg); } }
-@keyframes riffle-r { 50% { transform: translate(46px, -6px) rotate(10deg); } }
+/* สับ 2.6 วิ: แยกซ้ายขวากว้าง ๆ 2 รอบ แล้วถี่และแคบลงเรื่อย ๆ ให้ลุ้น จบด้วยเคาะสำรับให้เข้าที่ */
+.stack::before { content: ""; position: absolute; inset: -40% -70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(242,213,140,.45), transparent); opacity: 0; pointer-events: none; }
+.stack.is-shuffling::before { animation: shuffle-glow 2.6s ease-in-out; }
+.stack.is-shuffling > div:nth-child(odd) { animation: riffle-l 2.6s ease-in-out; }
+.stack.is-shuffling > div:nth-child(even) { animation: riffle-r 2.6s ease-in-out; }
+.stack.is-shuffling > div:nth-child(3), .stack.is-shuffling > div:nth-child(4) { animation-delay: .04s; }
+.stack.is-shuffling > div:nth-child(5), .stack.is-shuffling > div:nth-child(6) { animation-delay: .08s; }
+@keyframes riffle-l {
+  11% { transform: translate(-52px, -8px) rotate(-12deg); } 22% { transform: translate(0, 0); }
+  33% { transform: translate(-56px, -10px) rotate(-14deg); } 44% { transform: translate(0, 0); }
+  52% { transform: translate(-38px, -6px) rotate(-9deg); } 59% { transform: translate(0, 0); }
+  65% { transform: translate(-24px, -4px) rotate(-6deg); } 70% { transform: translate(0, 0); }
+  74% { transform: translate(-14px, -2px) rotate(-3deg); } 78% { transform: translate(0, 0); }
+  86% { transform: translateY(-16px) scale(1.04); } 93% { transform: translateY(3px); }
+}
+@keyframes riffle-r {
+  11% { transform: translate(52px, -8px) rotate(12deg); } 22% { transform: translate(0, 0); }
+  33% { transform: translate(56px, -10px) rotate(14deg); } 44% { transform: translate(0, 0); }
+  52% { transform: translate(38px, -6px) rotate(9deg); } 59% { transform: translate(0, 0); }
+  65% { transform: translate(24px, -4px) rotate(6deg); } 70% { transform: translate(0, 0); }
+  74% { transform: translate(14px, -2px) rotate(3deg); } 78% { transform: translate(0, 0); }
+  86% { transform: translateY(-16px) scale(1.04); } 93% { transform: translateY(3px); }
+}
+@keyframes shuffle-glow { 20% { opacity: .35; } 60% { opacity: .55; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stack.is-shuffling > div, .stack.is-shuffling::before { animation: none; } }
 .ritual-actions { margin-top: 18px; }
 .cut-piles { display: flex; justify-content: center; gap: 18px; }
 .pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px; border: 0; background: none; color: rgba(255,252,245,.8); font: inherit; font-size: var(--t-sm); cursor: pointer; border-radius: 10px; transition: transform .25s ease, opacity .3s ease; }
