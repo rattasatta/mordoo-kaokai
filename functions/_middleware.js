@@ -28,7 +28,7 @@ const PAGES = {
 
 const setContent = (value) => ({ element(el) { el.setAttribute('content', value); } });
 
-export async function onRequest({ request, next }) {
+export async function onRequest({ request, next, env }) {
   const res = await next();
   try {
     if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
@@ -43,6 +43,7 @@ export async function onRequest({ request, next }) {
       .on('meta[property="og:description"]', setContent(m.description))
       .on('meta[property="og:image"]', setContent(m.image))
       .on('meta[property="og:url"]', setContent(`${SITE}${path === '/' ? '/' : path}`))
+      .on('meta[name="app-version"]', setContent(env?.CF_PAGES_COMMIT_SHA || ''))
       .transform(res);
   } catch {
     return res; // มีปัญหาอะไรก็ส่งหน้าเดิม เว็บต้องไม่ล่มเพราะรูปพรีวิว

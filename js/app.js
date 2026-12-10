@@ -6,6 +6,7 @@ import { bindInvite } from './share.js';
 import { theme, applyTheme, startEffect } from './theme.js';
 import { mountCountdown } from './countdown.js';
 import { liveMascot } from './mascot-live.js';
+import { watchUpdates, isStale } from './update.js';
 
 applyTheme();
 
@@ -171,6 +172,8 @@ function fromLegacyHash() {
 }
 
 function go(path) {
+  // มีเว็บเวอร์ชันใหม่แล้ว: โหลดหน้าใหม่ทั้งหน้า จะได้โค้ดใหม่ (js/update.js)
+  if (isStale()) { location.assign(`${path}${location.search}`); return; }
   history.pushState(null, '', `${path}${location.search}`);
   route();
 }
@@ -204,10 +207,11 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   go(a.getAttribute('href'));
 });
-window.addEventListener('popstate', route);
+window.addEventListener('popstate', () => (isStale() ? location.reload() : route()));
 window.addEventListener('hashchange', () => { if (fromLegacyHash()) route(); });
 window.addEventListener('langchange', route);
 route();
+watchUpdates();
 
 // ฉากหลังตามธีม (หิมะ พลุ ฯลฯ) ปิดเองถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว
 startEffect(document.querySelector('.snow'));

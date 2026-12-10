@@ -897,3 +897,8 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .pt-vision svg { display: block; width: 1.15em; height: 1.15em; }
 .pt-vision[data-kind="pic"] { filter: blur(.6px); opacity: .95; animation: pt-vision-pop .25s ease-out; }
 @keyframes pt-vision-pop { from { transform: scale(.6) rotate(-12deg); opacity: 0; } }
+
+/* ปุ่มชวนโหลดใหม่เมื่อเว็บมีเวอร์ชันใหม่ (js/update.js) */
+.update-toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; transform: translateX(-50%); padding: 10px 18px; border: 0; border-radius: 999px; background: var(--gold-soft, #f2d58c); color: #3a2a10; font: inherit; font-size: var(--t-sm); box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; white-space: nowrap; animation: update-in .35s ease-out; }
+@keyframes update-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) { .update-toast { animation: none; } }
