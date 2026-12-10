@@ -7,7 +7,8 @@
 //   effect  : ฉากหลัง snow | fireworks
 //   hat     : หมวกของน้องก้าวก่ายใน kaokaiLook (santa | party)
 //   suit    : สีชุดของน้องก้าวก่ายใน kaokaiLook [สีสว่าง, สีเข้ม]
-//   mascot  : รูปน้องก้าวก่ายตัวใหญ่บนหน้าแรก หน้าเซียมซี และรูปแชร์
+//   mascot  : รูปน้องก้าวก่ายถือกระบอกเซียมซี ใช้ในหน้าเซียมซีและรูปแชร์
+//   homeMascot : รูปน้องก้าวก่ายถือลูกแก้วพยากรณ์ บนหน้าแรก (สร้างด้วย tools/make-home-mascot.py)
 //   hide    : id ของเกมที่ซ่อนจากโต๊ะหมอดูในช่วงนี้ (ยังเปิดจากลิงก์ตรงได้)
 //   siamsiPair / wishHint / wishBless : ชื่อเซียมซี และข้อความต้นไม้ขอพรตามเทศกาล
 //   tribute : ชื่อชุดของแทนใน tribute-data (swaps) ไม่ใส่ = ของชุดปกติ
@@ -25,6 +26,8 @@ export const THEMES = {
     hat: 'santa',
     suit: ['#e5474f', '#aa202c'],
     mascot: 'character/kaokai-santa.svg',
+    homeMascot: 'character/kaokai-santa-orb.svg',
+    homeMascotAlt: () => tr('น้องก้าวก่ายแต่งชุดซานต้า ถือลูกแก้วพยากรณ์', 'Kaokai the cat in a Santa suit, holding a crystal ball'),
     mascotAlt: () => tr('น้องก้าวก่ายแต่งชุดซานต้า ถือกระบอกเซียมซี', 'Kaokai the cat in a Santa suit, holding a fortune-stick cup'),
     festival: () => tr('คริสต์มาส', 'Christmas'),
     tagline: () => tr('เสี่ยงทายรับคริสต์มาส', 'Christmas fortunes'),
@@ -44,6 +47,8 @@ export const THEMES = {
     hat: 'party',
     suit: ['#4a6fd0', '#1d2c70'],
     mascot: 'character/kaokai-newyear.svg',
+    homeMascot: 'character/kaokai-newyear-orb.svg',
+    homeMascotAlt: () => tr('น้องก้าวก่ายใส่หมวกปาร์ตี้ปีใหม่ ถือลูกแก้วพยากรณ์', 'Kaokai the cat in a New Year party hat, holding a crystal ball'),
     mascotAlt: () => tr('น้องก้าวก่ายใส่หมวกปาร์ตี้ปีใหม่ ถือกระบอกเซียมซี', 'Kaokai the cat in a New Year party hat, holding a fortune-stick cup'),
     festival: () => tr('ปีใหม่', 'New Year'),
     tagline: () => tr('เสี่ยงทายรับปีใหม่ 2570', 'New Year fortunes for 2027'),

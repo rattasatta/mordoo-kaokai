@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 400 488" width="400" height="488" role="img" aria-label="น้องก้าวก่ายใส่หมวกปาร์ตี้ปีใหม่">
+  <style>
+    .tail { transform-origin: 290px 430px; animation: sway 2.6s ease-in-out infinite; }
+    .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+    .pom { transform-box: fill-box; transform-origin: center; animation: bob 2.2s ease-in-out infinite; }
+    .sticks { animation: rattle 3.5s ease-in-out infinite; transform-origin: 200px 402px; }
+    .head { transform-origin: 200px 320px; animation: tilt 5s ease-in-out infinite; }
+    @keyframes sway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+    @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @keyframes rattle { 0%,80%,100% { transform: rotate(0); } 84% { transform: rotate(-5deg); } 88% { transform: rotate(5deg); } 92% { transform: rotate(-3deg); } }
+    @keyframes tilt { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+    .kk-orb-glow { transform-box: fill-box; transform-origin: center; animation: orbglow 3.2s ease-in-out infinite; }
+    .kk-orb-mist { transform-box: fill-box; transform-origin: center; animation: orbmist 9s linear infinite; }
+    .kk-orb-star { animation: twinkle 2.4s ease-in-out infinite; }
+    .kk-orb-star.s2 { animation-delay: .8s; } .kk-orb-star.s3 { animation-delay: 1.6s; }
+    @keyframes orbglow { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.08); } }
+    @keyframes orbmist { to { transform: rotate(360deg); } }
+    @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  </style>
+  <defs>
+    <radialGradient id="iris" cx="50%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#dcf6e8"/>
+      <stop offset="0.5" stop-color="#97d6b8"/>
+      <stop offset="1" stop-color="#4c9a7d"/>
+    </radialGradient>
+    <radialGradient id="pupil" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#3a3530"/>
+      <stop offset="0.7" stop-color="#16120f"/>
+      <stop offset="1" stop-color="#0b0908"/>
+    </radialGradient>
+    <radialGradient id="fur" cx="50%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#f1cc98"/>
+      <stop offset="1" stop-color="#d49b5f"/>
+    </radialGradient>
+    <radialGradient id="suit" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#4a6fd0"/>
+      <stop offset="1" stop-color="#1d2c70"/>
+    </radialGradient>
+    <clipPath id="bodyClip"><ellipse cx="200" cy="398" rx="106" ry="76"/></clipPath>
+    <radialGradient id="orb" cx="38%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#e9dcff"/>
+      <stop offset="0.35" stop-color="#9a7cf0"/>
+      <stop offset="0.75" stop-color="#4b33a8"/>
+      <stop offset="1" stop-color="#241660"/>
+    </radialGradient>
+    <radialGradient id="orbHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.55" stop-color="#b9a3ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#b9a3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d77e"/>
+      <stop offset="1" stop-color="#b9842c"/>
+    </linearGradient>
+    <clipPath id="orbClip"><circle cx="200" cy="404" r="36"/></clipPath>
+  </defs>
+
+  <!-- tail -->
+  <g class="tail">
+    <path d="M290 432 C352 430 366 372 342 338" fill="none" stroke="#d39a5e" stroke-width="30" stroke-linecap="round"/>
+    <path d="M354 370 C354 355 349 345 342 338" fill="none" stroke="#5a4636" stroke-width="30" stroke-linecap="round"/>
+  </g>
+
+  <!-- body / party suit (small, chubby) -->
+  <ellipse cx="200" cy="398" rx="106" ry="76" fill="url(#suit)"/>
+  <g clip-path="url(#bodyClip)">
+    <rect x="188" y="320" width="24" height="160" fill="#fffaf2"/>
+    <rect x="80" y="396" width="240" height="20" fill="#E6B54A"/>
+    <rect x="80" y="452" width="240" height="30" fill="#fffaf2"/>
+  </g>
+
+  <!-- crystal ball on a little gold stand -->
+  <g class="kk-orb">
+    <path d="M150 440 Q154 426 172 424 L228 424 Q246 426 250 440 Z" fill="url(#orbBase)"/>
+    <rect x="136" y="436" width="128" height="14" rx="7" fill="#c9952f"/>
+    <g transform="translate(200 396) scale(1.25) translate(-200 -404)">
+    <circle class="kk-orb-glow" cx="200" cy="404" r="58" fill="url(#orbHalo)"/>
+    <circle cx="200" cy="404" r="36" fill="url(#orb)"/>
+    <g clip-path="url(#orbClip)">
+      <g class="kk-orb-mist" opacity="0.55">
+        <path d="M168 410 C182 392 204 418 232 396" fill="none" stroke="#e7dcff" stroke-width="5" stroke-linecap="round"/>
+        <path d="M172 424 C190 410 210 430 228 414" fill="none" stroke="#c8b6ff" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <path class="kk-orb-star" d="M212 392 l2.2 5 l5 2.2 l-5 2.2 l-2.2 5 l-2.2 -5 l-5 -2.2 l5 -2.2z" fill="#fff6c8"/>
+      <path class="kk-orb-star s2" d="M188 416 l1.6 3.6 l3.6 1.6 l-3.6 1.6 l-1.6 3.6 l-1.6 -3.6 l-3.6 -1.6 l3.6 -1.6z" fill="#fff6c8"/>
+      <circle class="kk-orb-star s3" cx="219" cy="417" r="2" fill="#fff6c8"/>
+    </g>
+    <ellipse cx="188" cy="388" rx="11" ry="7" fill="#fff" opacity="0.7" transform="rotate(-30 188 388)"/>
+    <circle cx="183" cy="400" r="2.6" fill="#fff" opacity="0.6"/>
+    <circle cx="200" cy="404" r="36" fill="none" stroke="#2a1b6e" stroke-opacity="0.35" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- tiny front paws -->
+  <g fill="#ecc28c">
+    <ellipse cx="174" cy="452" rx="25" ry="18"/>
+    <ellipse cx="226" cy="452" rx="25" ry="18"/>
+  </g>
+  <g stroke="#b88452" stroke-width="2.5" stroke-linecap="round">
+    <line x1="167" y1="458" x2="167" y2="466"/><line x1="178" y1="458" x2="178" y2="466"/>
+    <line x1="222" y1="458" x2="222" y2="466"/><line x1="233" y1="458" x2="233" y2="466"/>
+  </g>
+
+  <!-- fluffy collar -->
+  <g fill="#fffaf2">
+    <circle cx="124" cy="326" r="16"/><circle cx="144" cy="332" r="16"/><circle cx="164" cy="336" r="16"/>
+    <circle cx="184" cy="338" r="16"/><circle cx="204" cy="339" r="16"/><circle cx="224" cy="338" r="16"/>
+    <circle cx="244" cy="336" r="16"/><circle cx="262" cy="332" r="16"/><circle cx="280" cy="326" r="16"/>
+  </g>
+
+  <g class="head">
+    <!-- big round head -->
+    <ellipse cx="200" cy="205" rx="140" ry="122" fill="#d8a064"/>
+    <ellipse cx="106" cy="280" rx="38" ry="30" fill="#d8a064"/>
+    <ellipse cx="294" cy="280" rx="38" ry="30" fill="#d8a064"/>
+    <ellipse cx="200" cy="214" rx="128" ry="110" fill="url(#fur)"/>
+
+    <!-- soft tabby marks -->
+    <g fill="none" stroke="#b07a44" stroke-width="5" stroke-linecap="round" opacity="0.55">
+      <path d="M200 126 L200 146"/>
+      <path d="M184 130 Q186 140 189 150"/>
+      <path d="M216 130 Q214 140 211 150"/>
+      <path d="M70 226 Q84 229 98 229"/>
+      <path d="M72 243 Q86 245 98 244"/>
+      <path d="M330 226 Q316 229 302 229"/>
+      <path d="M328 243 Q314 245 302 244"/>
+    </g>
+
+    <!-- small white muzzle & chin -->
+    <ellipse cx="200" cy="278" rx="44" ry="30" fill="#fbf3e6"/>
+    <ellipse cx="200" cy="303" rx="32" ry="13" fill="#fbf3e6"/>
+    <!-- big, low-set, wide eyes -->
+    <g class="eye">
+      <circle cx="146" cy="222" r="40" fill="#34352a"/>
+      <circle cx="146" cy="222" r="37" fill="url(#iris)"/>
+      <circle cx="146" cy="225" r="28" fill="url(#pupil)"/>
+      <circle cx="156" cy="211" r="11" fill="#fff"/>
+      <circle cx="135" cy="238" r="5.5" fill="#fff" opacity="0.9"/>
+      <circle cx="163" cy="231" r="2.5" fill="#fff" opacity="0.7"/>
+    </g>
+    <g class="eye">
+      <circle cx="254" cy="222" r="40" fill="#34352a"/>
+      <circle cx="254" cy="222" r="37" fill="url(#iris)"/>
+      <circle cx="254" cy="225" r="28" fill="url(#pupil)"/>
+      <circle cx="264" cy="211" r="11" fill="#fff"/>
+      <circle cx="243" cy="238" r="5.5" fill="#fff" opacity="0.9"/>
+      <circle cx="271" cy="231" r="2.5" fill="#fff" opacity="0.7"/>
+    </g>
+
+    <!-- rosy cheeks -->
+    <ellipse cx="104" cy="276" rx="22" ry="12" fill="#f58f98" opacity="0.5"/>
+    <ellipse cx="296" cy="276" rx="22" ry="12" fill="#f58f98" opacity="0.5"/>
+
+    <!-- tiny nose & mouth -->
+    <path d="M191 262 Q200 258 209 262 Q205 271 200 273 Q195 271 191 262 Z" fill="#f09aa4"/>
+    <path d="M200 273 L200 279 M200 279 Q193 286 186 280 M200 279 Q207 286 214 280" fill="none" stroke="#7a5a48" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- whiskers -->
+    <g stroke="#fffaf0" stroke-width="2" stroke-linecap="round" opacity="0.9">
+      <line x1="160" y1="278" x2="66" y2="264"/>
+      <line x1="160" y1="284" x2="62" y2="284"/>
+      <line x1="160" y1="290" x2="68" y2="304"/>
+      <line x1="240" y1="278" x2="334" y2="264"/>
+      <line x1="240" y1="284" x2="338" y2="284"/>
+      <line x1="240" y1="290" x2="332" y2="304"/>
+    </g>
+
+    <!-- small rounded ears poking out -->
+    <path d="M92 152 Q84 86 110 70 Q142 82 166 108 Z" fill="#dda669"/>
+    <path d="M106 138 Q102 98 114 88 Q134 98 150 114 Z" fill="#f4bcb4"/>
+    <path d="M308 152 Q316 86 290 70 Q258 82 234 108 Z" fill="#dda669"/>
+    <path d="M294 138 Q298 98 286 88 Q266 98 250 114 Z" fill="#f4bcb4"/>
+
+    <!-- party hat, band in front of the ear bases -->
+    <g transform="rotate(12 205 105)">
+      <clipPath id="ny-cone"><path d="M150 112 L214 16 L272 112 Z"/></clipPath>
+      <path d="M150 112 L214 16 L272 112 Z" fill="#F2C230"/>
+      <g clip-path="url(#ny-cone)" fill="#2E4FB0">
+        <path d="M120 20 L320 56 L320 76 L120 40 Z"/><path d="M120 62 L320 98 L320 118 L120 82 Z"/>
+      </g>
+      <g fill="#fffaf2"><circle cx="196" cy="58" r="4"/><circle cx="232" cy="88" r="4"/><circle cx="214" cy="40" r="3.5"/><circle cx="182" cy="96" r="3.5"/></g>
+      <rect x="132" y="98" width="158" height="28" rx="14" fill="#C8102E"/>
+      <g fill="#F2D58C"><circle cx="160" cy="112" r="4.5"/><circle cx="190" cy="112" r="4.5"/><circle cx="220" cy="112" r="4.5"/><circle cx="250" cy="112" r="4.5"/></g>
+    </g>
+
+    <g transform="rotate(12 205 105)"><g class="pom">
+      <path d="M214 18 L198 6 M214 18 L230 6 M214 18 L214 -2 M214 18 L202 0 M214 18 L226 0" stroke="#F2D58C" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="214" cy="16" r="11" fill="#F58F98"/></g></g>
+  </g>
+</svg>

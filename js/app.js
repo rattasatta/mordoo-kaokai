@@ -129,7 +129,7 @@ function renderHome() {
       <p class="lede">${theme.lede()}</p>
       ${theme.id === 'newyear' ? '<div class="cd-slot cd-home"></div>' : ''}
       <div class="profile-slot"></div>
-      <img class="mascot" src="${theme.mascot}" alt="${theme.mascotAlt()}" width="260" height="312">
+      <img class="mascot" src="${theme.homeMascot}" alt="${theme.homeMascotAlt()}" width="260" height="312">
       <nav class="fortune-table" aria-label="${tr('เลือกวิธีเสี่ยงทาย', 'Choose a fortune')}">
         ${features.filter(f => !theme.hide.includes(f.id)).map(f => `
           <a class="offering" href="/${f.id}" data-nav>
