@@ -787,3 +787,72 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
   .wp-sheet-body { grid-template-columns: auto 1fr; align-items: start; gap: 32px; padding: 30px; }
   .wp-preview { width: 280px; position: sticky; top: 0; }
 }
+
+/* ---------- ลูบพุงขอเลข ---------- */
+.pt-stage {
+  position: relative; max-width: 640px; margin: 18px auto 0; padding: 7% 3% 9%;
+  /* เบาะกลมสีแดงขอบทองใต้ตัวน้อง */
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 54%, #c8323f 0 60%, #8f1824 92%, transparent 93%),
+    radial-gradient(ellipse 52% 48% at 50% 54%, var(--gold) 0 92%, transparent 93%),
+    radial-gradient(ellipse 50% 22% at 50% 92%, rgba(0,0,0,.35), transparent 70%);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: none;
+}
+.pt-stage img { position: relative; display: block; width: 100%; height: auto; pointer-events: none; transform-origin: 56% 60%; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); animation: pt-breathe 3.6s ease-in-out infinite; }
+.pt-stage.is-purr img { animation: pt-purr .32s ease-in-out infinite; }
+@keyframes pt-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+@keyframes pt-purr { 0%,100% { transform: scale(1.01) translateY(0); } 50% { transform: scale(1.016) translateY(.6px); } }
+.pt-cat { position: relative; }
+.pt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+.pt-stage img.is-gl { visibility: hidden; animation: none; }
+.pt-glow {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 18% 22% at var(--bx, 56%) var(--by, 36%), rgba(255,236,170,.9), rgba(255,214,120,.35) 55%, transparent 100%);
+  mix-blend-mode: screen; z-index: 1;
+}
+.pt-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pt-hand {
+  position: absolute; left: 0; top: 0; width: 74px; margin: -18px 0 0 -38px;
+  pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 3;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.3));
+}
+.pt-hand.is-on { opacity: 1; }
+.pt-hand svg { display: block; width: 100%; }
+.pt-heart { position: absolute; width: 22px; margin: -40px 0 0 -11px; animation: pt-float 1.1s ease-out forwards; }
+.pt-heart svg { display: block; width: 100%; }
+@keyframes pt-float { from { transform: translate(0, 0) scale(.5); opacity: 0; } 20% { opacity: 1; } to { transform: translate(var(--dx), -70px) scale(1.1); opacity: 0; } }
+.pt-num {
+  position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px;
+  display: grid; place-items: center; border-radius: 50%;
+  font-family: var(--display); font-size: 2.4rem; color: var(--lacquer-deep);
+  background: radial-gradient(circle at 35% 30%, #fff6d6, var(--gold) 70%, #b9842c);
+  box-shadow: 0 0 0 4px rgba(255,250,242,.8), 0 0 30px 10px rgba(255,214,120,.7);
+  animation: pt-pop 1.6s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes pt-pop { 0% { transform: scale(.2); opacity: 0; } 18% { transform: scale(1.25); opacity: 1; } 30% { transform: scale(1); } 75% { transform: translateY(-30px); opacity: 1; } 100% { transform: translateY(-80px) scale(.7); opacity: 0; } }
+.pt-meter { max-width: 320px; height: 10px; margin: 18px auto 0; border-radius: 99px; background: rgba(255,252,245,.14); overflow: hidden; }
+.pt-meter span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #F58F98, var(--gold)); transition: width .3s linear; }
+.feature .pt-status { min-height: 1.6em; margin: 12px auto 0; text-align: center; color: var(--gold-soft); }
+.pt-slots { display: flex; justify-content: center; gap: 14px; margin: 14px 0 0; }
+.pt-slot {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px dashed rgba(230,181,74,.5);
+  font-family: var(--display); font-size: 1.8rem; color: var(--lacquer-deep);
+  transition: background .3s, transform .3s, opacity .4s;
+}
+.pt-slot.is-on { border: 0; background: radial-gradient(circle at 35% 30%, #fff6d6, var(--gold) 70%, #b9842c); transform: scale(1.05); box-shadow: 0 0 18px rgba(255,214,120,.45); }
+.pt-slot.is-empty { opacity: .25; }
+.pt-tools { display: flex; justify-content: center; margin: 16px 0 0; }
+.pt-card { text-align: center; padding: 22px 34px; }
+.pt-card-head { margin: 0; font-family: var(--display); font-size: var(--t-lg, 1.25rem); color: var(--lacquer-deep); }
+.pt-card-num { display: flex; justify-content: center; gap: 12px; margin: 14px 0 4px; }
+.pt-card-num span {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--display); font-size: 2.2rem; color: var(--paper); background: var(--lacquer);
+}
+@media (hover: none) { .pt-stage { cursor: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage img, .pt-stage.is-purr img { animation: none; }
+}
