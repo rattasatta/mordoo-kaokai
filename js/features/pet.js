@@ -33,8 +33,8 @@ const moonAge = (d = new Date()) => (((d.getTime() / 864e5 - 10962.76) % 29.5305
 
 const icon = `<svg viewBox="0 0 92 112">
   <ellipse cx="46" cy="80" rx="44" ry="26" fill="#9E1F2C" stroke="#E6B54A" stroke-width="2.5"/>
-  <image href="${THUMB}" x="2" y="55" width="88" height="45" preserveAspectRatio="xMidYMid meet"/>
-  <path d="M46 34 C34 24 30 14 38 10 C42 8 45 11 46 14 C47 11 50 8 54 10 C62 14 58 24 46 34 Z" fill="#F58F98" stroke="#FFFAF2" stroke-width="2"/>
+  <image href="${THUMB}" x="-19" y="39" width="130" height="66" preserveAspectRatio="xMidYMid meet"/>
+  <path transform="translate(0 10)" d="M46 34 C34 24 30 14 38 10 C42 8 45 11 46 14 C47 11 50 8 54 10 C62 14 58 24 46 34 Z" fill="#F58F98" stroke="#FFFAF2" stroke-width="2"/>
 </svg>`;
 
 const HAND = `<svg viewBox="0 0 80 92" aria-hidden="true">

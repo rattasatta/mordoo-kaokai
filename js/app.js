@@ -18,13 +18,18 @@ let cleanup = null;
 const toggle = document.createElement('button');
 toggle.type = 'button';
 toggle.className = 'lang-toggle';
-document.querySelector('.top').append(toggle);
+// ลิงก์ไปเว็บพี่น้อง moo.kaokai.cc (ฝั่งนั้นมีลิงก์ "สำนักก้าวก่าย ↗" กลับมาที่นี่)
+const sister = document.createElement('a');
+sister.className = 'sister';
+sister.href = 'https://moo.kaokai.cc/';
+document.querySelector('.top').append(sister, toggle);
 toggle.addEventListener('click', () => setLang(lang === 'en' ? 'th' : 'en'));
 
 function renderChrome() {
   toggle.textContent = tr('EN', 'ไทย');
   toggle.setAttribute('aria-label', tr('Switch to English', 'เปลี่ยนเป็นภาษาไทย'));
   toggle.lang = tr('en', 'th');
+  sister.textContent = tr('มูทั่วโลก ↗', 'Mu trips ↗');
   back.textContent = tr('กลับไปที่สำนัก', 'Back to the house');
   document.querySelector('.foot p').textContent = tr('เสี่ยงทายเพื่อความสนุก ใช้วิจารณญาณในการตัดสินใจนะเหมียว', 'Fortunes are just for fun. Use your own judgement, meow.');
 }
