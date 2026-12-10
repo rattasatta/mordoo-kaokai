@@ -354,13 +354,16 @@ export function bindInvite(slot, { heading, lead, text = theme.invite(), button 
 }
 
 // ผูกปุ่มแชร์รูป: สร้างรูปแล้วแชร์/ดาวน์โหลด พร้อมแถวปุ่มแชร์ลิงก์ไปโซเชียล
-export function bindShare(button, statusEl, getArgs, filename, text) {
+// social: false = ไม่ต้องมีแถวปุ่มแชร์ลิงก์ (หน้าที่มีกล่องชวนเพื่อนอยู่แล้ว จะได้ไม่ซ้ำกันสองที่)
+export function bindShare(button, statusEl, getArgs, filename, text, { social = true } = {}) {
   const shareText = typeof text === 'function' ? text() : text;
   button.textContent = canShareFiles ? tr('แชร์รูป', 'Share image') : tr('บันทึกรูป', 'Save image');
-  const actions = button.closest('.actions') || button;
-  actions.insertAdjacentHTML('afterend', socialRow(shareText));
-  const row = actions.nextElementSibling;
-  row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
+  if (social) {
+    const actions = button.closest('.actions') || button;
+    actions.insertAdjacentHTML('afterend', socialRow(shareText));
+    const row = actions.nextElementSibling;
+    row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
+  }
 
   button.addEventListener('click', async () => {
     button.disabled = true;

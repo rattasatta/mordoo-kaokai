@@ -305,8 +305,9 @@ function mount(el) {
           { label: tr('น้องรวมพลังจาก', 'Dreamed from'), text: sources() },
         ],
         note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'come rub my belly too, maybe I will dream a lucky number for you.')}`,
-      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`));
+      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`), { social: false });
     }
+    paintInvite();
     if (scroll) result.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
   }
 
@@ -380,13 +381,20 @@ function mount(el) {
   const startFur = () => { if (!fur && img.isConnected && img.naturalWidth) fur = furStage(img); };
   if (!reducedMotion()) { if (img.complete) startFur(); else img.addEventListener('load', startFur, { once: true }); }
 
-  // ชวนเพื่อนมาลูบ: แชร์ลิงก์หน้านี้ พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
-  bindInvite(el.querySelector('.pt-invite'), {
-    heading: tr('ชวนเพื่อนมาลูบพุง', 'Invite friends for a belly rub'),
-    lead: tr('น้องก้าวก่ายชอบให้ลูบหลายมือ ส่งไปชวนเพื่อนมารับเลขนำโชคด้วยกัน', 'Kaokai loves more hands. Send the link so friends can get lucky numbers too.'),
-    text: tr('มาลูบพุงน้องก้าวก่ายกัน ลูบนาน ๆ จนน้องฟิน แล้วน้องจะฝันเห็นเลขนำโชคให้', 'Come rub Kaokai’s belly. Rub long enough and Kaokai may dream up a lucky number for you.'),
-    button: tr('ชวนเพื่อนมาลูบ', 'Invite friends'),
-  });
+  // ชวนเพื่อนมาลูบ: ที่แชร์ลิงก์มีที่เดียว (การ์ดผลมีแค่ปุ่มรูป) พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
+  // ได้เลขแล้ว ข้อความที่แชร์จะอวดเลขของตัวเองไปด้วย
+  function paintInvite() {
+    const num = st.digits.join(' ');
+    bindInvite(el.querySelector('.pt-invite'), {
+      heading: tr('ชวนเพื่อนมาลูบพุง', 'Invite friends for a belly rub'),
+      lead: tr('น้องก้าวก่ายชอบให้ลูบหลายมือ ส่งไปชวนเพื่อนมารับเลขนำโชคด้วยกัน', 'Kaokai loves more hands. Send the link so friends can get lucky numbers too.'),
+      text: num
+        ? tr(`น้องก้าวก่ายฝันเห็นเลขนำโชคของเรา ${num} มาลูบพุงน้องกัน เผื่อน้องฝันเห็นของเธอบ้าง`, `Kaokai dreamed my lucky numbers: ${num}. Come rub Kaokai's belly and see what Kaokai dreams for you.`)
+        : tr('มาลูบพุงน้องก้าวก่ายกัน ลูบนาน ๆ จนน้องฟิน แล้วน้องจะฝันเห็นเลขนำโชคให้', 'Come rub Kaokai’s belly. Rub long enough and Kaokai may dream up a lucky number for you.'),
+      button: tr('ชวนเพื่อนมาลูบ', 'Invite friends'),
+    });
+  }
+  paintInvite();
 
   paintMeter();
   paintSlots();
