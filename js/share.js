@@ -506,6 +506,8 @@ function bindIg(row, getArgs, filename, shareText, statusEl) {
     btn.disabled = true;
     statusEl.textContent = tr('กำลังทำรูปขนาดสตอรี่', 'Making a story-size image');
     const story = await storyCanvas(await renderCard(getArgs()));
+    // หน้าเว็บสั่งเปิด IG พร้อมรูปตรง ๆ ไม่ได้ (ทำได้เฉพาะแอป) ทางที่สั้นที่สุดคือเมนูแชร์ของเครื่อง บอกให้ชัดว่าต้องกดอะไร
+    if (canShareFiles) statusEl.textContent = tr('ในเมนูที่ขึ้นมา แตะไอคอน Instagram แล้วเลือกสตอรี่ได้เลย', 'In the menu that opens, tap Instagram, then choose Stories.');
     const r = await shareCanvas(story, filename.replace(/\.png$/, '-story.png'), shareText);
     statusEl.textContent = r === 'shared'
       ? tr('แชร์แล้ว ลงสตอรี่แล้วแปะสติกเกอร์ลิงก์ให้เพื่อนกดมาเล่นได้นะ', 'Shared. Add a link sticker to your story so friends can tap through.')
