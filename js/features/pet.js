@@ -258,7 +258,8 @@ function mount(el) {
 
   // ทำให้รูปขยับได้ (ขนลู่ หูกระดิก หายใจ) ถ้าเครื่องรองรับ ไม่งั้นใช้รูปนิ่ง
   let fur = null;
-  if (!reducedMotion()) img.decode().then(() => { if (img.isConnected) fur = furStage(img); }).catch(() => {});
+  const startFur = () => { if (!fur && img.isConnected && img.naturalWidth) fur = furStage(img); };
+  if (!reducedMotion()) { if (img.complete) startFur(); else img.addEventListener('load', startFur, { once: true }); }
 
   paintMeter();
   paintSlots();
