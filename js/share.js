@@ -327,17 +327,32 @@ const canShareFiles = (() => {
 const pageUrl = () => `${location.origin}${location.pathname}${lang === 'en' ? '?lang=en' : ''}`;
 
 // แถวปุ่มแชร์ลิงก์ไปโซเชียล
+// ปุ่มแชร์แบบมินิมอล: วงกลมไอคอนล้วน สีเดียวกันหมด ชื่อแอปอยู่ใน aria-label/title
+const ICONS = {
+  line: '<path d="M12 4C7 4 3 7.2 3 11.2c0 3.6 3.2 6.6 7.5 7.1.3.1.7.2.8.5.1.2 0 .6 0 .8l-.1.8c0 .2-.2.9.8.5s5.4-3.2 7.4-5.5c1.4-1.5 2.1-3 2.1-4.7C21 7.2 17 4 12 4z" fill="currentColor"/><path d="M7.5 9.6v3.3h1.8M10.6 9.6v3.3M12.4 12.9V9.6l2.2 3.3V9.6M17.4 9.6h-1.7v3.3h1.7M15.7 11.25h1.5" stroke="var(--social-bg, #1c3a2c)" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  fb: '<path d="M13.4 21v-7.5h2.5l.4-3h-2.9V8.7c0-.9.3-1.5 1.5-1.5h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8v3h2.5V21z" fill="currentColor"/>',
+  x: '<path d="M5 4.5h3.6l10.4 15H15.4zM18.6 4.5l-5.3 6M10.6 13.4 5.3 19.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
+  threads: '<path d="M16.6 11.1c-.3-2.3-1.9-3.5-4.3-3.5-1.7 0-3 .7-3.7 2M16.6 11.1c2.4 1 3 3.6 1.7 5.6-1.2 1.9-3.4 2.8-6.1 2.8C7.7 19.5 5 16.6 5 12s2.7-7.5 7.2-7.5c3.6 0 5.9 1.8 6.7 4.6M16.6 11.1c-3.4-.9-6.9-.2-6.8 2.1.1 1.5 1.6 2.2 3.1 2.1 2.3-.2 3.7-1.7 3.7-4.2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  ig: '<rect x="4" y="4" width="16" height="16" rx="4.5" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="12" r="3.7" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="16.9" cy="7.1" r="1.1" fill="currentColor"/>',
+  link: '<path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l2.9-2.9a3.6 3.6 0 0 0-5.1-5.1l-1.2 1.2M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-2.9 2.9a3.6 3.6 0 0 0 5.1 5.1l1.2-1.2" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+const linkBtn = (cls, name, href, k) => `<a class="social-btn ${cls}" href="${href}" target="_blank" rel="noopener" aria-label="${name}" title="${name}">${icon(k)}</a>`;
+
 function socialRow(text, extra = '') {
   const url = pageUrl();
   const t = encodeURIComponent(text);
   const u = encodeURIComponent(url);
+  const both = encodeURIComponent(`${text}\n${url}`);
+  const copy = tr('คัดลอกลิงก์', 'Copy link');
   return `
-    <div class="social" aria-label="${tr('แชร์ลิงก์', 'Share link')}">
+    <div class="social" aria-label="${tr('แชร์', 'Share')}">
+      ${linkBtn('is-line', 'LINE', `https://line.me/R/share?text=${both}`, 'line')}
+      ${linkBtn('is-fb', 'Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`, 'fb')}
+      ${linkBtn('is-x', 'X', `https://twitter.com/intent/tweet?text=${t}&url=${u}`, 'x')}
+      ${linkBtn('is-threads', 'Threads', `https://www.threads.net/intent/post?text=${both}`, 'threads')}
       ${extra}
-      <a class="social-btn is-line" href="https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}" target="_blank" rel="noopener">LINE</a>
-      <a class="social-btn is-fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
-      <a class="social-btn is-x" href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
-      <button class="social-btn is-copy" type="button" data-copy="${url.replace(/"/g, '&quot;')}">${tr('คัดลอกลิงก์', 'Copy link')}</button>
+      <button class="social-btn is-copy" type="button" data-copy="${url.replace(/"/g, '&quot;')}" aria-label="${copy}" title="${copy}">${icon('link')}</button>
     </div>`;
 }
 
@@ -375,7 +390,7 @@ export function bindInvite(slot, { heading, lead, text = theme.invite(), button 
 // social: false = ไม่ต้องมีแถวปุ่มแชร์ลิงก์ (หน้าที่มีกล่องชวนเพื่อนอยู่แล้ว จะได้ไม่ซ้ำกันสองที่)
 // Instagram ไม่มีลิงก์แชร์บนเว็บแบบ LINE/Facebook รับแต่รูป
 // ปุ่มนี้ทำรูปขนาดสตอรี่ (9:16) แล้วส่งเข้าเมนูแชร์ของมือถือ (เลือก Instagram ได้) หรือบันทึกรูปบนคอม
-const IG_BTN = `<button class="social-btn is-ig" type="button" data-ig>Instagram</button>`;
+const IG_BTN = `<button class="social-btn is-ig" type="button" data-ig aria-label="${tr('Instagram สตอรี่', 'Instagram story')}" title="Instagram">${icon('ig')}</button>`;
 export async function storyCanvas(card) {
   const SW = 1080, SH = 1920;
   const c = Object.assign(document.createElement('canvas'), { width: SW, height: SH });
