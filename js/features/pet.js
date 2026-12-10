@@ -319,16 +319,17 @@ function mount(el) {
         <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr(`ลูบพุงจนฟินขนาดนี้ น้องฝันเห็นเลขนำโชค${ds.length === 3 ? 'ครบสามเลขเลย' : ` ${ds.length} เลข`} พรุ่งนี้มาลูบใหม่ เผื่อน้องฝันเห็นมากกว่านี้เหมียว`, `A rub like that, and Kaokai dreamed ${ds.length === 3 ? 'all three lucky numbers' : ds.length === 1 ? 'one lucky number' : 'two lucky numbers'}. Come back tomorrow and Kaokai may dream even more, meow.`)}</p>
         <p class="pt-card-src">${escapeHtml(tr(`น้องฝันเห็นเลขนี้จาก${sources()}`, `Kaokai dreamed these numbers from ${sources()}.`))}</p>
         ${personal ? '' : `<p class="pt-card-src">${tr('บันทึกชื่อกับวันเกิดที่หน้าแรก พรุ่งนี้น้องจะฝันถึงดวงคุณโดยเฉพาะ', 'Save your name and birthday on the home page, and tomorrow Kaokai will dream of your fortune.')}</p>`}
-      </article>
-      <div class="actions"><button class="btn" type="button" data-save></button></div>
-      <p class="hint save-status" role="status"></p>` : `
+      </article>` : `
       <article class="slip pt-card is-open">
         <p class="pt-card-head">${tr('วันนี้น้องไม่ได้ฝันเห็นเลข', 'No lucky numbers today')}</p>
         <p class="pt-fortune">${escapeHtml(fortuneOf([]))}</p>
         <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('พรุ่งนี้มาลูบใหม่นะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'Come back tomorrow for another rub, and Kaokai may dream a lucky number for you.')}</p>
       </article>`;
+    paintInvite();
     if (ds.length) {
-      bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
+      // รูปขนาดสตอรี่ใช้ปุ่ม Instagram ในแถวของกล่องชวนเพื่อน หน้านี้เลยมีแถวแชร์แถวเดียว
+      const inv = el.querySelector('.pt-invite');
+      bindShare(null, inv.querySelector('.invite-status'), () => ({
         compact: true,
         hero: { src: IMG, w: 560, h: 286 },
         heading: forName('เลขนำโชคจากน้องก้าวก่าย', 'Lucky Numbers from Kaokai'),
@@ -338,9 +339,8 @@ function mount(el) {
           { label: tr('คำทำนายวันนี้', "Today's fortune"), text: fortuneOf(ds) },
         ],
         note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'come rub my belly too, maybe I will dream a lucky number for you.')}`,
-      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`), { social: false });
+      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`), { igInto: inv.querySelector('.social') });
     }
-    paintInvite();
     if (scroll) result.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
   }
 
@@ -415,7 +415,7 @@ function mount(el) {
   const startFur = () => { if (!fur && img.isConnected && img.naturalWidth) fur = furStage(img); };
   if (!reducedMotion()) { if (img.complete) startFur(); else img.addEventListener('load', startFur, { once: true }); }
 
-  // ชวนเพื่อนมาลูบ: ที่แชร์ลิงก์มีที่เดียว (การ์ดผลมีแค่ปุ่มรูป) พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
+  // ชวนเพื่อนมาลูบ: ที่แชร์มีที่เดียว (ได้เลขแล้วปุ่ม Instagram มาอยู่ในแถวนี้ด้วย) พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
   // ได้เลขแล้ว ข้อความที่แชร์จะอวดเลขของตัวเองไปด้วย
   function paintInvite() {
     const num = st.digits.join(' ');

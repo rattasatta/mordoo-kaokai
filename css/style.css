@@ -450,13 +450,15 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .reading .summary { border-left-color: var(--gold); background: #FBF1DA; }
 
 /* ---------- social share ---------- */
-.social { --social-bg: #1c3a2c; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0 6px; }
+.social { --social-bg: #1c3a2c; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 6px; }
 .social-btn {
-  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   border: 1.5px solid rgba(255,252,245,.3); background: rgba(255,252,245,.06); color: var(--snow);
   cursor: pointer; text-decoration: none; transition: border-color .2s, background .2s, transform .15s;
 }
-.social-btn svg { width: 22px; height: 22px; }
+.social-btn svg { width: 21px; height: 21px; }
+/* หกปุ่มต้องอยู่แถวเดียวบนจอแคบ */
+@media (max-width: 380px) { .social { gap: 7px; } .social-btn { width: 38px; height: 38px; } .social-btn svg { width: 19px; height: 19px; } }
 .social-btn:hover, .social-btn:focus-visible { border-color: var(--gold); background: rgba(230,181,74,.14); }
 .social-btn:focus-visible { outline: 2px solid var(--gold-soft, #f2d58c); outline-offset: 3px; }
 .social-btn:active { transform: scale(.92); }

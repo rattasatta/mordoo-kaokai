@@ -518,39 +518,49 @@ function kawaiiStory(ctx, r, SW, cy, ch) {
 function bindIg(row, getArgs, filename, shareText, statusEl) {
   const btn = row.querySelector('[data-ig]');
   btn.addEventListener('click', async () => {
+    // คัดลอกลิงก์ทันทีตอนแตะ (ต้องทำก่อน await อื่น เบราว์เซอร์ยอมให้คัดลอกเฉพาะตอนผู้ใช้เพิ่งแตะ)
+    // ไปถึงสติกเกอร์ลิงก์ใน IG จะได้กดวางได้เลย ลิงก์ล้วน ๆ ไม่มีข้อความ เพราะช่องสติกเกอร์รับแค่ลิงก์
+    const url = pageUrl();
+    const copied = navigator.clipboard?.writeText(url).then(() => true, () => false) ?? Promise.resolve(false);
     btn.disabled = true;
     statusEl.textContent = tr('กำลังทำรูปขนาดสตอรี่', 'Making a story-size image');
     const story = await storyCanvas(await renderCard(getArgs()));
+    const ok = await copied;
+    const sticker = ok
+      ? tr('คัดลอกลิงก์ไว้ให้แล้ว แตะสติกเกอร์ลิงก์ใน IG แล้วกดวางได้เลย', 'Link copied: add a link sticker in Instagram and paste it.')
+      : tr(`แปะสติกเกอร์ลิงก์ ${url} ให้เพื่อนกดมาเล่นได้`, `Add a link sticker for ${url} so friends can tap through.`);
     // หน้าเว็บสั่งเปิด IG พร้อมรูปตรง ๆ ไม่ได้ (ทำได้เฉพาะแอป) ทางที่สั้นที่สุดคือเมนูแชร์ของเครื่อง บอกให้ชัดว่าต้องกดอะไร
-    if (canShareFiles) statusEl.textContent = tr('ในเมนูที่ขึ้นมา แตะไอคอน Instagram แล้วเลือกสตอรี่ได้เลย', 'In the menu that opens, tap Instagram, then choose Stories.');
+    if (canShareFiles) statusEl.textContent = `${tr('ในเมนูที่ขึ้นมา แตะไอคอน Instagram แล้วเลือกสตอรี่', 'In the menu that opens, tap Instagram, then choose Stories.')} ${sticker}`;
     const r = await shareCanvas(story, filename.replace(/\.png$/, '-story.png'), shareText);
     statusEl.textContent = r === 'shared'
-      ? tr('แชร์แล้ว ลงสตอรี่แล้วแปะสติกเกอร์ลิงก์ให้เพื่อนกดมาเล่นได้นะ', 'Shared. Add a link sticker to your story so friends can tap through.')
+      ? `${tr('แชร์แล้ว', 'Shared.')} ${sticker}`
       : r === 'downloaded'
-        ? tr(`บันทึกรูปขนาดสตอรี่แล้ว เปิด Instagram แล้วลงสตอรี่ได้เลย แปะสติกเกอร์ลิงก์ ${location.host} ให้เพื่อนกดมาเล่นได้`, `Story image saved. Post it from Instagram and add a link sticker for ${location.host}.`)
-        : '';
+        ? `${tr('บันทึกรูปขนาดสตอรี่แล้ว เปิด Instagram แล้วลงสตอรี่ได้เลย', 'Story image saved. Post it to your Instagram story.')} ${sticker}`
+        : ok ? tr('คัดลอกลิงก์ไว้ให้แล้ว', 'Link copied.') : '';
     btn.disabled = false;
   });
 }
 
-export function bindShare(button, statusEl, getArgs, filename, text, { social = true } = {}) {
+// ไม่มีปุ่มบันทึกรูปแยกแล้ว: ปุ่ม Instagram เป็นที่แชร์รูปที่เดียว (รูปขนาดสตอรี่ ส่งเข้าเมนูแชร์บนมือถือ บันทึกรูปบนคอม)
+// button = ที่วางเดิมของปุ่มบันทึกรูป แถวแชร์จะขึ้นตรงนั้น แล้วเอาปุ่มออก (ถ้าแถว .actions ว่างก็เอาออกด้วย)
+// igInto: แถวแชร์ที่มีอยู่แล้ว (เช่น กล่องชวนเพื่อนในหน้าลูบพุง) ใส่ปุ่ม Instagram เข้าแถวนั้นแทน จะได้มีแถวเดียว
+export function bindShare(button, statusEl, getArgs, filename, text, { social = true, igInto = null } = {}) {
   const shareText = typeof text === 'function' ? text() : text;
-  button.textContent = canShareFiles ? tr('แชร์รูป', 'Share image') : tr('บันทึกรูป', 'Save image');
-  const actions = button.closest('.actions') || button;
-  // social: false ยังมีปุ่ม Instagram (เป็นการแชร์รูป ไม่ใช่ลิงก์ เลยไม่ซ้ำกับกล่องชวนเพื่อน)
-  actions.insertAdjacentHTML('afterend', social ? socialRow(shareText, IG_BTN) : `<div class="social">${IG_BTN}</div>`);
-  const row = actions.nextElementSibling;
-  if (social) row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
-  bindIg(row, getArgs, filename, shareText, statusEl);
-
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    statusEl.textContent = tr('กำลังสร้างรูป', 'Making your image');
-    const canvas = await renderCard(getArgs());
-    const r = await shareCanvas(canvas, filename, shareText);
-    statusEl.textContent = r === 'downloaded' ? tr('บันทึกรูปแล้ว เอาไปโพสต์หรือส่งในแชทได้เลย', 'Image saved. Post it or send it in a chat.') : r === 'shared' ? tr('แชร์แล้ว', 'Shared') : '';
-    button.disabled = false;
-  });
+  const actions = button?.closest('.actions') || button;
+  if (igInto) {
+    const copy = igInto.querySelector('[data-copy]');
+    copy ? copy.insertAdjacentHTML('beforebegin', IG_BTN) : igInto.insertAdjacentHTML('beforeend', IG_BTN);
+    bindIg(igInto, getArgs, filename, shareText, statusEl);
+  } else {
+    // social: false ยังมีปุ่ม Instagram (เป็นการแชร์รูป ไม่ใช่ลิงก์ เลยไม่ซ้ำกับกล่องชวนเพื่อน)
+    actions.insertAdjacentHTML('afterend', social ? socialRow(shareText, IG_BTN) : `<div class="social">${IG_BTN}</div>`);
+    const row = actions.nextElementSibling;
+    if (social) row.querySelector('[data-copy]').addEventListener('click', () => copyLink(shareText, statusEl));
+    bindIg(row, getArgs, filename, shareText, statusEl);
+  }
+  if (!button) return;
+  button.remove();
+  if (actions !== button && !actions.children.length) actions.remove();
 }
 
 export async function shareCanvas(canvas, filename, text) {
