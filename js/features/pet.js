@@ -75,7 +75,8 @@ function mount(el) {
     <div class="pt-meter" role="progressbar" aria-label="${tr('ความฟินของน้อง', "Kaokai's bliss")}" aria-valuemin="0" aria-valuemax="100"><span></span></div>
     <p class="pt-status" role="status" aria-live="polite"></p>
     <div class="pt-slots" aria-label="${tr('เลขนำโชคที่น้องฝันเห็น', 'Lucky numbers Kaokai dreamed')}">${'<span class="pt-slot"></span>'.repeat(3)}</div>
-    <div class="pt-tools"><button class="btn-quiet pt-sound" type="button" aria-pressed="false"></button></div>
+    <div class="pt-tools"><button class="pt-sound" type="button" aria-pressed="false"></button></div>
+    <p class="pt-sound-hint" hidden>${tr('เสียงครืดคราดจะดังตอนลูบพุงน้อง ถ้าไม่ได้ยิน ลองเพิ่มเสียงเครื่องหรือปิดโหมดเงียบ', 'The purring plays while you rub. Can’t hear it? Turn up the volume or switch off silent mode.')}</p>
     <div class="pt-result"></div>
     <p class="wp-note">${tr('เลขนำโชคจากน้องไว้เป็นกำลังใจและความสนุก ไม่ได้ทำนายอะไรจริงจัง', 'Lucky numbers are for fun and good vibes, not real predictions.')}</p>
     <div class="pt-invite"></div>`;
@@ -109,14 +110,35 @@ function mount(el) {
   });
 
   // ---- เสียงครืดคราด: เสียงแมวจริงวนลูป (js/purr.js) ดังตามความฟิน ----
-  let ac = null, purrGain = null, soundOn = false;
+  // ปุ่มเป็นสวิตช์: ไอคอนลำโพง + ป้ายสถานะ เปิด/ปิด ชัด ๆ (เปิดอยู่ปุ่มเป็นสีทอง)
+  // ตอนเปิด/โหลดเสร็จ น้องครางให้ฟังแป๊บหนึ่ง จะได้รู้ว่าเสียงใช้ได้ (ปกติดังเฉพาะตอนลูบ)
+  let ac = null, purrGain = null, soundOn = false, soundReady = false, previewUntil = 0;
+  const SPK = '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
+  const ICON_ON = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  const ICON_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const soundHint = el.querySelector('.pt-sound-hint');
   const paintSound = () => {
-    soundBtn.textContent = soundOn ? tr('ปิดเสียงครืดคราด', 'Turn purring off') : tr('เปิดเสียงครืดคราด', 'Turn purring on');
+    const state = !soundOn ? tr('ปิด', 'Off') : soundReady ? tr('เปิด', 'On') : tr('กำลังโหลด', 'Loading');
+    soundBtn.innerHTML = `${soundOn ? ICON_ON : ICON_OFF}<span>${tr('เสียงครืดคราด', 'Purring')}</span><b>${state}</b>`;
+    soundBtn.classList.toggle('is-on', soundOn);
     soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundHint.hidden = !soundOn;
   };
+  const previewPurr = () => {
+    if (!purrGain || !soundReady) return;
+    previewUntil = performance.now() + 1600;
+    const t0 = ac.currentTime;
+    purrGain.gain.cancelScheduledValues(t0);
+    purrGain.gain.setTargetAtTime(0.55, t0, 0.08);
+    purrGain.gain.setTargetAtTime(purr * 0.7, t0 + 1.3, 0.3);
+  };
+  // เบราว์เซอร์มักพักเสียงเองตอนสลับแอป/แท็บ ต้องปลุกใหม่ตอนผู้ใช้แตะ
+  const wakeAudio = () => { if (soundOn && ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); };
   function startAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
+    // iPhone: ให้เสียงดังแม้เปิดโหมดเงียบ (Safari 16.4+) ไม่งั้นเสียงจากหน้าเว็บแบบนี้จะเงียบตามสวิตช์
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* ไม่รองรับก็ข้าม */ }
     ac = new AC();
     purrGain = ac.createGain(); purrGain.gain.value = 0;
     purrGain.connect(ac.destination);
@@ -125,6 +147,9 @@ function mount(el) {
       if (ac.state === 'closed') return;
       const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
       src.connect(purrGain); src.start();
+      soundReady = true;
+      paintSound();
+      if (soundOn) previewPurr();
     });
     return true;
   }
@@ -132,6 +157,7 @@ function mount(el) {
     soundOn = !soundOn;
     if (soundOn && !ac && !startAudio()) soundOn = false;
     if (ac) (soundOn ? ac.resume() : ac.suspend());
+    if (soundOn) previewPurr();
     store.set('petSound', soundOn);
     paintSound();
   });
@@ -342,6 +368,7 @@ function mount(el) {
   }
   function onDown(e) {
     if (wantSound && !soundOn && !ac) { soundOn = startAudio(); paintSound(); }
+    wakeAudio();
     onMove(e);
   }
   function onLeave() { prev = null; hand.classList.remove('is-on'); }
@@ -371,7 +398,7 @@ function mount(el) {
     stage.classList.toggle('is-purr', purr > 0.3);
     glow.style.opacity = (purr * (0.25 + 0.75 * (st.done ? 1 : progress()))).toFixed(3);
     fur?.setPurr(purr);
-    if (purrGain) purrGain.gain.setTargetAtTime(purr * 0.7, ac.currentTime, 0.15);
+    if (purrGain && t > previewUntil) purrGain.gain.setTargetAtTime(purr * 0.7, ac.currentTime, 0.15);
 
     raf = (purr > 0.01 || speed > 0.01) ? requestAnimationFrame(tick) : 0;
   }

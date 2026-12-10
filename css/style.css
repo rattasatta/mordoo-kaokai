@@ -913,3 +913,12 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 .pt-meanings b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lacquer, #b81d2b); color: #fffaf2; font-family: var(--display); font-weight: 400; }
 .pt-meanings strong { color: var(--lacquer-deep, #8a1420); font-weight: 600; }
 .pt-fortune { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(230, 181, 74, .18); line-height: 1.6; }
+
+/* สวิตช์เสียงครืดคราด: ปิด = ขอบจาง ๆ, เปิด = ทองเต็ม ป้ายสถานะชัด */
+.pt-sound { display: inline-flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 999px; border: 1.5px solid rgba(255,252,245,.35); background: transparent; color: rgba(255,252,245,.8); font: inherit; font-size: var(--t-sm); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.pt-sound svg { width: 20px; height: 20px; flex: none; }
+.pt-sound b { padding: 2px 10px; border-radius: 999px; background: rgba(255,252,245,.15); font-weight: 500; }
+.pt-sound.is-on { background: var(--gold, #e6b54a); border-color: var(--gold, #e6b54a); color: #3a2a10; }
+.pt-sound.is-on b { background: #3a2a10; color: var(--gold-soft, #f2d58c); }
+.pt-sound:focus-visible { outline: 2px solid var(--gold-soft, #f2d58c); outline-offset: 3px; }
+.feature .pt-sound-hint { margin: 8px auto 0; max-width: 26em; font-size: var(--t-sm); color: rgba(255,252,245,.65); text-align: center; }
