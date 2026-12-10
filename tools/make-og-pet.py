@@ -1,4 +1,4 @@
-# สร้างรูปพรีวิวลิงก์ (og:image) ของหน้าลูบพุงขอเลข: น้องก้าวก่ายนอนหงายบนเบาะ + คำชวน
+# สร้างรูปพรีวิวลิงก์ (og:image) ของหน้าลูบพุงรับเลขนำโชค: น้องก้าวก่ายนอนหงายบนเบาะ + คำชวน
 # ใช้ art/pet/cutout.png ที่ได้จาก tools/pet-cutout.py  ต้องมี Pillow
 # ใช้: python tools/make-og-pet.py   ได้ og-pet.jpg ขนาด 1200x630
 import pathlib
@@ -68,7 +68,7 @@ def center(text, y, font, fill):
     w = d.textlength(text, font=font)
     d.text(((W - w) / 2, y), text, font=font, fill=fill)
 center('มาลูบพุงน้องก้าวก่ายกัน', 38, f1, GOLD_SOFT)
-center('ลูบนาน ๆ จนน้องฟิน เผื่อน้องใจดีให้เลข', 130, f2, SNOW)
+center('ลูบนาน ๆ จนน้องฟิน แล้วน้องจะฝันเห็นเลขนำโชคให้', 130, f2, SNOW)
 
 img.save(ROOT / 'og-pet.jpg', quality=88, optimize=True)
 print('og-pet.jpg', img.size)

@@ -1,4 +1,4 @@
-// ลูบพุงขอเลข: น้องก้าวก่ายนอนหงาย ให้ลูบพุงไปเรื่อย ๆ ลูบนานพอจะถึงจุดลุ้น 3 จุด
+// ลูบพุงรับเลขนำโชค: น้องก้าวก่ายนอนหงาย ให้ลูบพุงไปเรื่อย ๆ ลูบนานพอจะถึงจุดลุ้น 3 จุด
 // แต่ละจุดน้องอาจให้เลข 0-9 หนึ่งตัว หรือไม่ให้ก็ได้ (ยิ่งจุดหลังยิ่งยาก) ได้มากสุด 3 ตัว
 // นับเฉพาะเวลาที่มือขยับอยู่บนพุงจริง ๆ ลูบได้วันละรอบ เลขที่ได้เก็บไว้ทั้งวัน หลังจากนั้นลูบเล่นต่อได้แต่ไม่มีเลขเพิ่ม
 // เลขมาจากการรวม: ดวงของคนนั้น (ชื่อ วันเกิด เลขวันเกิด) + วันนี้ + ดวงจันทร์คืนนี้ + ลายมือที่ลูบ (ทางที่มือลากผ่าน)
@@ -11,12 +11,17 @@ import { bindShare, bindInvite } from '../share.js';
 import { loadPurr } from '../purr.js';
 import { furStage } from '../pet-gl.js';
 import { DREAMS } from '../pet-dreams.js';
+import { playShow } from '../fireworks.js';
 
 const IMG = 'img/pet/belly.webp';      // พื้นใส ตัดพื้นหลังด้วย tools/pet-cutout.py
 const THUMB = 'img/pet/belly-s.webp';
 // พื้นที่พุงในรูป (สัดส่วนของกว้าง/สูงรูป เป็นวงรี) ลูบนอกนี้ไม่นับ
 const BELLY = { cx: 0.56, cy: 0.36, rx: 0.17, ry: 0.22 };
 const STAGES = [14, 30, 48];      // วินาทีที่ต้องลูบจริงก่อนถึงจุดลุ้นแต่ละจุด (สุ่มบวกลบอีก 3 วิ)
+// โหมดลองเล่น เฉพาะรันในเครื่อง (localhost/pet?demo): ลูบแป๊บเดียว ได้เลขทุกจุด เห็นฉากฝันกับพลุครบ
+// เก็บแยกช่อง (petDemo) ไม่ยุ่งกับการลูบจริงของวันนี้ รีโหลดหน้าแล้วเริ่มใหม่ทุกครั้ง
+const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('demo');
+const KEY = DEMO ? 'petDemo' : 'pet';
 const CHANCE = [0.7, 0.55, 0.4];  // โอกาสได้เลขในแต่ละจุด
 const RUB_SPEED = 0.22;           // ต้องขยับเร็วกว่านี้ (ความกว้างรูปต่อวินาที) ถึงนับว่ากำลังลูบ
 const DREAM = { x: 0.9, y: 0.07 }; // ฟองความฝันในรูป (สัดส่วน) ลอยขึ้นจากหัวน้อง
@@ -46,20 +51,20 @@ const STOP_LINES = () => tr(
   ['หยุดทำไมเหมียว ลูบต่อสิ', 'มือหายไปไหนแล้ว', 'น้องยังไม่ฟินพอนะ'],
   ['Why did you stop? Keep going, meow', 'Where did the hand go?', "Kaokai isn't blissed out yet"]);
 const MISS_LINES = () => tr(
-  ['น้องฟินจนลืมให้เลข ลูบต่ออีกหน่อย', 'เลขยังไม่ยอมออกมา น้องขออีก', 'เกือบได้แล้ว แต่น้องเปลี่ยนใจ ลูบต่อ'],
-  ['Too blissed out to give a number. Keep rubbing', "The number won't come out yet. More, please", 'Almost! Kaokai had second thoughts. Keep going']);
+  ['น้องฟินจนยังไม่ฝัน ลูบต่ออีกหน่อย', 'น้องเกือบหลับแล้ว ขออีกนิด', 'น้องสะดุ้งตื่นก่อนฝัน ลูบต่อนะ'],
+  ['Too blissed out to dream yet. Keep rubbing', 'Almost asleep. A little more, please', 'Kaokai woke up before the dream. Keep going']);
 const DONE_LINES = () => tr(
-  ['วันนี้เลขหมดแล้ว แต่ลูบต่อได้นะ น้องชอบ', 'ครืดดด... (ลูบเล่นเฉย ๆ ก็ฟิน)'],
-  ["No more numbers today, but keep rubbing. Kaokai likes it", 'Purrr... (just for the bliss now)']);
+  ['วันนี้น้องฝันครบแล้ว แต่ลูบต่อได้นะ น้องชอบ', 'ครืดดด... (ลูบเล่นเฉย ๆ ก็ฟิน)'],
+  ["Kaokai is done dreaming for today, but keep rubbing. Kaokai likes it", 'Purrr... (just for the bliss now)']);
 
 function mount(el) {
-  const fresh = () => ({ date: todayKey(), active: 0, digits: [], checks: 0, th: STAGES.map(s => s + Math.random() * 6 - 3), done: false, sig: 0 });
-  const saved = store.get('pet', null);
+  const fresh = () => ({ date: todayKey(), active: 0, digits: [], checks: 0, th: DEMO ? [4, 16, 28] : STAGES.map(s => s + Math.random() * 6 - 3), done: false, sig: 0 });
+  const saved = DEMO ? null : store.get(KEY, null);
   const st = saved && saved.date === todayKey() && Array.isArray(saved.digits) ? saved : fresh();
 
   el.innerHTML = `
-    <h1>${tr('ลูบพุงขอเลข', 'Belly Rub Numbers')}</h1>
-    <p class="hint">${tr('น้องก้าวก่ายนอนหงายรอแล้ว เอานิ้วหรือเมาส์ลูบพุงน้องไปเรื่อย ๆ ลูบนาน ๆ จนน้องฟินเคลิ้มหลับ น้องจะรวมพลังจักรวาล ภาพในฝัน และดวงของคุณ ฝันเห็นเลขให้ จะให้หรือไม่ให้ก็แล้วแต่อารมณ์น้อง', 'Kaokai is lying belly-up. Rub that tummy with your finger or mouse until Kaokai drifts off. Kaokai mixes cosmic energy, dream visions and your own fortune, and may dream up a number for you, or may not.')}</p>
+    <h1>${tr('ลูบพุงรับเลขนำโชค', 'Belly Rub Lucky Numbers')}</h1>
+    <p class="hint">${tr('น้องก้าวก่ายนอนหงายรอแล้ว เอานิ้วหรือเมาส์ลูบพุงน้องไปเรื่อย ๆ ลูบนาน ๆ จนน้องฟินเคลิ้มหลับ น้องจะรวมพลังจักรวาล ภาพในฝัน และดวงของคุณ ฝันเห็นเลขนำโชคให้ จะฝันเห็นหรือไม่ก็แล้วแต่อารมณ์น้อง', 'Kaokai is lying belly-up. Rub that tummy with your finger or mouse until Kaokai drifts off. Kaokai mixes cosmic energy, dream visions and your own fortune, and may dream up a lucky number for you, or may not.')}</p>
     <div class="pt-stage">
       <div class="pt-cat"><img src="${IMG}" alt="${tr('น้องก้าวก่ายนอนหงายโชว์พุง หลับตาฟิน', 'Kaokai lying belly-up, eyes closed in bliss')}" draggable="false" width="1200" height="612"></div>
       <div class="pt-glow" aria-hidden="true"></div>
@@ -68,10 +73,10 @@ function mount(el) {
     </div>
     <div class="pt-meter" role="progressbar" aria-label="${tr('ความฟินของน้อง', "Kaokai's bliss")}" aria-valuemin="0" aria-valuemax="100"><span></span></div>
     <p class="pt-status" role="status" aria-live="polite"></p>
-    <div class="pt-slots" aria-label="${tr('เลขที่น้องให้', 'Numbers from Kaokai')}">${'<span class="pt-slot"></span>'.repeat(3)}</div>
+    <div class="pt-slots" aria-label="${tr('เลขนำโชคที่น้องฝันเห็น', 'Lucky numbers Kaokai dreamed')}">${'<span class="pt-slot"></span>'.repeat(3)}</div>
     <div class="pt-tools"><button class="btn-quiet pt-sound" type="button" aria-pressed="false"></button></div>
     <div class="pt-result"></div>
-    <p class="wp-note">${tr('เลขจากการลูบพุงไว้ลุ้นกันสนุก ๆ ไม่ใช่เลขเด็ด', 'Belly-rub numbers are just for fun, not a betting tip.')}</p>
+    <p class="wp-note">${tr('เลขนำโชคจากน้องไว้เป็นกำลังใจและความสนุก ไม่ได้ทำนายอะไรจริงจัง', 'Lucky numbers are for fun and good vibes, not real predictions.')}</p>
     <div class="pt-invite"></div>`;
 
   const stage = el.querySelector('.pt-stage');
@@ -168,7 +173,7 @@ function mount(el) {
     const p = getProfile();
     const who = p ? `${(p.name || '').toLowerCase()}|${p.birth || ''}|${birthNumber(p.birth) || ''}` : '';
     const rng = seededRng(`${who}|${todayKey()}|${Math.floor(moonAge())}|${st.sig}|${i}`);
-    return rng() < CHANCE[i] ? Math.floor(rng() * 10) : null;
+    return (DEMO || rng() < CHANCE[i]) ? Math.floor(rng() * 10) : null;
   }
 
   // น้องฝัน: ตาขยุบขยิบ ฟองความฝันลอยขึ้น ภาพในฝันวนเร็วแล้วช้าลงจนหยุดที่เลข แล้วเลขลอยออกมาลงช่อง
@@ -176,7 +181,7 @@ function mount(el) {
   let dreaming = false; // ระหว่างฝันไม่ขึ้นข้อความลูบปกติ จะได้ไม่ทับข้อความฝัน
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   function dreamOf(d) {
-    if (reducedMotion()) { reveal(d); say(tr(`น้องฝันเห็นเลข ${d}!`, `Kaokai dreamed of a ${d}!`)); return 0; }
+    if (reducedMotion()) { reveal(d); say(tr(`น้องฝันเห็นเลขนำโชค ${d}!`, `Kaokai dreamed of a lucky ${d}!`)); return 0; }
     const n = profileName();
     say(n ? tr(`น้องเคลิ้มหลับ... กำลังฝันถึงดวงของ${n}`, `Kaokai drifts off... dreaming of ${n}'s fortune`) : tr('น้องเคลิ้มหลับ... กำลังฝันถึงดวงคุณ', 'Kaokai drifts off... dreaming of your fortune'));
     fur?.setDream(true);
@@ -212,7 +217,7 @@ function mount(el) {
     }
     later(6500, () => {
       vis.textContent = d; vis.dataset.kind = 'num'; b.classList.add('is-clear');
-      say(tr(`น้องฝันเห็นเลข ${d}!`, `Kaokai dreamed of a ${d}!`));
+      say(tr(`น้องฝันเห็นเลขนำโชค ${d}!`, `Kaokai dreamed of a lucky ${d}!`));
     });
     later(7800, () => { b.classList.add('is-out'); reveal(d, DREAM); fur?.setDream(false); stage.classList.remove('is-dream'); });
     later(9500, () => { dreaming = false; });
@@ -233,9 +238,10 @@ function mount(el) {
     }
     if (st.checks >= 3) {
       st.done = true;
-      later(reducedMotion() ? 0 : wait + 1800, () => { paintSlots(); showResult(true); });
+      const all3 = st.digits.length === 3;
+      later(reducedMotion() ? 0 : wait + 1800, () => { paintSlots(); showResult(true); if (all3) party(); });
     }
-    store.set('pet', st);
+    store.set(KEY, st);
     paintMeter();
   }
 
@@ -253,6 +259,24 @@ function mount(el) {
     return tr(`${parts.join(' ')} และ${last}`, `${parts.join(', ')} and ${last}`);
   }
 
+  // ได้เลขครบ 3 ตัว: จุดพลุเต็มจอ ปังพร้อมกันสามลูก พร้อมข้อความยินดี (ลดการเคลื่อนไหวไว้ เห็นแค่ข้อความ)
+  let partyBox = null;
+  function party() {
+    if (partyBox) return;
+    const box = partyBox = document.createElement('div');
+    box.className = 'fx-party is-light';
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = `<canvas></canvas><p class="fx-party-text">${tr(`ปัง! เลขนำโชคครบสามเลข<br>${st.digits.join(' ')}`, `Bang! All three lucky numbers<br>${st.digits.join(' ')}`)}</p>`;
+    document.body.append(box);
+    requestAnimationFrame(() => box.classList.add('is-on'));
+    const text = box.querySelector('.fx-party-text');
+    const finish = () => { box.classList.remove('is-on'); later(900, () => { box.remove(); partyBox = null; }); };
+    say(tr('ยินดีด้วย! น้องฝันเห็นเลขนำโชคครบสามเลขเลย', 'Congratulations! Kaokai dreamed all three lucky numbers'));
+    if (reducedMotion()) { text.classList.add('is-on'); later(3000, finish); return; }
+    stopParty = playShow(box.querySelector('canvas'), { short: true, onFirstBurst: () => text.classList.add('is-on'), onEnd: finish });
+  }
+  let stopParty = null;
+
   function showResult(scroll) {
     const ds = st.digits;
     const num = ds.join('');
@@ -260,28 +284,28 @@ function mount(el) {
     const personal = !!(p && (p.name || p.birth));
     result.innerHTML = ds.length ? `
       <article class="slip pt-card is-open">
-        <p class="pt-card-head">${tr('เลขที่น้องให้วันนี้', "Today's numbers from Kaokai")}</p>
+        <p class="pt-card-head">${tr('เลขนำโชควันนี้จากน้อง', "Today's lucky numbers from Kaokai")}</p>
         <div class="pt-card-num">${ds.map(d => `<span>${d}</span>`).join('')}</div>
-        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr(`ลูบพุงจนฟินขนาดนี้ น้องให้${ds.length === 3 ? 'ครบสามตัวเลย' : ` ${ds.length} ตัวพอนะ`} พรุ่งนี้มาลูบใหม่ เผื่อน้องใจดีกว่านี้เหมียว`, `A rub like that earned you ${ds.length === 3 ? 'all three' : ds.length === 1 ? 'one number' : 'two numbers'}. Come back tomorrow and Kaokai may be even more generous, meow.`)}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr(`ลูบพุงจนฟินขนาดนี้ น้องฝันเห็นเลขนำโชค${ds.length === 3 ? 'ครบสามเลขเลย' : ` ${ds.length} เลข`} พรุ่งนี้มาลูบใหม่ เผื่อน้องฝันเห็นมากกว่านี้เหมียว`, `A rub like that, and Kaokai dreamed ${ds.length === 3 ? 'all three lucky numbers' : ds.length === 1 ? 'one lucky number' : 'two lucky numbers'}. Come back tomorrow and Kaokai may dream even more, meow.`)}</p>
         <p class="pt-card-src">${escapeHtml(tr(`น้องฝันเห็นเลขนี้จาก${sources()}`, `Kaokai dreamed these numbers from ${sources()}.`))}</p>
         ${personal ? '' : `<p class="pt-card-src">${tr('บันทึกชื่อกับวันเกิดที่หน้าแรก พรุ่งนี้น้องจะฝันถึงดวงคุณโดยเฉพาะ', 'Save your name and birthday on the home page, and tomorrow Kaokai will dream of your fortune.')}</p>`}
       </article>
       <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>` : `
       <article class="slip pt-card is-open">
-        <p class="pt-card-head">${tr('วันนี้น้องไม่ให้เลข', 'No numbers today')}</p>
-        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('วันนี้ฟินอย่างเดียว ไม่ยอมให้เลขเลยเหมียว พรุ่งนี้มาลูบใหม่นะ', 'Today was pure bliss, no numbers at all, meow. Come back tomorrow for another rub.')}</p>
+        <p class="pt-card-head">${tr('วันนี้น้องไม่ได้ฝันเห็นเลข', 'No lucky numbers today')}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('วันนี้ฟินจนหลับสนิท ไม่ได้ฝันเห็นเลขเลยเหมียว พรุ่งนี้มาลูบใหม่นะ', 'Today Kaokai slept too deeply to dream of any numbers, meow. Come back tomorrow for another rub.')}</p>
       </article>`;
     if (ds.length) {
       bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
-        heading: forName('ลูบพุงขอเลข', 'Belly Rub Numbers'),
+        heading: forName('เลขนำโชคจากน้องก้าวก่าย', 'Lucky Numbers from Kaokai'),
         title: num,
         rows: [
           { label: tr('ได้มาจาก', 'Earned by'), text: tr(`ลูบพุงน้องก้าวก่ายนาน ${Math.round(st.active)} วินาที จนน้องเคลิ้มหลับแล้วฝันเห็นเลข`, `Rubbing Kaokai's belly for ${Math.round(st.active)} seconds until Kaokai fell asleep and dreamed these numbers`) },
           { label: tr('น้องรวมพลังจาก', 'Dreamed from'), text: sources() },
         ],
-        note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องให้เลข', 'come rub my belly too, maybe I will give you a number.')}`,
-      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนได้เลข ${num}`, `I rubbed Kaokai's belly and got ${num}`));
+        note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'come rub my belly too, maybe I will dream a lucky number for you.')}`,
+      }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`));
     }
     if (scroll) result.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
   }
@@ -329,7 +353,7 @@ function mount(el) {
       if (!st.done) {
         st.active += dt;
         if (st.checks < 3 && st.active >= st.th[st.checks]) checkpoint();
-        if (t - lastSave > 2000) { store.set('pet', st); lastSave = t; }
+        if (t - lastSave > 2000) { store.set(KEY, st); lastSave = t; }
         paintMeter();
       }
       if (prev && t - lastHeart > 380) { spawn('pt-heart', heart, prev.px, prev.py); lastHeart = t; }
@@ -359,8 +383,8 @@ function mount(el) {
   // ชวนเพื่อนมาลูบ: แชร์ลิงก์หน้านี้ พรีวิวลิงก์เป็นรูปน้องนอนหงาย (og-pet.jpg ตั้งใน functions/_middleware.js)
   bindInvite(el.querySelector('.pt-invite'), {
     heading: tr('ชวนเพื่อนมาลูบพุง', 'Invite friends for a belly rub'),
-    lead: tr('น้องก้าวก่ายชอบให้ลูบหลายมือ ส่งไปชวนเพื่อนมาลุ้นเลขด้วยกัน', 'Kaokai loves more hands. Send the link so friends can try for numbers too.'),
-    text: tr('มาลูบพุงน้องก้าวก่ายกัน ลูบนาน ๆ จนน้องฟิน เผื่อน้องใจดีให้เลข', 'Come rub Kaokai’s belly. Rub long enough and Kaokai may give you a number.'),
+    lead: tr('น้องก้าวก่ายชอบให้ลูบหลายมือ ส่งไปชวนเพื่อนมารับเลขนำโชคด้วยกัน', 'Kaokai loves more hands. Send the link so friends can get lucky numbers too.'),
+    text: tr('มาลูบพุงน้องก้าวก่ายกัน ลูบนาน ๆ จนน้องฟิน แล้วน้องจะฝันเห็นเลขนำโชคให้', 'Come rub Kaokai’s belly. Rub long enough and Kaokai may dream up a lucky number for you.'),
     button: tr('ชวนเพื่อนมาลูบ', 'Invite friends'),
   });
 
@@ -372,10 +396,11 @@ function mount(el) {
   return () => {
     cancelAnimationFrame(raf);
     timers.forEach(clearTimeout);
+    stopParty?.(); partyBox?.remove();
     fur?.destroy();
-    if (!st.done) store.set('pet', st);
+    if (!st.done) store.set(KEY, st);
     if (ac) ac.close();
   };
 }
 
-export default { id: 'pet', name: () => tr('ลูบพุงขอเลข', 'Belly rub numbers'), blurb: () => tr('ลูบนาน ๆ เผื่อน้องให้เลข', 'Rub long enough, maybe get a number'), icon, mount };
+export default { id: 'pet', name: () => tr('ลูบพุงรับเลขนำโชค', 'Belly rub lucky numbers'), blurb: () => tr('ลูบจนน้องฟิน แล้วน้องฝันเห็นเลขนำโชค', 'Rub until Kaokai dreams up lucky numbers'), icon, mount };

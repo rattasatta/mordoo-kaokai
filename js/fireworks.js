@@ -1,5 +1,6 @@
 // โชว์พลุบนแคนวาสแบบใกล้เคียงของจริง: ลูกพลุพุ่งจากพื้นพร้อมหางไฟ แตกออกหลายทรง ประกายร่วงตามแรงโน้มถ่วงแล้วค่อยๆ ดับ
 // ใช้ตอนข้ามเที่ยงคืน: playShow(canvas, { onFirstBurst, onEnd })
+// short: true = ชุดสั้น ~5 วิ (ฉลองตอนได้เลขครบ 3 ตัวในหน้าลูบพุง)
 // ทรงพลุ: peony (ทรงกลมสีเดียว) chrys (ทรงกลมมีหางประกาย) willow (หางยาวสีทองย้อยลง) ring (วงแหวน) palm (กิ่งใหญ่ไม่กี่กิ่ง) + ประกายระยิบ (crackle)
 
 const PALETTE = [
@@ -22,7 +23,7 @@ const MAX_SPARKS = 2600;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-export function playShow(canvas, { duration = 18000, onFirstBurst, onEnd } = {}) {
+export function playShow(canvas, { duration = 18000, onFirstBurst, onEnd, short = false } = {}) {
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let W = 0, H = 0, S = 1;
@@ -43,6 +44,14 @@ export function playShow(canvas, { duration = 18000, onFirstBurst, onEnd } = {})
   // ── ลำดับการยิง: เปิดช้าๆ ทีละลูก แล้วถี่ขึ้น จบด้วยชุดใหญ่ (finale) ──
   const plan = [];
   const add = (t, opts = {}) => plan.push({ t, ...opts });
+  if (short) {
+    // ชุดสั้น: ปังพร้อมกันสามลูก (สามตัว!) แล้วยิงรัว ปิดด้วยต้นหลิวทอง
+    add(100, { x: 0.25, type: 'twotone' }); add(100, { x: 0.5, type: 'rainbow', big: true }); add(100, { x: 0.75, type: 'twotone' });
+    for (let i = 0; i < 10; i++) add(1100 + i * 180, { big: i % 4 === 0 });
+    add(3000, { x: 0.3, type: 'ring' }); add(3150, { x: 0.7, type: 'ring' });
+    for (let i = 0; i < 3; i++) add(3700 + i * 80, { x: 0.25 + i * 0.25, type: 'willow', big: i === 1 });
+    add(3900, { x: 0.5, type: 'strobe' });
+  } else {
   // องก์ 1 เปิดตัว (0-3 วิ)
   add(150, { x: 0.5, type: 'rainbow', big: true });
   add(900, { x: 0.25, type: 'twotone' }); add(1150, { x: 0.75, type: 'twotone' });
@@ -61,6 +70,7 @@ export function playShow(canvas, { duration = 18000, onFirstBurst, onEnd } = {})
   // ปิดม่าน: ต้นหลิวทองเต็มฟ้า + ประกายระยิบ (13 วิ)
   for (let i = 0; i < 5; i++) add(13000 + i * 60, { x: 0.1 + i * 0.2, type: 'willow', big: i === 2 });
   add(13250, { x: 0.35, type: 'strobe' }); add(13300, { x: 0.65, type: 'strobe' });
+  }
   plan.sort((a, b) => a.t - b.t);
 
   function launch({ x, type, big }) {
