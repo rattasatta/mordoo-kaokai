@@ -1,6 +1,7 @@
 // ทำให้รูปน้องก้าวก่ายนอนหงาย (รูปนิ่ง) ขยับได้ด้วย WebGL: บิดภาพเฉพาะจุดแบบเรียลไทม์
 //   - ขนลู่ตามมือ: เก็บ "สนามการเลื่อน" ความละเอียดต่ำ มือลากผ่านตรงไหนขนตรงนั้นถูกดันไปตามทิศมือ แล้วค่อย ๆ คืนตัว
 //   - อาการฟิน: หัวเอียงไปมาช้า ๆ หูกระดิก ท้องหายใจ มือหน้านวด (แมวฟินชอบทำ) หางสะบัด
+//   - ตอนฝัน (ก่อนให้เลข): ตาที่หลับอยู่ขยุบขยิบถี่ ๆ เป็นพัก ๆ เหมือนแมวฝัน หัวนิ่งลง
 //     ทุกอย่างแรงขึ้นตามค่า purr (0..1) ที่หน้าเว็บส่งมา
 // ตำแหน่งต่าง ๆ เป็นสัดส่วนของรูป img/pet/belly.webp (กว้าง 0..1, สูง 0..1) ถ้าเปลี่ยนรูปต้องวัดใหม่
 // ใช้ไม่ได้ (ไม่มี WebGL หรือผู้ใช้ลดการเคลื่อนไหว) ก็คืน null แล้วหน้าเว็บใช้รูปนิ่งต่อไป
@@ -11,6 +12,7 @@ const P = {
   belly: [0.55, 0.32], bellyR: 0.22,
   pawA: [0.592, 0.47], pawB: [0.745, 0.42], pawR: 0.05,
   tail: [0.072, 0.55], tailBase: [0.144, 0.40], tailR: 0.11,
+  eyeL: [0.749, 0.803], eyeR: [0.851, 0.766], eyeRad: 0.032,
 };
 const GW = 48, GH = 25;      // ความละเอียดสนามขนลู่
 const FIELD_MAX = 0.013;     // ขนเลื่อนได้มากสุด (สัดส่วนความกว้างรูป)
@@ -21,7 +23,7 @@ void main(){ v = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1
 const v2 = ([x, y]) => `vec2(${x.toFixed(4)}, ${y.toFixed(4)})`;
 const FRAG = `precision mediump float;
 uniform sampler2D uImg, uField;
-uniform float uAsp, uHead, uEarL, uEarR, uBreath, uKnead, uTail;
+uniform float uAsp, uHead, uEarL, uEarR, uBreath, uKnead, uTail, uEyeL, uEyeR;
 varying vec2 v;
 float m(vec2 p, vec2 c, float r){ vec2 d = (p - c) * vec2(1., uAsp); return exp(-dot(d, d) / (r * r)); }
 vec2 rot(vec2 p, vec2 o, float a){
@@ -36,6 +38,8 @@ void main(){
   off += (p - ${v2(P.belly)}) * uBreath * m(p, ${v2(P.belly)}, ${P.bellyR});
   off += vec2(0., uKnead) * m(p, ${v2(P.pawA)}, ${P.pawR}) + vec2(0., -uKnead) * m(p, ${v2(P.pawB)}, ${P.pawR});
   off += rot(p, ${v2(P.tailBase)}, uTail) * m(p, ${v2(P.tail)}, ${P.tailR});
+  off += (p - ${v2(P.eyeL)}) * vec2(.35, 1.) * uEyeL * m(p, ${v2(P.eyeL)}, ${P.eyeRad});
+  off += (p - ${v2(P.eyeR)}) * vec2(.35, 1.) * uEyeR * m(p, ${v2(P.eyeR)}, ${P.eyeRad});
   vec4 f = texture2D(uField, p);
   off += (f.xy * 2. - 1.) * vec2(${FIELD_MAX}, ${FIELD_MAX} / uAsp);
   vec2 q = p - off;
@@ -94,7 +98,7 @@ export function furStage(img) {
   upload();
 
   const U = {};
-  for (const n of ['uImg', 'uField', 'uAsp', 'uHead', 'uEarL', 'uEarR', 'uBreath', 'uKnead', 'uTail']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uImg', 'uField', 'uAsp', 'uHead', 'uEarL', 'uEarR', 'uBreath', 'uKnead', 'uTail', 'uEyeL', 'uEyeR']) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.uImg, 0);
   gl.uniform1i(U.uField, 1);
   const asp = img.naturalHeight / img.naturalWidth;
@@ -110,6 +114,7 @@ export function furStage(img) {
   let purr = 0, raf = 0, last = performance.now(), t = 0, breathPhase = 0, kneadPhase = 0;
   const ears = [{ at: -9, amp: 0, next: 2 + Math.random() * 3 }, { at: -9, amp: 0, next: 3.5 + Math.random() * 3 }];
   let headPhase = Math.random() * 10;
+  let dream = 0, dreamTarget = 0, burst = 0, burstEnd = 0;
 
   function rub(u, v, du, dv) {
     // ดันขนรอบจุดที่มืออยู่ไปตามทิศมือ (หน่วยสัดส่วนรูป)
@@ -147,7 +152,8 @@ export function furStage(img) {
     breathPhase += dt * Math.PI * 2 * (0.32 + 0.3 * purr);
     gl.uniform1f(U.uBreath, Math.sin(breathPhase) * (0.005 + 0.008 * purr));
     // หัวเอียงไปมาช้า ๆ แบบเคลิ้ม (ตอนเฉย ๆ ขยับนิดเดียว)
-    headPhase += dt;
+    dream += (dreamTarget - dream) * Math.min(1, dt * 3);
+    headPhase += dt * (1 - 0.7 * dream);
     gl.uniform1f(U.uHead, (0.003 + 0.025 * purr) * Math.sin(headPhase * 1.1) + 0.008 * purr * Math.sin(headPhase * 2.6 + 1));
     // มือหน้านวดสลับซ้ายขวา เฉพาะตอนฟินมาก
     const kn = Math.max(0, (purr - 0.45) / 0.55);
@@ -166,6 +172,18 @@ export function furStage(img) {
       const ang = s < 0.8 ? e.amp * Math.exp(-s * 7) * Math.sin(s * 32) : 0;
       gl.uniform1f(k ? U.uEarR : U.uEarL, ang);
     });
+
+    // ฝัน: ตาขยุบขยิบเป็นชุด ๆ (กระตุกถี่ ๆ ครึ่งวินาที พักแป๊บ แล้วกระตุกใหม่) สองตาไม่พร้อมกันเป๊ะ
+    let eL = 0, eR = 0;
+    if (dream > 0.02) {
+      if (t > burstEnd + burst) { burstEnd = t + 0.35 + Math.random() * 0.5; burst = 0.15 + Math.random() * 0.45; }
+      const on = t < burstEnd ? 1 : 0;
+      const a = dream * on * 0.32;
+      eL = a * Math.sin(t * 2 * Math.PI * 11) * (0.6 + 0.4 * Math.sin(t * 7.3));
+      eR = a * Math.sin(t * 2 * Math.PI * 11 + 0.9) * (0.6 + 0.4 * Math.sin(t * 6.1 + 2));
+    }
+    gl.uniform1f(U.uEyeL, eL);
+    gl.uniform1f(U.uEyeR, eR);
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -190,6 +208,7 @@ export function furStage(img) {
   return {
     rub,
     setPurr(p) { purr = p; if (p > 0.01) wake(); },
+    setDream(on) { dreamTarget = on ? 1 : 0; wake(); },
     destroy() {
       cancelAnimationFrame(raf); raf = 0;
       io.disconnect();

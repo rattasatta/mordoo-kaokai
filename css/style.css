@@ -877,3 +877,23 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 @media (prefers-reduced-motion: reduce) {
   .pt-stage img, .pt-stage.is-purr img { animation: none; }
 }
+
+/* ลูบพุงขอเลข: น้องฝันก่อนให้เลข (ฟองความฝันลอยจากหัว ภาพในฝันวนแล้วหยุดที่เลข) */
+.pt-stage.is-dream .pt-glow { filter: hue-rotate(-40deg) saturate(1.4); }
+.pt-dream { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pt-dot { position: absolute; width: calc(10px + var(--k) * 14px); aspect-ratio: 1; border-radius: 50%; background: rgba(255,252,245,.9); box-shadow: 0 0 14px rgba(196,170,255,.8); transform: translate(-50%, -50%); animation: pt-dot-in .4s ease-out backwards; animation-delay: calc(var(--k) * .45s); }
+.pt-cloud { position: absolute; width: clamp(84px, 22%, 128px); aspect-ratio: 1.25; transform: translate(-50%, -50%); display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 32%, #fff 0 28%, transparent 29%), radial-gradient(circle at 68% 30%, #fff 0 30%, transparent 31%), radial-gradient(circle at 50% 62%, #fff 0 40%, transparent 41%), radial-gradient(circle at 22% 62%, #fff 0 22%, transparent 23%), radial-gradient(circle at 80% 62%, #fff 0 22%, transparent 23%);
+  filter: drop-shadow(0 0 10px rgba(196,170,255,.9)) drop-shadow(0 4px 10px rgba(0,0,0,.3)); animation: pt-cloud-in .5s cubic-bezier(.3,1.6,.5,1) .55s backwards, pt-cloud-bob 1.6s ease-in-out 1.05s infinite; }
+.pt-vision { margin-top: 6%; font-family: var(--display); font-size: clamp(26px, 6vw, 40px); line-height: 1; color: #8a6fd1; filter: blur(1.5px); opacity: .75; }
+.pt-dream.is-clear .pt-vision { color: #b8862b; filter: none; opacity: 1; animation: pt-vision-clear .5s ease-out; text-shadow: 0 0 12px rgba(242,213,140,.9); }
+.pt-dream.is-out { animation: pt-dream-out .6s ease-in forwards; }
+@keyframes pt-dot-in { from { transform: translate(-50%, -50%) scale(0); } }
+@keyframes pt-cloud-in { from { transform: translate(-50%, -50%) scale(0); } }
+@keyframes pt-cloud-bob { 50% { transform: translate(-50%, -56%) scale(1.03); } }
+@keyframes pt-vision-clear { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
+@keyframes pt-dream-out { to { opacity: 0; transform: translateY(-12px); } }
+.pt-card-src { margin: 10px 0 0; font-size: var(--t-sm); opacity: .8; }
+.pt-vision svg { display: block; width: 1.15em; height: 1.15em; }
+.pt-vision[data-kind="pic"] { filter: blur(.6px); opacity: .95; animation: pt-vision-pop .25s ease-out; }
+@keyframes pt-vision-pop { from { transform: scale(.6) rotate(-12deg); opacity: 0; } }

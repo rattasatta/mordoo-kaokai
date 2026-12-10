@@ -1,13 +1,16 @@
 // ลูบพุงขอเลข: น้องก้าวก่ายนอนหงาย ให้ลูบพุงไปเรื่อย ๆ ลูบนานพอจะถึงจุดลุ้น 3 จุด
 // แต่ละจุดน้องอาจให้เลข 0-9 หนึ่งตัว หรือไม่ให้ก็ได้ (ยิ่งจุดหลังยิ่งยาก) ได้มากสุด 3 ตัว
 // นับเฉพาะเวลาที่มือขยับอยู่บนพุงจริง ๆ ลูบได้วันละรอบ เลขที่ได้เก็บไว้ทั้งวัน หลังจากนั้นลูบเล่นต่อได้แต่ไม่มีเลขเพิ่ม
+// เลขมาจากการรวม: ดวงของคนนั้น (ชื่อ วันเกิด เลขวันเกิด) + วันนี้ + ดวงจันทร์คืนนี้ + ลายมือที่ลูบ (ทางที่มือลากผ่าน)
+// ถ้าน้องจะให้เลข น้องจะเคลิ้มหลับแล้วฝัน (ตาขยุบขยิบ มีฟองความฝัน ภาพในฝันวนจนหยุดที่เลข) แล้วเลขค่อยลอยออกมา
 
 import { tr } from '../i18n.js';
 import { escapeHtml, todayKey, store, reducedMotion, pick } from '../util.js';
-import { forName, kaokaiSays } from '../profile.js';
+import { forName, kaokaiSays, getProfile, seededRng, birthNumber, profileName } from '../profile.js';
 import { bindShare, bindInvite } from '../share.js';
 import { loadPurr } from '../purr.js';
 import { furStage } from '../pet-gl.js';
+import { DREAMS } from '../pet-dreams.js';
 
 const IMG = 'img/pet/belly.webp';      // พื้นใส ตัดพื้นหลังด้วย tools/pet-cutout.py
 const THUMB = 'img/pet/belly-s.webp';
@@ -16,6 +19,10 @@ const BELLY = { cx: 0.56, cy: 0.36, rx: 0.17, ry: 0.22 };
 const STAGES = [14, 30, 48];      // วินาทีที่ต้องลูบจริงก่อนถึงจุดลุ้นแต่ละจุด (สุ่มบวกลบอีก 3 วิ)
 const CHANCE = [0.7, 0.55, 0.4];  // โอกาสได้เลขในแต่ละจุด
 const RUB_SPEED = 0.22;           // ต้องขยับเร็วกว่านี้ (ความกว้างรูปต่อวินาที) ถึงนับว่ากำลังลูบ
+const DREAM = { x: 0.9, y: 0.07 }; // ฟองความฝันในรูป (สัดส่วน) ลอยขึ้นจากหัวน้อง
+const FACE = { x: 0.83, y: 0.6 };
+// อายุดวงจันทร์ (วัน 0..29.5) นับจากเดือนดับ 6 ม.ค. 2000 ใช้บอกข้างขึ้นข้างแรมคร่าว ๆ
+const moonAge = (d = new Date()) => (((d.getTime() / 864e5 - 10962.76) % 29.530588) + 29.530588) % 29.530588;
 
 const icon = `<svg viewBox="0 0 92 112">
   <ellipse cx="46" cy="80" rx="44" ry="26" fill="#9E1F2C" stroke="#E6B54A" stroke-width="2.5"/>
@@ -46,13 +53,13 @@ const DONE_LINES = () => tr(
   ["No more numbers today, but keep rubbing. Kaokai likes it", 'Purrr... (just for the bliss now)']);
 
 function mount(el) {
-  const fresh = () => ({ date: todayKey(), active: 0, digits: [], checks: 0, th: STAGES.map(s => s + Math.random() * 6 - 3), done: false });
+  const fresh = () => ({ date: todayKey(), active: 0, digits: [], checks: 0, th: STAGES.map(s => s + Math.random() * 6 - 3), done: false, sig: 0 });
   const saved = store.get('pet', null);
   const st = saved && saved.date === todayKey() && Array.isArray(saved.digits) ? saved : fresh();
 
   el.innerHTML = `
     <h1>${tr('ลูบพุงขอเลข', 'Belly Rub Numbers')}</h1>
-    <p class="hint">${tr('น้องก้าวก่ายนอนหงายรอแล้ว เอานิ้วหรือเมาส์ลูบพุงน้องไปเรื่อย ๆ ลูบนาน ๆ จนน้องฟิน เผื่อน้องใจดีให้เลข จะให้หรือไม่ให้ก็แล้วแต่อารมณ์น้อง', 'Kaokai is lying belly-up. Rub that tummy with your finger or mouse, and keep going until Kaokai is blissed out. A generous Kaokai may give you a number, or may not.')}</p>
+    <p class="hint">${tr('น้องก้าวก่ายนอนหงายรอแล้ว เอานิ้วหรือเมาส์ลูบพุงน้องไปเรื่อย ๆ ลูบนาน ๆ จนน้องฟินเคลิ้มหลับ น้องจะรวมพลังจักรวาล ภาพในฝัน และดวงของคุณ ฝันเห็นเลขให้ จะให้หรือไม่ให้ก็แล้วแต่อารมณ์น้อง', 'Kaokai is lying belly-up. Rub that tummy with your finger or mouse until Kaokai drifts off. Kaokai mixes cosmic energy, dream visions and your own fortune, and may dream up a number for you, or may not.')}</p>
     <div class="pt-stage">
       <div class="pt-cat"><img src="${IMG}" alt="${tr('น้องก้าวก่ายนอนหงายโชว์พุง หลับตาฟิน', 'Kaokai lying belly-up, eyes closed in bliss')}" draggable="false" width="1200" height="612"></div>
       <div class="pt-glow" aria-hidden="true"></div>
@@ -139,45 +146,125 @@ function mount(el) {
   };
   const heart = '<svg viewBox="0 0 24 22"><path d="M12 21 C4 15 0 11 0 6 C0 2.5 2.8 0 6 0 C8.4 0 10.6 1.4 12 3.4 C13.4 1.4 15.6 0 18 0 C21.2 0 24 2.5 24 6 C24 11 20 15 12 21 Z" fill="#F58F98" stroke="#fff" stroke-width="1.5"/></svg>';
 
-  function reveal(d) {
+  // จุดในรูป (สัดส่วน) เป็นพิกัดในเวที
+  const at = (u, v) => {
     const r = img.getBoundingClientRect();
     const sr = stage.getBoundingClientRect();
+    return [r.left - sr.left + u * r.width, r.top - sr.top + v * r.height];
+  };
+  function reveal(d, from = BELLY) {
+    const [x, y] = at(from.cx ?? from.x, from.cy ?? from.y);
     const n = document.createElement('span');
     n.className = 'pt-num';
     n.textContent = d;
-    n.style.left = `${r.left - sr.left + BELLY.cx * r.width}px`; n.style.top = `${r.top - sr.top + BELLY.cy * r.height}px`;
+    n.style.left = `${x}px`; n.style.top = `${y}px`;
     fx.append(n);
     n.addEventListener('animationend', () => n.remove());
     setTimeout(paintSlots, reducedMotion() ? 0 : 900);
   }
 
+  // เลขของจุดลุ้นที่ i: รวมดวงของคน + วันนี้ + ดวงจันทร์ + ลายมือที่ลูบ เป็นเมล็ดสุ่มเดียวกัน
+  function divine(i) {
+    const p = getProfile();
+    const who = p ? `${(p.name || '').toLowerCase()}|${p.birth || ''}|${birthNumber(p.birth) || ''}` : '';
+    const rng = seededRng(`${who}|${todayKey()}|${Math.floor(moonAge())}|${st.sig}|${i}`);
+    return rng() < CHANCE[i] ? Math.floor(rng() * 10) : null;
+  }
+
+  // น้องฝัน: ตาขยุบขยิบ ฟองความฝันลอยขึ้น ภาพในฝันวนเร็วแล้วช้าลงจนหยุดที่เลข แล้วเลขลอยออกมาลงช่อง
+  const timers = [];
+  let dreaming = false; // ระหว่างฝันไม่ขึ้นข้อความลูบปกติ จะได้ไม่ทับข้อความฝัน
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+  function dreamOf(d) {
+    if (reducedMotion()) { reveal(d); say(tr(`น้องฝันเห็นเลข ${d}!`, `Kaokai dreamed of a ${d}!`)); return 0; }
+    const n = profileName();
+    say(n ? tr(`น้องเคลิ้มหลับ... กำลังฝันถึงดวงของ${n}`, `Kaokai drifts off... dreaming of ${n}'s fortune`) : tr('น้องเคลิ้มหลับ... กำลังฝันถึงดวงคุณ', 'Kaokai drifts off... dreaming of your fortune'));
+    fur?.setDream(true);
+    dreaming = true;
+    stage.classList.add('is-dream');
+    const [fx0, fy0] = at(FACE.x, FACE.y);
+    const [bx, by] = at(DREAM.x, DREAM.y);
+    const b = document.createElement('div');
+    b.className = 'pt-dream';
+    b.innerHTML = [0.3, 0.62].map(k => `<i class="pt-dot" style="left:${fx0 + (bx - fx0) * k}px;top:${fy0 + (by - fy0) * k}px;--k:${k}"></i>`).join('')
+      + `<div class="pt-cloud" style="left:${bx}px;top:${by}px"><span class="pt-vision"></span></div>`;
+    fx.append(b);
+    const vis = b.querySelector('.pt-vision');
+    // ภาพในฝันวนประมาณ 6 วินาที: ของที่แมวคิดถึงหลายหมวด ปนกับเลขพร่า ๆ เปลี่ยนเร็วแล้วค่อย ๆ ช้าลง
+    // ข้อความบอกว่าน้องฝันเห็นอะไรอยู่ เปลี่ยนทุกราว 1.4 วินาที
+    let tt = 600, gap = 170, lastPic = null, lastSaid = 0;
+    const order = [...DREAMS].sort(() => Math.random() - 0.5);
+    let k = 0;
+    while (tt < 6200) {
+      const at0 = tt;
+      later(tt, () => {
+        if (Math.random() < 0.72) {
+          const v = order[k++ % order.length];
+          lastPic = v;
+          vis.innerHTML = v[2]; vis.dataset.kind = 'pic';
+          vis.style.animation = 'none'; void vis.offsetWidth; vis.style.animation = '';
+          if (at0 - lastSaid > 1400) { lastSaid = at0; say(tr(`น้องละเมอ... ฝันเห็น${v[0]}`, `Kaokai mumbles... dreaming of ${v[1]}`)); }
+        } else {
+          vis.textContent = String(Math.floor(Math.random() * 10)); vis.dataset.kind = 'num';
+        }
+      });
+      tt += gap; gap *= 1.045;
+    }
+    later(6500, () => {
+      vis.textContent = d; vis.dataset.kind = 'num'; b.classList.add('is-clear');
+      say(tr(`น้องฝันเห็นเลข ${d}!`, `Kaokai dreamed of a ${d}!`));
+    });
+    later(7800, () => { b.classList.add('is-out'); reveal(d, DREAM); fur?.setDream(false); stage.classList.remove('is-dream'); });
+    later(9500, () => { dreaming = false; });
+    later(8500, () => b.remove());
+    return 7800;
+  }
+
   function checkpoint() {
     const i = st.checks;
     st.checks += 1;
-    if (Math.random() < CHANCE[i]) {
-      const d = Math.floor(Math.random() * 10);
+    const d = divine(i);
+    let wait = 0;
+    if (d != null) {
       st.digits.push(d);
-      reveal(d);
-      say(tr(`พุงน้องเรืองแสง... ได้เลข ${d}!`, `Kaokai's tummy glows... it's a ${d}!`));
+      wait = dreamOf(d);
     } else {
       say(pick(MISS_LINES()));
     }
     if (st.checks >= 3) {
       st.done = true;
-      setTimeout(() => { paintSlots(); showResult(true); }, reducedMotion() ? 0 : 1800);
+      later(reducedMotion() ? 0 : wait + 1800, () => { paintSlots(); showResult(true); });
     }
     store.set('pet', st);
     paintMeter();
   }
 
+  // บอกว่าเลขมาจากอะไรบ้าง: ดวงจันทร์คืนนี้ ดวงของคน (ถ้าบันทึกไว้) ภาพฝัน และมือที่ลูบ
+  function sources() {
+    const p = getProfile();
+    const wax = moonAge() < 14.77;
+    const parts = [
+      tr(`พลังจักรวาลคืน${wax ? 'ข้างขึ้น' : 'ข้างแรม'}`, `cosmic energy from the ${wax ? 'waxing' : 'waning'} moon`),
+      p && (p.name || p.birth) ? tr(`ดวงของ${p.name || 'คุณ'}`, p.name ? `${p.name}'s fortune` : 'your fortune') : null,
+      tr('ภาพในฝันของน้อง', "Kaokai's dream visions"),
+      tr('พลังจากมือที่ลูบ', 'the energy of your rubbing hand'),
+    ].filter(Boolean);
+    const last = parts.pop();
+    return tr(`${parts.join(' ')} และ${last}`, `${parts.join(', ')} and ${last}`);
+  }
+
   function showResult(scroll) {
     const ds = st.digits;
     const num = ds.join('');
+    const p = getProfile();
+    const personal = !!(p && (p.name || p.birth));
     result.innerHTML = ds.length ? `
       <article class="slip pt-card is-open">
         <p class="pt-card-head">${tr('เลขที่น้องให้วันนี้', "Today's numbers from Kaokai")}</p>
         <div class="pt-card-num">${ds.map(d => `<span>${d}</span>`).join('')}</div>
         <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr(`ลูบพุงจนฟินขนาดนี้ น้องให้${ds.length === 3 ? 'ครบสามตัวเลย' : ` ${ds.length} ตัวพอนะ`} พรุ่งนี้มาลูบใหม่ เผื่อน้องใจดีกว่านี้เหมียว`, `A rub like that earned you ${ds.length === 3 ? 'all three' : ds.length === 1 ? 'one number' : 'two numbers'}. Come back tomorrow and Kaokai may be even more generous, meow.`)}</p>
+        <p class="pt-card-src">${escapeHtml(tr(`น้องฝันเห็นเลขนี้จาก${sources()}`, `Kaokai dreamed these numbers from ${sources()}.`))}</p>
+        ${personal ? '' : `<p class="pt-card-src">${tr('บันทึกชื่อกับวันเกิดที่หน้าแรก พรุ่งนี้น้องจะฝันถึงดวงคุณโดยเฉพาะ', 'Save your name and birthday on the home page, and tomorrow Kaokai will dream of your fortune.')}</p>`}
       </article>
       <div class="actions"><button class="btn" type="button" data-save></button></div>
       <p class="hint save-status" role="status"></p>` : `
@@ -189,7 +276,10 @@ function mount(el) {
       bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
         heading: forName('ลูบพุงขอเลข', 'Belly Rub Numbers'),
         title: num,
-        rows: [{ label: tr('ได้มาจาก', 'Earned by'), text: tr(`ลูบพุงน้องก้าวก่ายนาน ${Math.round(st.active)} วินาที จนน้องฟินแล้วให้เลข`, `Rubbing Kaokai's belly for ${Math.round(st.active)} seconds until Kaokai gave these numbers`) }],
+        rows: [
+          { label: tr('ได้มาจาก', 'Earned by'), text: tr(`ลูบพุงน้องก้าวก่ายนาน ${Math.round(st.active)} วินาที จนน้องเคลิ้มหลับแล้วฝันเห็นเลข`, `Rubbing Kaokai's belly for ${Math.round(st.active)} seconds until Kaokai fell asleep and dreamed these numbers`) },
+          { label: tr('น้องรวมพลังจาก', 'Dreamed from'), text: sources() },
+        ],
         note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องให้เลข', 'come rub my belly too, maybe I will give you a number.')}`,
       }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนได้เลข ${num}`, `I rubbed Kaokai's belly and got ${num}`));
     }
@@ -210,7 +300,11 @@ function mount(el) {
     const tilt = prev ? Math.max(-18, Math.min(18, (x - prev.x) * 900)) : 0;
     hand.style.transform = `translate(${px}px, ${py}px) rotate(${tilt.toFixed(1)}deg)`;
     hand.classList.add('is-on');
-    if (prev && inBelly(x, y)) moved += Math.hypot(x - prev.x, (y - prev.y) * r.height / r.width);
+    if (prev && inBelly(x, y)) {
+      moved += Math.hypot(x - prev.x, (y - prev.y) * r.height / r.width);
+      // ลายมือที่ลูบ: เก็บทางที่มือลากผ่านเป็นตัวเลขเดียว ใช้รวมเป็นเมล็ดของเลข
+      if (!st.done) st.sig = (Math.imul(st.sig || 0, 31) + Math.round(x * 997) * 7 + Math.round(y * 991)) >>> 0;
+    }
     if (prev && fur && x > 0 && x < 1 && y > 0 && y < 1) fur.rub(x, y, x - prev.x, y - prev.y);
     prev = { x, y, px, py };
     // เริ่มลูปใหม่ถ้ายังไม่วิ่ง หรือค้าง (แท็บถูกซ่อนแล้ว rAF ไม่ทำงาน)
@@ -239,8 +333,8 @@ function mount(el) {
         paintMeter();
       }
       if (prev && t - lastHeart > 380) { spawn('pt-heart', heart, prev.px, prev.py); lastHeart = t; }
-      if (t - lastLine > 2800) { say(st.done ? pick(DONE_LINES()) : pick(RUB_LINES())); lastLine = t; }
-    } else if (rubbedOnce && !saidStop && purr < 0.25) {
+      if (!dreaming && t - lastLine > 2800) { say(st.done ? pick(DONE_LINES()) : pick(RUB_LINES())); lastLine = t; }
+    } else if (!dreaming && rubbedOnce && !saidStop && purr < 0.25) {
       saidStop = true;
       if (!st.done) say(pick(STOP_LINES()));
     }
@@ -277,6 +371,7 @@ function mount(el) {
 
   return () => {
     cancelAnimationFrame(raf);
+    timers.forEach(clearTimeout);
     fur?.destroy();
     if (!st.done) store.set('pet', st);
     if (ac) ac.close();
