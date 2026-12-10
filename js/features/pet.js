@@ -12,6 +12,7 @@ import { loadPurr } from '../purr.js';
 import { furStage } from '../pet-gl.js';
 import { DREAMS } from '../pet-dreams.js';
 import { playShow } from '../fireworks.js';
+import { meaningOf, fortuneOf } from '../pet-fortune.js';
 
 const IMG = 'img/pet/belly.webp';      // พื้นใส ตัดพื้นหลังด้วย tools/pet-cutout.py
 const THUMB = 'img/pet/belly-s.webp';
@@ -286,6 +287,8 @@ function mount(el) {
       <article class="slip pt-card is-open">
         <p class="pt-card-head">${tr('เลขนำโชควันนี้จากน้อง', "Today's lucky numbers from Kaokai")}</p>
         <div class="pt-card-num">${ds.map(d => `<span>${d}</span>`).join('')}</div>
+        <ul class="pt-meanings">${ds.map(d => { const [h, t] = meaningOf(d); return `<li><b>${d}</b><span><strong>${escapeHtml(h)}</strong> ${escapeHtml(t)}</span></li>`; }).join('')}</ul>
+        <p class="pt-fortune">${escapeHtml(fortuneOf(ds))}</p>
         <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr(`ลูบพุงจนฟินขนาดนี้ น้องฝันเห็นเลขนำโชค${ds.length === 3 ? 'ครบสามเลขเลย' : ` ${ds.length} เลข`} พรุ่งนี้มาลูบใหม่ เผื่อน้องฝันเห็นมากกว่านี้เหมียว`, `A rub like that, and Kaokai dreamed ${ds.length === 3 ? 'all three lucky numbers' : ds.length === 1 ? 'one lucky number' : 'two lucky numbers'}. Come back tomorrow and Kaokai may dream even more, meow.`)}</p>
         <p class="pt-card-src">${escapeHtml(tr(`น้องฝันเห็นเลขนี้จาก${sources()}`, `Kaokai dreamed these numbers from ${sources()}.`))}</p>
         ${personal ? '' : `<p class="pt-card-src">${tr('บันทึกชื่อกับวันเกิดที่หน้าแรก พรุ่งนี้น้องจะฝันถึงดวงคุณโดยเฉพาะ', 'Save your name and birthday on the home page, and tomorrow Kaokai will dream of your fortune.')}</p>`}
@@ -294,15 +297,17 @@ function mount(el) {
       <p class="hint save-status" role="status"></p>` : `
       <article class="slip pt-card is-open">
         <p class="pt-card-head">${tr('วันนี้น้องไม่ได้ฝันเห็นเลข', 'No lucky numbers today')}</p>
-        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('วันนี้ฟินจนหลับสนิท ไม่ได้ฝันเห็นเลขเลยเหมียว พรุ่งนี้มาลูบใหม่นะ', 'Today Kaokai slept too deeply to dream of any numbers, meow. Come back tomorrow for another rub.')}</p>
+        <p class="pt-fortune">${escapeHtml(fortuneOf([]))}</p>
+        <p class="slip-cat">${escapeHtml(kaokaiSays())} ${tr('พรุ่งนี้มาลูบใหม่นะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'Come back tomorrow for another rub, and Kaokai may dream a lucky number for you.')}</p>
       </article>`;
     if (ds.length) {
       bindShare(result.querySelector('[data-save]'), result.querySelector('.save-status'), () => ({
+        compact: true,
         heading: forName('เลขนำโชคจากน้องก้าวก่าย', 'Lucky Numbers from Kaokai'),
         title: num,
         rows: [
-          { label: tr('ได้มาจาก', 'Earned by'), text: tr(`ลูบพุงน้องก้าวก่ายนาน ${Math.round(st.active)} วินาที จนน้องเคลิ้มหลับแล้วฝันเห็นเลข`, `Rubbing Kaokai's belly for ${Math.round(st.active)} seconds until Kaokai fell asleep and dreamed these numbers`) },
-          { label: tr('น้องรวมพลังจาก', 'Dreamed from'), text: sources() },
+          ...ds.map(d => { const [h, t] = meaningOf(d); return { label: `${tr('เลข', 'Number')} ${d}: ${h}`, text: t }; }),
+          { label: tr('คำทำนายวันนี้', "Today's fortune"), text: fortuneOf(ds) },
         ],
         note: `${kaokaiSays()} ${tr('มาลูบพุงน้องบ้างนะ เผื่อน้องฝันเห็นเลขนำโชคให้', 'come rub my belly too, maybe I will dream a lucky number for you.')}`,
       }), 'kaokai-belly-rub.png', tr(`ลูบพุงน้องก้าวก่ายจนน้องฝันเห็นเลขนำโชค ${num}`, `I rubbed Kaokai's belly and Kaokai dreamed my lucky numbers: ${num}`), { social: false });

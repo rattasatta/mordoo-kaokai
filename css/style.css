@@ -906,3 +906,10 @@ a.offering:hover .offering-icon, a.offering:focus-visible .offering-icon { trans
 /* พลุฉลองได้เลขครบ 3 ตัว (หน้าลูบพุง): ฟ้ามืดลงครึ่งเดียว ยังเห็นหน้าเว็บข้างหลัง */
 .fx-party.is-light { background: radial-gradient(ellipse at 50% 110%, rgba(40, 30, 70, .6), rgba(5, 8, 24, .7) 60%); }
 .fx-party.is-light .fx-party-text { top: 42%; }
+
+/* ลูบพุงรับเลขนำโชค: ความหมายของแต่ละเลข + คำทำนายรวม */
+.pt-meanings { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.pt-meanings li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.pt-meanings b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lacquer, #b81d2b); color: #fffaf2; font-family: var(--display); font-weight: 400; }
+.pt-meanings strong { color: var(--lacquer-deep, #8a1420); font-weight: 600; }
+.pt-fortune { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(230, 181, 74, .18); line-height: 1.6; }
