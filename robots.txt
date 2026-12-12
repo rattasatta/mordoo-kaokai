@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /tools/
+Disallow: /docs/
+
+Sitemap: https://duang.kaokai.cc/sitemap.xml

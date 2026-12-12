@@ -6,6 +6,7 @@ import { bindInvite } from './share.js';
 import { theme, applyTheme, startEffect } from './theme.js';
 import { mountCountdown } from './countdown.js';
 import { liveMascot } from './mascot-live.js';
+import { PAGES, pageTitle } from './seo.js';
 import { watchUpdates, isStale } from './update.js';
 
 applyTheme();
@@ -196,7 +197,8 @@ function route() {
     return;
   }
   back.hidden = false;
-  document.title = `${feature.name()} — ${siteName()}`;
+  // ภาษาไทยใช้หัวข้อเดียวกับที่ส่งให้เครื่องมือค้นหา (js/seo.js)
+  document.title = lang === 'th' && PAGES[feature.id] ? pageTitle(feature.id) : `${feature.name()} — ${siteName()}`;
   app.innerHTML = '';
   const el = document.createElement('section');
   el.className = `feature feature-${feature.id}`;
